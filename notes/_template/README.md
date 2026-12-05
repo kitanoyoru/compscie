@@ -24,7 +24,8 @@ concepts:
 
 ## Notes
 
-One file per note, flat in this folder. Start one with `make note TOPIC=TITLE NOTE=<slug>`; the list below rebuilds on commit.
+Organize notes in concept and lesson folders. Start one with
+`make note TOPIC=TITLE NOTE=<folder>/<slug>`; the list below rebuilds on commit.
 
 <!-- notes:start - generated, newest first -->
 

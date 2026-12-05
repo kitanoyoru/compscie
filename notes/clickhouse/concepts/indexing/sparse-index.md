@@ -31,8 +31,8 @@ A sparse index works only because the data is **physically sorted** by the key. 
 
 ### What is in the index
 
-- One index per data part ([data-part.md](data-part.md)), in `primary.cidx` (compressed `primary.idx`).
-- Entry `i` = values of all `PRIMARY KEY` columns in the first row of granule `i` ([granule.md](granule.md)).
+- One index per data part ([data-part.md](../merge-tree/data-part.md)), in `primary.cidx` (compressed `primary.idx`).
+- Entry `i` = values of all `PRIMARY KEY` columns in the first row of granule `i` ([granule.md](../merge-tree/granule.md)).
 - Entry count = `marks` in `system.parts`. Wide parts have one extra final entry.
 - The index stores **key values**, not offsets. Offsets live in the per-column mark files (`<col>.cmrk2`). Index entry `i` and mark `i` describe the same granule.
 - Inspect it with `mergeTreeIndex(db, table)`.

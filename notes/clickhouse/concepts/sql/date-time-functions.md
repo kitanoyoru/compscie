@@ -31,8 +31,8 @@ concepts: Date/time queries
 
 ## Lab
 
-Run [`labs/sql/01-date-parts.sql`](labs/sql/01-date-parts.sql) from the
-[ClickHouse lab](labs/README.md):
+Run [`labs/sql/01-date-parts.sql`](../../labs/sql/01-date-parts.sql) from the
+[ClickHouse lab](../../labs/README.md):
 
 ```sh
 cd notes/clickhouse/labs

@@ -23,8 +23,8 @@ models.
 | 0. Environment and SQL orientation | Run the lab, inspect server metadata, and write basic `SELECT`, `WHERE`, `GROUP BY`, and `ORDER BY` queries. | A small query workbook and a clean smoke test. | Planned |
 | 1. Types, ingestion, and time | Choose correct numeric, string, nullable, low-cardinality, UUID, and time types; load CSV/JSON and handle time zones. | An event table and import experiment with an explicit time contract. | Planned |
 | 2. MergeTree mental model | Explain parts, merges, granules, marks, and sparse primary indexes. | Inspect part metadata and predict a query's read granules. | Covered — consolidate in one baseline lab |
-| 3. Schema and key design | Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns. | Compare at least two candidate table designs with the same data and measurements. | In progress |
-| 4. Query performance | Read `EXPLAIN`, query-log metrics, pruning, projections, and data-skipping indexes; recognize bad scans. | Improve a deliberately slow query and explain the before/after. | Planned |
+| 3. Schema and key design | Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns. | Compare at least two candidate table designs with the same data and measurements. | Complete |
+| 4. Query performance | Read `EXPLAIN`, query-log metrics, pruning, projections, and data-skipping indexes; recognize bad scans. | Improve a deliberately slow query and explain the before/after. | Next |
 | 5. Analytical SQL | Build reliable aggregations, window functions, joins, arrays, maps, and date/time analysis. | A dashboard-shaped query set over the event data. | Planned |
 | 6. Transformations and lifecycle | Use materialized views, aggregate-state tables, TTL, mutations, deletes, and partition operations with their costs understood. | An ingest-to-summary pipeline plus a retention/backfill exercise. | Planned |
 | 7. Operations | Monitor inserts, merges, memory, disk, and query behavior; learn backups and safe schema changes. | An operational checklist backed by system-table queries. | Planned |
@@ -35,30 +35,29 @@ models.
 
 | Existing note | Module | What it already gives us |
 | --- | --- | --- |
-| [`data-part.md`](data-part.md) | 2 | Immutable parts, merges, layouts, and part lifecycle. |
-| [`granule.md`](granule.md) | 2 | Read granularity, marks, and primary-index behavior. |
-| [`sparse-index.md`](sparse-index.md) | 2, 4 | How sparse-index pruning works. |
-| [`primary-key-vs-order-by.md`](primary-key-vs-order-by.md) | 3 | Separating physical sort order from a shorter primary-key prefix. |
-| [`partitioning.md`](partitioning.md) | 3, 6 | Partition trade-offs and whole-partition operations. |
-| [`date-time-functions.md`](date-time-functions.md) | 1, 5 | Calendar and clock extraction with timezone awareness. |
+| [`data-part.md`](../concepts/merge-tree/data-part.md) | 2 | Immutable parts, merges, layouts, and part lifecycle. |
+| [`granule.md`](../concepts/merge-tree/granule.md) | 2 | Read granularity, marks, and primary-index behavior. |
+| [`sparse-index.md`](../concepts/indexing/sparse-index.md) | 2, 4 | How sparse-index pruning works. |
+| [`primary-key-vs-order-by.md`](../concepts/indexing/primary-key-vs-order-by.md) | 3 | Separating physical sort order from a shorter primary-key prefix. |
+| [`partitioning.md`](../concepts/merge-tree/partitioning.md) | 3, 6 | Partition trade-offs and whole-partition operations. |
+| [`date-time-functions.md`](../concepts/sql/date-time-functions.md) | 1, 5 | Calendar and clock extraction with timezone awareness. |
 
-## Our next lesson: baseline schema design
+## Our next lesson: data-skipping indexes
 
-We will create one compact `events` dataset representing product activity
-(`event_time`, `user_id`, `event_type`, `project_id`, and a metric). Before
-writing the table, we will state three expected query patterns. Then we will
-compare two ordering keys against identical data, using `EXPLAIN indexes = 1`
-and query-log read metrics. The goal is to turn the internals notes into a
-repeatable schema-design decision, not to memorize a default key.
+We will begin the query-performance module with a deliberately poor filter for
+the existing ordering key, then test whether a data-skipping index cuts the
+selected granules without changing the primary key. The goal is to learn when
+an additional index is evidence-backed rather than decorative.
 
-Completion means that you can explain why the winning key serves the chosen
-filters, what it makes worse, and whether partitioning helps the workload.
+Completion means that you can explain the data distribution that makes the
+index effective, measure the before/after read path, and name when the index
+should not be used.
 
 ## How we will keep this current
 
 - A module is **covered** once its existing notes are accurate and runnable;
   it becomes **complete** only after you can apply it in a new lab.
-- Each finished lesson gets a dated entry in [`LEARNING_LOG.md`](LEARNING_LOG.md).
+- Each finished lesson gets a dated entry in [`learning-log.md`](learning-log.md).
 - A new concept gets a dedicated note when it needs more than a few paragraphs
   or a runnable experiment; otherwise it is recorded in the log and linked to
   the lesson that introduced it.

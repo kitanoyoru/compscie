@@ -35,7 +35,7 @@ granules than the same query against `events_by_project`.
 
 ## Experiment
 
-Run [`labs/sql/03-user-projection.sql`](labs/sql/03-user-projection.sql) after
+Run [`labs/sql/03-user-projection.sql`](../../labs/sql/03-user-projection.sql) after
 the ordering-key lab. It creates a table with the same project-oriented base
 order plus a user-oriented projection, then compares the user lookup to the
 unprojected base table.

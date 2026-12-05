@@ -20,16 +20,20 @@ test('collects topics, notes, solved problems, and languages', () => {
   assert.equal(snapshot.topics.length, 1)
   assert.equal(snapshot.topics[0]?.slug, 'clickhouse')
   assert.equal(snapshot.topics[0]?.title, 'ClickHouse')
-  assert.equal(snapshot.topics[0]?.noteCount, 1)
+  assert.equal(snapshot.topics[0]?.noteCount, 2)
   assert.equal(snapshot.topics[0]?.lastNote, '2026-11-17')
   assert.deepEqual(snapshot.topics[0]?.concepts, ['Date/time queries', 'MergeTree storage'])
 
-  assert.equal(snapshot.notes.length, 1)
+  assert.equal(snapshot.notes.length, 2)
   assert.equal(snapshot.notes[0]?.topicSlug, 'clickhouse')
   assert.equal(snapshot.notes[0]?.title, 'Date and time functions')
   assert.equal(snapshot.notes[0]?.filename, 'date-time-functions.md')
   assert.deepEqual(snapshot.notes[0]?.concepts, ['Date/time queries', 'MergeTree storage'])
   assert.equal(snapshot.notes[0]?.slug, 'date-time-functions')
+
+  const nested = snapshot.notes.find((note) => note.slug === 'sparse-index')
+  assert.equal(nested?.filename, 'concepts/indexing/sparse-index.md')
+  assert.equal(nested?.path, 'notes/clickhouse/concepts/indexing/sparse-index.md')
 
   assert.equal(snapshot.problems.length, 1)
   assert.equal(snapshot.problems[0]?.id, 1)
@@ -43,7 +47,7 @@ test('collects topics, notes, solved problems, and languages', () => {
   ])
 
   assert.equal(snapshot.counts.topics, 1)
-  assert.equal(snapshot.counts.notes, 1)
+  assert.equal(snapshot.counts.notes, 2)
   assert.equal(snapshot.counts.solvedProblems, 1)
   assert.deepEqual(snapshot.counts.languages, ['Go', 'TypeScript'])
 })

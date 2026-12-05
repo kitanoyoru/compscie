@@ -2,8 +2,8 @@
 title: ClickHouse
 status: active
 started: 2026-10-18
-focus: Applied MergeTree schema design and multiple read paths.
-next: Compare projections with a separately maintained serving table.
+focus: Query performance: pruning, measurement, and data-skipping indexes.
+next: Improve a deliberately slow query with a data-skipping index and measure the result.
 concepts: MergeTree storage, Sparse indexing, Date/time queries, Schema design
 ---
 
@@ -32,16 +32,25 @@ docker compose exec clickhouse clickhouse-client --user lab --password lab
 The course is deliberately **query-first**: every design choice begins with the
 questions a table must answer, then we measure the resulting read path. The
 full sequence, completion criteria, and next lesson live in
-[`LEARNING_PATH.md`](LEARNING_PATH.md). [`LEARNING_LOG.md`](LEARNING_LOG.md) is
+[`curriculum/learning-path.md`](curriculum/learning-path.md).
+[`curriculum/learning-log.md`](curriculum/learning-log.md) is
 the durable record of every topic, experiment, decision, and open question we
 cover together.
 
 When we finish a lesson, we will:
 
-1. add or update a focused note in this directory;
+1. add or update a focused concept or lesson note;
 2. add a repeatable SQL experiment under `labs/sql/` when it is testable;
-3. update the module and lesson status in `LEARNING_PATH.md`; and
-4. append the outcome and next question to `LEARNING_LOG.md`.
+3. update the module and lesson status in `curriculum/learning-path.md`; and
+4. append the outcome and next question to `curriculum/learning-log.md`.
+
+## Folder guide
+
+- [`curriculum/`](curriculum/) — learning path and running log.
+- [`concepts/`](concepts/) — durable reference notes on MergeTree, indexing,
+  and SQL.
+- [`lessons/`](lessons/) — measured, workload-driven exercises in course order.
+- [`labs/`](labs/) — Docker setup and executable SQL experiments.
 
 ## Resources
 
@@ -53,19 +62,20 @@ When we finish a lesson, we will:
 
 ## Notes
 
-One file per note, flat in this folder. Start one with `make note TOPIC=clickhouse NOTE=<slug>`; the list below rebuilds on commit.
+Notes are grouped by concept and lesson. Start one with
+`make note TOPIC=clickhouse NOTE=<folder>/<slug>`; the list below rebuilds on
+commit.
 
 <!-- notes:start - generated, newest first -->
 
-- 2026-12-05 - [ClickHouse learning log](LEARNING_LOG.md)
-- 2026-12-05 - [ClickHouse learning path](LEARNING_PATH.md)
-- 2026-12-05 - [Projections: a second access path in one table](projections-second-access-path.md)
-- 2026-12-05 - [Schema design: choosing an ordering key from a workload](schema-design-ordering-key.md)
-- 2026-11-19 - [ClickHouse Partitioning](partitioning.md)
-- 2026-11-17 - [ClickHouse date and time functions](date-time-functions.md)
-- 2026-10-31 - [ClickHouse Sparse Index](sparse-index.md)
-- 2026-10-24 - [ClickHouse Data Part](data-part.md)
-- 2026-10-24 - [ClickHouse Granule](granule.md)
-- 2026-10-24 - [ClickHouse PRIMARY KEY vs ORDER BY](primary-key-vs-order-by.md)
+- 2026-12-05 - [Schema design: choosing an ordering key from a workload](lessons/01-schema-design/ordering-key-tradeoffs.md)
+- 2026-12-05 - [Materialized views: an explicit user-serving table](lessons/02-multiple-read-paths/materialized-view-serving-table.md)
+- 2026-12-05 - [Projections: a second access path in one table](lessons/02-multiple-read-paths/projections.md)
+- 2026-11-19 - [ClickHouse Partitioning](concepts/merge-tree/partitioning.md)
+- 2026-11-17 - [ClickHouse date and time functions](concepts/sql/date-time-functions.md)
+- 2026-10-31 - [ClickHouse Sparse Index](concepts/indexing/sparse-index.md)
+- 2026-10-24 - [ClickHouse PRIMARY KEY vs ORDER BY](concepts/indexing/primary-key-vs-order-by.md)
+- 2026-10-24 - [ClickHouse Data Part](concepts/merge-tree/data-part.md)
+- 2026-10-24 - [ClickHouse Granule](concepts/merge-tree/granule.md)
 
 <!-- notes:end -->

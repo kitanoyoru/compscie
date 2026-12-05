@@ -9,7 +9,10 @@ Housekeeping for notes/<topic>/ so READMEs never need hand edits.
 
 Layout (see notes/_template/):
 
-- one folder per topic, notes sit flat inside it: notes/<topic>/<note>.md
+- one folder per topic; notes may be organized in nested concept or lesson
+  folders such as notes/<topic>/concepts/<area>/<note>.md
+- curriculum/ and labs/ hold supporting material and are not catalogued as
+  standalone notes
 - each note opens with a `date: YYYY-MM-DD` frontmatter block; a note
   without one gets today's date on the next sync
 - topic README frontmatter `title` / `status` / `focus` / `next` / `started`
@@ -46,6 +49,7 @@ SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 FRONTMATTER = re.compile(r"---\n(.*?)\n---\n", re.DOTALL)
 NOTES_START = "<!-- notes:start - generated, newest first -->"
 NOTES_END = "<!-- notes:end -->"
+NON_NOTE_DIRECTORIES = {"curriculum", "labs"}
 
 
 def today() -> str:
@@ -62,7 +66,15 @@ def topics() -> list[Path]:
 
 
 def topic_notes(topic: Path) -> list[Path]:
-    return sorted(f for f in topic.glob("*.md") if f.name != "README.md")
+    return sorted(
+        f
+        for f in topic.rglob("*.md")
+        if f.name != "README.md"
+        and not any(
+            part.startswith(".") or part in NON_NOTE_DIRECTORIES
+            for part in f.relative_to(topic).parts
+        )
+    )
 
 
 def frontmatter(text: str) -> dict[str, str]:
@@ -122,9 +134,10 @@ def build_notes_section() -> list[str]:
     out = [
         "## Notes",
         "",
-        "One folder per subject under [notes/](notes/), notes flat inside it. "
+        "One folder per subject under [notes/](notes/), with notes organized "
+        "inside concept and lesson folders. "
         "Start a topic with `make topic NAME=<slug>`, a note with "
-        "`make note TOPIC=<topic> NOTE=<slug>`.",
+        "`make note TOPIC=<topic> NOTE=<folder>/<slug>`.",
         "",
         "| Topic | Status | Notes | Focus / next | Started | Last note |",
         "| --- | --- | ---: | --- | --- | --- |",
@@ -167,7 +180,7 @@ def sync_topic_readme(topic: Path) -> bool:
 
     # newest date first; same-day notes stay in filename order
     entries = sorted(
-        ((note_meta(f), f.name) for f in topic_notes(topic)),
+        ((note_meta(f), f.relative_to(topic).as_posix()) for f in topic_notes(topic)),
         key=lambda e: e[0]["date"],
         reverse=True,
     )
@@ -235,14 +248,19 @@ def new_note(topic_name: str, note: str) -> int:
     topic = NOTES / topic_name
     if not (topic / "README.md").is_file():
         sys.exit(f"no topic notes/{topic_name} - run: make topic NAME={topic_name}")
-    slug = note.removesuffix(".md")
-    if not SLUG.fullmatch(slug):
-        sys.exit(f"note name must be a lowercase slug, got {note!r}")
-    path = topic / f"{slug}.md"
+    relative = Path(note.removesuffix(".md"))
+    if relative.is_absolute() or not relative.parts or any(
+        part in {".", ".."} or not SLUG.fullmatch(part) for part in relative.parts
+    ):
+        sys.exit(
+            f"note path must use lowercase slug segments, got {note!r}; "
+            "for example: concepts/storage/data-part"
+        )
+    path = topic / relative.with_suffix(".md")
     if path.exists():
         sys.exit(f"{path.relative_to(REPO)} already exists")
-    # "data-part" -> "Data part"
-    title = slug.replace("-", " ").capitalize()
+    # "concepts/storage/data-part" -> "Data part"
+    title = relative.name.replace("-", " ").capitalize()
     text = (TEMPLATE / "note.md").read_text(encoding="utf-8")
     path.write_text(
         text.replace("DATE", today()).replace("# Note title", f"# {title}", 1),
@@ -262,7 +280,10 @@ def main() -> int:
     p.add_argument("name")
     p = sub.add_parser("new-note", help="create notes/<topic>/<note>.md")
     p.add_argument("topic")
-    p.add_argument("note", help="lowercase slug, e.g. data-part")
+    p.add_argument(
+        "note",
+        help="lowercase slug path, e.g. concepts/storage/data-part",
+    )
     args = ap.parse_args()
 
     if args.cmd == "sync":
