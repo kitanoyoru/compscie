@@ -2,8 +2,8 @@
 title: ClickHouse
 status: active
 started: 2026-10-18
-focus: Applied MergeTree schema design and ordering-key trade-offs.
-next: Evaluate a second access path for a workload that needs both project and user queries fast.
+focus: Applied MergeTree schema design and multiple read paths.
+next: Compare projections with a separately maintained serving table.
 concepts: MergeTree storage, Sparse indexing, Date/time queries, Schema design
 ---
 
@@ -59,6 +59,7 @@ One file per note, flat in this folder. Start one with `make note TOPIC=clickhou
 
 - 2026-12-05 - [ClickHouse learning log](LEARNING_LOG.md)
 - 2026-12-05 - [ClickHouse learning path](LEARNING_PATH.md)
+- 2026-12-05 - [Projections: a second access path in one table](projections-second-access-path.md)
 - 2026-12-05 - [Schema design: choosing an ordering key from a workload](schema-design-ordering-key.md)
 - 2026-11-19 - [ClickHouse Partitioning](partitioning.md)
 - 2026-11-17 - [ClickHouse date and time functions](date-time-functions.md)

@@ -10,8 +10,8 @@ preserves sequence, decisions, and what we should revisit.
 
 ## Current position
 
-- **Stage:** applied schema design; one measured ordering-key comparison complete.
-- **Next lesson:** evaluate a second access path when both project and user queries must be fast.
+- **Stage:** applied schema design; measured a second read path with a projection.
+- **Next lesson:** compare a projection with a separately maintained serving table.
 - **Working rule:** treat each claim as a hypothesis; verify it in the local
   lab and retain the SQL that demonstrated it.
 
@@ -34,6 +34,12 @@ preserves sequence, decisions, and what we should revisit.
 | 2026-12-05 | `MinMax` versus `PrimaryKey` | Identified the two pruning layers: `MinMax` comes from the `PARTITION BY` expression and `PrimaryKey` comes from `ORDER BY`. | Added the explanation to [`schema-design-ordering-key.md`](schema-design-ordering-key.md). |
 | 2026-12-05 | Benchmark interpretation | Learned not to rank single local runs by duration: cold OS caches made a 2-mark query appear slower than an 81-mark scan. | Recorded repeated-run evidence and measurement rules in [`schema-design-ordering-key.md`](schema-design-ordering-key.md). |
 | 2026-12-05 | Ordering-key check-in | Confirmed the difference between partition and granule pruning, and corrected the two-workload design: one compound key cannot make independent project and user predicates both leading-key lookups. | The answer review and next-step options are in [`schema-design-ordering-key.md`](schema-design-ordering-key.md). |
+
+## Lesson history
+
+| Date | Topic | Outcome | Evidence / follow-up |
+| --- | --- | --- | --- |
+| 2026-12-05 | User-ordered projection | Confirmed automatic projection selection: the user lookup changed from 81 marks / 660,000 rows to 1 mark / 8,192 rows. The full projection increased on-disk size from 8.93 MiB to 19.98 MiB. | [`projections-second-access-path.md`](projections-second-access-path.md) and [`03-user-projection.sql`](labs/sql/03-user-projection.sql); next, compare the operational trade-offs with a separate serving table. |
 
 ## Lesson-entry template
 
