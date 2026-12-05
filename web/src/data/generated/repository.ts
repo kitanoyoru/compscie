@@ -7365,6 +7365,35 @@ export const repositorySnapshot = {
       "path": "leetcode/medium/0695. Max Area of Island"
     },
     {
+      "id": 696,
+      "title": "Count Binary Substrings",
+      "difficulty": "easy",
+      "tags": [
+        "Two Pointers",
+        "String"
+      ],
+      "languages": [
+        "Go",
+        "Python",
+        "TypeScript"
+      ],
+      "solutions": [
+        {
+          "language": "Go",
+          "file": "main.go"
+        },
+        {
+          "language": "Python",
+          "file": "main.py"
+        },
+        {
+          "language": "TypeScript",
+          "file": "main.ts"
+        }
+      ],
+      "path": "leetcode/easy/0696. Count Binary Substrings"
+    },
+    {
       "id": 697,
       "title": "Degree of an Array",
       "difficulty": "easy",
@@ -15693,7 +15722,7 @@ export const repositorySnapshot = {
   "counts": {
     "topics": 2,
     "notes": 24,
-    "solvedProblems": 628,
+    "solvedProblems": 629,
     "languages": [
       "C",
       "C++",
