@@ -16,7 +16,7 @@ export interface TopicSummary {
 
 export interface NoteSummary {
   readonly topicSlug: string
-  /** File name without `.md`; the note reader lives at `/notes/<topicSlug>/<slug>`. */
+  /** Base filename without `.md`; it must be unique within the topic. */
   readonly slug: string
   readonly title: string
   readonly filename: string

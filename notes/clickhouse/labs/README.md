@@ -31,6 +31,7 @@ docker compose exec clickhouse clickhouse-client \
 | [`01-date-parts.sql`](sql/01-date-parts.sql) | Extract calendar and clock parts from a timestamp. |
 | [`02-ordering-key-tradeoffs.sql`](sql/02-ordering-key-tradeoffs.sql) | Compare two `ORDER BY` keys against the same product-events workload. |
 | [`03-user-projection.sql`](sql/03-user-projection.sql) | Add a user-ordered projection and compare it with the project-ordered base table. |
+| [`04-user-serving-table.sql`](sql/04-user-serving-table.sql) | Backfill and maintain a separate user-ordered table with an incremental materialized view. |
 
 ## Reset
 

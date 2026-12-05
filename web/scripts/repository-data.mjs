@@ -121,34 +121,56 @@ function noteTitle(content, filename) {
   return filename.replace(/\.md$/, '').replace(/-/g, ' ')
 }
 
+const NON_NOTE_DIRECTORIES = new Set(['curriculum', 'labs'])
+
 function collectNotes(repoRoot, topicSlug) {
   const topicRoot = path.join(repositoryPath(repoRoot), 'notes', topicSlug)
 
-  return readdirSync(topicRoot, { withFileTypes: true })
-    .filter(
-      (entry) =>
-        entry.isFile() &&
-        entry.name.endsWith('.md') &&
-        entry.name !== 'README.md' &&
-        !entry.name.startsWith('.')
-    )
-    .map((entry) => {
-      const notePath = path.join(topicRoot, entry.name)
+  const files = []
+  const visit = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) {
+        continue
+      }
+
+      const entryPath = path.join(directory, entry.name)
+
+      if (entry.isDirectory() && !NON_NOTE_DIRECTORIES.has(entry.name)) {
+        visit(entryPath)
+      } else if (entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md') {
+        files.push(entryPath)
+      }
+    }
+  }
+
+  visit(topicRoot)
+
+  const notes = files.map((notePath) => {
+      const filename = path.relative(topicRoot, notePath).split(path.sep).join('/')
       const content = readFileSync(notePath, 'utf8')
       const frontmatter = parseFrontmatter(content)
 
       return {
         topicSlug,
-        slug: entry.name.replace(/\.md$/, ''),
-        title: noteTitle(content, entry.name),
-        filename: entry.name,
+        slug: path.basename(notePath, '.md'),
+        title: noteTitle(content, filename),
+        filename,
         path: relativePath(repoRoot, notePath),
         date: frontmatter.date ?? '',
         concepts: conceptList(frontmatter.concepts),
         questions: extractQuestions(content),
       }
     })
-    .sort((left, right) => {
+
+  const duplicate = notes.find(
+    (note, index) => notes.findIndex((candidate) => candidate.slug === note.slug) !== index
+  )
+
+  if (duplicate !== undefined) {
+    throw new Error(`Duplicate note slug in notes/${topicSlug}: ${duplicate.slug}`)
+  }
+
+  return notes.sort((left, right) => {
       if (left.date !== right.date) {
         return left.date < right.date ? 1 : -1
       }

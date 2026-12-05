@@ -26,7 +26,7 @@ concepts: MergeTree storage, Sparse indexing
 | Used by merge engines | Yes: `SummingMergeTree`, `ReplacingMergeTree`, `AggregatingMergeTree`, `CollapsingMergeTree` collapse rows with equal sorting key | No |
 | Changeable later | Partly, see below | No |
 
-See [data-part.md](data-part.md) for how granules, marks and the primary index fit together.
+See [data-part.md](../merge-tree/data-part.md) for how granules, marks and the primary index fit together.
 
 ### Not a uniqueness constraint
 

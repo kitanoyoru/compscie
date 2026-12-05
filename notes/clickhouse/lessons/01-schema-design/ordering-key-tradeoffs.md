@@ -41,7 +41,7 @@ fast; the ordering-key prefix is the hypothesis under test.
 
 ## Experiment
 
-Run [`labs/sql/02-ordering-key-tradeoffs.sql`](labs/sql/02-ordering-key-tradeoffs.sql).
+Run [`labs/sql/02-ordering-key-tradeoffs.sql`](../../labs/sql/02-ordering-key-tradeoffs.sql).
 It builds the same deterministic events in two tables. The timestamp generator
 varies by a block of source rows rather than the same row remainder used for
 the project identifier, so each project is represented in every day of the

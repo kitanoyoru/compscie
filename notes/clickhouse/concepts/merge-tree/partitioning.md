@@ -64,11 +64,11 @@ Same 2M rows, merged to one part per partition, `read_rows` from `system.query_l
 | `user_id = 42` | 32 768 (4 parts × 1 granule) | 8 192 (1 granule) |
 | `ts` in October | 669 600 (1 part) | 2 000 000 (full scan) |
 
-- **Point lookups on the sort key get slower.** Every partition is a separate part with its own index search, and each search reads at least one granule ([sparse-index.md](sparse-index.md)). Four months cost 4× the rows; three years of monthly partitions would cost 36×.
+- **Point lookups on the sort key get slower.** Every partition is a separate part with its own index search, and each search reads at least one granule ([sparse-index.md](../indexing/sparse-index.md)). Four months cost 4× the rows; three years of monthly partitions would cost 36×.
 - **Partitions help only when the sort key cannot.** Here `ts` is not a key prefix, so the unpartitioned table scanned everything, and partition MinMax cut it to one month.
 - Putting a time bucket first in `ORDER BY (toStartOfMonth(ts), user_id, ts)` without a partition did not reproduce that. `WHERE toStartOfMonth(ts) = '2026-10-01'` pruned to 82/245 granules, but a raw `ts` range read 245/245, because the condition was not mapped onto the `toStartOfMonth(ts)` key. Partition MinMax works on the raw column, which is its real advantage.
 
-Design `ORDER BY` for queries ([primary-key-vs-order-by.md](primary-key-vs-order-by.md)). Treat partition pruning as a side effect.
+Design `ORDER BY` for queries ([primary-key-vs-order-by.md](../indexing/primary-key-vs-order-by.md)). Treat partition pruning as a side effect.
 
 ### Operating on whole partitions
 

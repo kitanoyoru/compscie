@@ -1,21 +1,22 @@
 import type { RepositorySnapshot } from '../types'
 
 export const repositorySnapshot = {
-  "generatedAt": "2026-11-23T00:00:00.000Z",
+  "generatedAt": "2026-12-05T00:00:00.000Z",
   "topics": [
     {
       "slug": "clickhouse",
       "title": "ClickHouse",
       "status": "active",
-      "focus": "MergeTree internals and date-time functions.",
-      "next": "Run and write up the date-parts lab.",
+      "focus": "Query performance: pruning, measurement, and data-skipping indexes.",
+      "next": "Improve a deliberately slow query with a data-skipping index and measure the result.",
       "started": "2026-10-18",
-      "lastNote": "2026-11-19",
-      "noteCount": 6,
+      "lastNote": "2026-12-05",
+      "noteCount": 9,
       "concepts": [
         "MergeTree storage",
         "Sparse indexing",
-        "Date/time queries"
+        "Date/time queries",
+        "Schema design"
       ]
     },
     {
@@ -55,6 +56,45 @@ export const repositorySnapshot = {
   ],
   "notes": [
     {
+      "topicSlug": "clickhouse",
+      "slug": "ordering-key-tradeoffs",
+      "title": "Schema design: choosing an ordering key from a workload",
+      "filename": "lessons/01-schema-design/ordering-key-tradeoffs.md",
+      "path": "notes/clickhouse/lessons/01-schema-design/ordering-key-tradeoffs.md",
+      "date": "2026-12-05",
+      "concepts": [
+        "MergeTree storage",
+        "Sparse indexing"
+      ],
+      "questions": []
+    },
+    {
+      "topicSlug": "clickhouse",
+      "slug": "materialized-view-serving-table",
+      "title": "Materialized views: an explicit user-serving table",
+      "filename": "lessons/02-multiple-read-paths/materialized-view-serving-table.md",
+      "path": "notes/clickhouse/lessons/02-multiple-read-paths/materialized-view-serving-table.md",
+      "date": "2026-12-05",
+      "concepts": [
+        "MergeTree storage",
+        "Schema design"
+      ],
+      "questions": []
+    },
+    {
+      "topicSlug": "clickhouse",
+      "slug": "projections",
+      "title": "Projections: a second access path in one table",
+      "filename": "lessons/02-multiple-read-paths/projections.md",
+      "path": "notes/clickhouse/lessons/02-multiple-read-paths/projections.md",
+      "date": "2026-12-05",
+      "concepts": [
+        "Sparse indexing",
+        "Schema design"
+      ],
+      "questions": []
+    },
+    {
       "topicSlug": "ethereum",
       "slug": "ethereum-basics",
       "title": "Ethereum basics",
@@ -80,8 +120,8 @@ export const repositorySnapshot = {
       "topicSlug": "clickhouse",
       "slug": "partitioning",
       "title": "ClickHouse Partitioning",
-      "filename": "partitioning.md",
-      "path": "notes/clickhouse/partitioning.md",
+      "filename": "concepts/merge-tree/partitioning.md",
+      "path": "notes/clickhouse/concepts/merge-tree/partitioning.md",
       "date": "2026-11-19",
       "concepts": [
         "MergeTree storage"
@@ -97,8 +137,8 @@ export const repositorySnapshot = {
       "topicSlug": "clickhouse",
       "slug": "date-time-functions",
       "title": "ClickHouse date and time functions",
-      "filename": "date-time-functions.md",
-      "path": "notes/clickhouse/date-time-functions.md",
+      "filename": "concepts/sql/date-time-functions.md",
+      "path": "notes/clickhouse/concepts/sql/date-time-functions.md",
       "date": "2026-11-17",
       "concepts": [
         "Date/time queries"
@@ -112,8 +152,8 @@ export const repositorySnapshot = {
       "topicSlug": "clickhouse",
       "slug": "sparse-index",
       "title": "ClickHouse Sparse Index",
-      "filename": "sparse-index.md",
-      "path": "notes/clickhouse/sparse-index.md",
+      "filename": "concepts/indexing/sparse-index.md",
+      "path": "notes/clickhouse/concepts/indexing/sparse-index.md",
       "date": "2026-10-31",
       "concepts": [
         "Sparse indexing"
@@ -127,10 +167,28 @@ export const repositorySnapshot = {
     },
     {
       "topicSlug": "clickhouse",
+      "slug": "primary-key-vs-order-by",
+      "title": "ClickHouse PRIMARY KEY vs ORDER BY",
+      "filename": "concepts/indexing/primary-key-vs-order-by.md",
+      "path": "notes/clickhouse/concepts/indexing/primary-key-vs-order-by.md",
+      "date": "2026-10-24",
+      "concepts": [
+        "MergeTree storage",
+        "Sparse indexing"
+      ],
+      "questions": [
+        "What does each clause control in a MergeTree table?",
+        "When is it worth setting them differently?",
+        "Does the primary key enforce uniqueness?",
+        "What can be changed later with ALTER?"
+      ]
+    },
+    {
+      "topicSlug": "clickhouse",
       "slug": "data-part",
       "title": "ClickHouse Data Part",
-      "filename": "data-part.md",
-      "path": "notes/clickhouse/data-part.md",
+      "filename": "concepts/merge-tree/data-part.md",
+      "path": "notes/clickhouse/concepts/merge-tree/data-part.md",
       "date": "2026-10-24",
       "concepts": [
         "MergeTree storage"
@@ -146,8 +204,8 @@ export const repositorySnapshot = {
       "topicSlug": "clickhouse",
       "slug": "granule",
       "title": "ClickHouse Granule",
-      "filename": "granule.md",
-      "path": "notes/clickhouse/granule.md",
+      "filename": "concepts/merge-tree/granule.md",
+      "path": "notes/clickhouse/concepts/merge-tree/granule.md",
       "date": "2026-10-24",
       "concepts": [
         "MergeTree storage",
@@ -158,24 +216,6 @@ export const repositorySnapshot = {
         "How do the primary index and marks use granules?",
         "Why does a point lookup still read thousands of rows?",
         "How do I see how many granules a query reads?"
-      ]
-    },
-    {
-      "topicSlug": "clickhouse",
-      "slug": "primary-key-vs-order-by",
-      "title": "ClickHouse PRIMARY KEY vs ORDER BY",
-      "filename": "primary-key-vs-order-by.md",
-      "path": "notes/clickhouse/primary-key-vs-order-by.md",
-      "date": "2026-10-24",
-      "concepts": [
-        "MergeTree storage",
-        "Sparse indexing"
-      ],
-      "questions": [
-        "What does each clause control in a MergeTree table?",
-        "When is it worth setting them differently?",
-        "Does the primary key enforce uniqueness?",
-        "What can be changed later with ALTER?"
       ]
     },
     {
@@ -15761,7 +15801,7 @@ export const repositorySnapshot = {
   ],
   "counts": {
     "topics": 3,
-    "notes": 25,
+    "notes": 28,
     "solvedProblems": 629,
     "languages": [
       "C",
