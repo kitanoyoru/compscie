@@ -2,9 +2,9 @@
 title: ClickHouse
 status: active
 started: 2026-10-18
-focus: MergeTree internals and date-time functions.
-next: Run and write up the date-parts lab.
-concepts: MergeTree storage, Sparse indexing, Date/time queries
+focus: Applied MergeTree schema design and ordering-key trade-offs.
+next: Evaluate a second access path for a workload that needs both project and user queries fast.
+concepts: MergeTree storage, Sparse indexing, Date/time queries, Schema design
 ---
 
 # ClickHouse
@@ -27,6 +27,22 @@ docker compose up -d
 docker compose exec clickhouse clickhouse-client --user lab --password lab
 ```
 
+## Learning path and record
+
+The course is deliberately **query-first**: every design choice begins with the
+questions a table must answer, then we measure the resulting read path. The
+full sequence, completion criteria, and next lesson live in
+[`LEARNING_PATH.md`](LEARNING_PATH.md). [`LEARNING_LOG.md`](LEARNING_LOG.md) is
+the durable record of every topic, experiment, decision, and open question we
+cover together.
+
+When we finish a lesson, we will:
+
+1. add or update a focused note in this directory;
+2. add a repeatable SQL experiment under `labs/sql/` when it is testable;
+3. update the module and lesson status in `LEARNING_PATH.md`; and
+4. append the outcome and next question to `LEARNING_LOG.md`.
+
 ## Resources
 
 - Official docs: <https://clickhouse.com/docs>
@@ -41,6 +57,9 @@ One file per note, flat in this folder. Start one with `make note TOPIC=clickhou
 
 <!-- notes:start - generated, newest first -->
 
+- 2026-12-05 - [ClickHouse learning log](LEARNING_LOG.md)
+- 2026-12-05 - [ClickHouse learning path](LEARNING_PATH.md)
+- 2026-12-05 - [Schema design: choosing an ordering key from a workload](schema-design-ordering-key.md)
 - 2026-11-19 - [ClickHouse Partitioning](partitioning.md)
 - 2026-11-17 - [ClickHouse date and time functions](date-time-functions.md)
 - 2026-10-31 - [ClickHouse Sparse Index](sparse-index.md)

@@ -29,6 +29,7 @@ docker compose exec clickhouse clickhouse-client \
 | --- | --- |
 | [`00-smoke-test.sql`](sql/00-smoke-test.sql) | Confirm the server and inspect a MergeTree part. |
 | [`01-date-parts.sql`](sql/01-date-parts.sql) | Extract calendar and clock parts from a timestamp. |
+| [`02-ordering-key-tradeoffs.sql`](sql/02-ordering-key-tradeoffs.sql) | Compare two `ORDER BY` keys against the same product-events workload. |
 
 ## Reset
 
