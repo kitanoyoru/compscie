@@ -1,7 +1,7 @@
 import type { RepositorySnapshot } from '../types'
 
 export const repositorySnapshot = {
-  "generatedAt": "2026-11-19T00:00:00.000Z",
+  "generatedAt": "2026-11-23T00:00:00.000Z",
   "topics": [
     {
       "slug": "clickhouse",
@@ -16,6 +16,24 @@ export const repositorySnapshot = {
         "MergeTree storage",
         "Sparse indexing",
         "Date/time queries"
+      ]
+    },
+    {
+      "slug": "ethereum",
+      "title": "Ethereum",
+      "status": "active",
+      "focus": "Build a precise mental model of Ethereum's state machine and transaction lifecycle.",
+      "next": "Learn accounts, keys, and wallets; then follow one transaction from signing through finalization.",
+      "started": "2026-11-23",
+      "lastNote": "2026-11-23",
+      "noteCount": 1,
+      "concepts": [
+        "Blockchain foundations",
+        "Ethereum state",
+        "Accounts and transactions",
+        "EVM",
+        "Gas and fees",
+        "Consensus"
       ]
     },
     {
@@ -36,6 +54,28 @@ export const repositorySnapshot = {
     }
   ],
   "notes": [
+    {
+      "topicSlug": "ethereum",
+      "slug": "ethereum-basics",
+      "title": "Ethereum basics",
+      "filename": "ethereum-basics.md",
+      "path": "notes/ethereum/ethereum-basics.md",
+      "date": "2026-11-23",
+      "concepts": [
+        "Blockchain foundations",
+        "Ethereum state",
+        "Accounts and transactions",
+        "EVM",
+        "Gas and fees",
+        "Consensus"
+      ],
+      "questions": [
+        "What problem does Ethereum solve beyond sending ETH?",
+        "What is the difference between the blockchain, the current state, and a block?",
+        "What happens between signing a transaction and reaching finality?",
+        "Why are execution and consensus separate, and why does gas exist?"
+      ]
+    },
     {
       "topicSlug": "clickhouse",
       "slug": "partitioning",
@@ -15720,8 +15760,8 @@ export const repositorySnapshot = {
     }
   ],
   "counts": {
-    "topics": 2,
-    "notes": 24,
+    "topics": 3,
+    "notes": 25,
     "solvedProblems": 629,
     "languages": [
       "C",
