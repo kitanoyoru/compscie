@@ -4,7 +4,7 @@ status: active
 started: 2026-11-23
 focus: Build a precise mental model of Ethereum's state machine and transaction lifecycle.
 next: Learn accounts, keys, and wallets; then follow one transaction from signing through finalization.
-concepts: Blockchain foundations, Ethereum state, Accounts and transactions, EVM, Gas and fees, Consensus, Smart contracts, Layer 2
+concepts: Blockchain foundations, Ethereum state, Accounts and transactions, EVM, Gas and fees, Consensus
 ---
 
 # Ethereum
@@ -28,6 +28,9 @@ These notes start from protocol fundamentals, then move toward reading, deployin
 4. Gas, EIP-1559 fees, and transaction lifecycle.
 5. Solidity fundamentals and secure-contract patterns.
 6. Layer 2s, bridges, and the trust assumptions they add.
+
+The Knowledge Map lists concepts once a note covers them. Smart contracts and Layer 2s
+remain in the learning path until their dedicated notes are written.
 
 ## Local lab
 

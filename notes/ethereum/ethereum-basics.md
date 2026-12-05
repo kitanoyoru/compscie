@@ -1,6 +1,6 @@
 ---
 date: 2026-11-23
-concepts: Blockchain foundations, Ethereum state, Accounts and transactions, Consensus
+concepts: Blockchain foundations, Ethereum state, Accounts and transactions, EVM, Gas and fees, Consensus
 ---
 
 # Ethereum basics

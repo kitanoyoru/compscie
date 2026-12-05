@@ -47,7 +47,10 @@ forge script script/Deploy.s.sol:Deploy \
   --broadcast
 ```
 
-The command prints the new `Counter` address. Assign it once in the terminal where you want to interact with it:
+Foundry also records the deployment in
+`broadcast/Deploy.s.sol/31337/run-latest.json`; copy the `contractAddress` for
+the `Counter` transaction. Assign it once in the terminal where you want to
+interact with it:
 
 ```sh
 export COUNTER_ADDRESS=0xPASTE_THE_DEPLOYED_CONTRACT_ADDRESS
