@@ -106,9 +106,9 @@ java_major() {
   java -version 2>&1 | sed -n '1s/.*version "\([0-9]*\).*/\1/p'
 }
 
-if have java && [ "$(java_major)" -gt "$GJF_MAX_JDK" ] 2>/dev/null; then
+if have java && java -version >/dev/null 2>&1 && [ "$(java_major)" -gt "$GJF_MAX_JDK" ] 2>/dev/null; then
   skipped+=("google-java-format (JDK $(java_major) > $GJF_MAX_JDK, needs JDK <= $GJF_MAX_JDK)")
-elif have java; then
+elif have java && java -version >/dev/null 2>&1; then
   collect_files "$REPO_ROOT/leetcode" -name '*.java'
   if [ "${#FILES[@]}" -eq 0 ]; then
     echo "no Java files to check"
@@ -132,7 +132,7 @@ elif have java; then
     fi
   fi
 else
-  skipped+=("google-java-format (no java)")
+  skipped+=("google-java-format (no usable Java runtime)")
 fi
 
 echo "==> prettier"
