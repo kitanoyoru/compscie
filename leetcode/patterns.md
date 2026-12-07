@@ -224,6 +224,10 @@ A generated discovery index. Problem folders remain organised by difficulty; thi
 
 [1489. Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree](hard/1489.%20Find%20Critical%20and%20Pseudo-Critical%20Edges%20in%20Minimum%20Spanning%20Tree), [1584. Min Cost to Connect All Points](medium/1584.%20Min%20Cost%20to%20Connect%20All%20Points)
 
+## Shell (2)
+
+[193. Valid Phone Numbers](easy/193.%20Valid%20Phone%20Numbers), [195. Tenth Line](easy/0195.%20Tenth%20Line)
+
 ## Bitmask (1)
 
 [1799. Maximize Score After N Operations](hard/1799.%20Maximize%20Score%20After%20N%20Operations)
@@ -251,10 +255,6 @@ A generated discovery index. Problem folders remain organised by difficulty; thi
 ## Rolling Hash (1)
 
 [187. Repeated DNA Sequences](medium/0187.%20Repeated%20DNA%20Sequences)
-
-## Shell (1)
-
-[195. Tenth Line](easy/0195.%20Tenth%20Line)
 
 ## Strongly Connected Component (1)
 
