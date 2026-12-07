@@ -226,7 +226,7 @@ A generated discovery index. Problem folders remain organised by difficulty; thi
 
 ## Shell (2)
 
-[193. Valid Phone Numbers](easy/193.%20Valid%20Phone%20Numbers), [195. Tenth Line](easy/0195.%20Tenth%20Line)
+[193. Valid Phone Numbers](easy/0193.%20Valid%20Phone%20Numbers), [195. Tenth Line](easy/0195.%20Tenth%20Line)
 
 ## Bitmask (1)
 
