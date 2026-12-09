@@ -223,7 +223,8 @@ is not lost; answer it when a lesson gets there.
 - The tool commits learning content only: `notes/`, the READMEs built from it and the platform's
   snapshot of the notes. Anything else you changed is yours to commit.
 - `./tutor lesson abandon` returns the lesson to planned. Its events move to `main`; the note and
-  lab stay on the branch.
+  lab stay on the branch. Opening the lesson again resumes that branch with `main` merged in, so
+  the unfinished note is where it was left.
 - One lesson is open at a time, across all topics.
 
 ## When something is off
