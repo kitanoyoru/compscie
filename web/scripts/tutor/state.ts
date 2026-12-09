@@ -134,9 +134,16 @@ function liveReviews(events: readonly TutorEvent[]): Extract<TutorEvent, { kind:
   })
 }
 
-/** The review record in the shape the shared scheduler reads. */
+/**
+ * The review record in the shape the shared scheduler reads, oldest first. Reviews are ordered by
+ * their own time, not by their place in the log: reviews imported from a browser are appended
+ * long after they were made.
+ */
 export function reviewsFrom(events: readonly TutorEvent[]): CardReview[] {
-  return liveReviews(events).map((event) => ({ cardId: event.card, reviewedAt: event.at, outcome: event.outcome }))
+  return liveReviews(events)
+    .map((event, index) => ({ review: { cardId: event.card, reviewedAt: event.at, outcome: event.outcome }, at: Date.parse(event.at), index }))
+    .sort((left, right) => left.at - right.at || left.index - right.index)
+    .map((item) => item.review)
 }
 
 function moduleStatus(lessons: readonly LessonState[], placedOut: boolean, lab: boolean, interview: boolean): ModuleStatus {
@@ -269,7 +276,7 @@ export function openLesson(courses: readonly Course[], events: readonly TutorEve
  */
 export function weakSpots(events: readonly TutorEvent[]): WeakSpot[] {
   const live = new Set(liveReviews(events))
-  const spots: (WeakSpot & { cleanDays: Set<string> })[] = []
+  const spots: (WeakSpot & { cleanDays: Set<string>; openedAt: number })[] = []
 
   for (const event of events) {
     if (event.kind === 'weak-spot' && event.action === 'opened') {
@@ -282,6 +289,7 @@ export function weakSpots(events: readonly TutorEvent[]): WeakSpot[] {
         card: event.card,
         openedDay: eventDay(event),
         cleanDays: new Set(),
+        openedAt: Date.parse(event.at),
       })
     } else if (event.kind === 'weak-spot') {
       const spot = spots.find((candidate) => candidate.id === event.id && candidate.resolvedDay === undefined)
@@ -291,7 +299,8 @@ export function weakSpots(events: readonly TutorEvent[]): WeakSpot[] {
       }
     } else if (event.kind === 'review' && live.has(event)) {
       for (const spot of spots) {
-        if (spot.card !== event.card || spot.resolvedDay !== undefined) {
+        // A review made before the spot was opened says nothing about it, wherever it sits in the log.
+        if (spot.card !== event.card || spot.resolvedDay !== undefined || Date.parse(event.at) < spot.openedAt) {
           continue
         }
 
@@ -309,7 +318,7 @@ export function weakSpots(events: readonly TutorEvent[]): WeakSpot[] {
     }
   }
 
-  return spots.map(({ cleanDays: _cleanDays, ...spot }) => spot)
+  return spots.map(({ cleanDays: _cleanDays, openedAt: _openedAt, ...spot }) => spot)
 }
 
 /** Every question the learner parked for later, oldest first. */

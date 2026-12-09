@@ -199,3 +199,35 @@ test('days between two days', () => {
   assert.equal(daysBetween('2026-12-31', '2027-01-01'), 1)
   assert.equal(daysBetween('2026-12-09', '2026-12-02'), -7)
 })
+
+test('reviews come back in time order, wherever they sit in the log', () => {
+  const events = [
+    event('2026-12-05', { kind: 'review', card: 'a', outcome: 'success' }),
+    event('2026-12-01', { kind: 'review', card: 'a', outcome: 'needs-review' }, { by: 'web' }),
+    event('2026-12-05', { kind: 'review', card: 'b', outcome: 'success' }),
+  ]
+
+  assert.deepEqual(
+    reviewsFrom(events).map((review) => [review.cardId, review.reviewedAt.slice(0, 10)]),
+    [
+      ['a', '2026-12-01'],
+      ['a', '2026-12-05'],
+      ['b', '2026-12-05'],
+    ],
+  )
+})
+
+test('a review made before a weak spot was opened does not count toward resolving it', () => {
+  const opened = event('2026-12-05', { kind: 'weak-spot', action: 'opened', id: 'ws-1', topic: 'demo', concept: 'Alpha', statement: 's', origin: 'warm-up', card: 'a' })
+  const imported = [
+    event('2026-12-01', { kind: 'review', card: 'a', outcome: 'success' }, { by: 'web' }),
+    event('2026-12-02', { kind: 'review', card: 'a', outcome: 'success' }, { by: 'web' }),
+  ]
+
+  assert.equal(weakSpots([opened, ...imported])[0]!.resolvedDay, undefined)
+  assert.equal(
+    weakSpots([opened, ...imported, event('2026-12-06', { kind: 'review', card: 'a', outcome: 'success' }), event('2026-12-07', { kind: 'review', card: 'a', outcome: 'success' })])[0]!
+      .resolvedDay,
+    '2026-12-07',
+  )
+})
