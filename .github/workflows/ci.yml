@@ -36,10 +36,11 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Check generated repository data is fresh
-        run: |
-          yarn generate:data
-          git diff --exit-code -- src/data/generated/repository.ts
+      # The platform derives its snapshot and rendered content from the
+      # repository on every run. This keeps content-only changes deployable
+      # without requiring a generated-file commit.
+      - name: Generate repository data
+        run: yarn generate:data
 
       # `yarn check` is Yarn's built-in integrity check; `run check` is the tsc script.
       - name: Type-check
