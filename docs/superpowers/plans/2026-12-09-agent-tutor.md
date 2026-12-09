@@ -19,7 +19,7 @@
 - Tool and API tests never touch the real `notes/`. They run on a temporary copy of `web/scripts/tutor/fixtures/repo`. The root comes from `TUTOR_ROOT`, else from the script's own location, never from the working directory.
 - The file order of `notes/progress.jsonl` is the event order. Nothing rewrites or reorders existing lines.
 - Relative imports between files the tool loads use explicit `.ts` extensions and `import type` for types.
-- All prose is English. Commits follow `type(scope): subject`, with no AI attribution trailers. Never commit to `main`; work on the phase branches named below.
+- All prose is English. Commits follow `type(scope): subject`, with no AI attribution trailers. Never commit to `main`; work on `feat/agent-tutor`.
 - The repository is public: fixtures and content contain no credentials, personal data or employer-internal details.
 - After every task these still pass: `yarn --cwd web run check`, `yarn --cwd web test --run`, `yarn --cwd web run test:scripts`.
 
@@ -31,19 +31,19 @@
 4. **Free text with quotes, newlines, pipes or backticks** in summaries, hand-off notes and weak-spot statements. Expected: each event stays one JSON line, and generated markdown tables keep their columns. Pinned in Tasks 2 and 8.
 5. **The local platform when its API is unreachable or returns an error.** Expected: Review, Courses and Progress show a plain notice with the command to run; nothing crashes and LeetCode keeps working. Pinned in Task 23.
 
-## Phases and branches
+## Phases and branch
 
-Each phase is one branch stacked on the previous one, so each can become a pull request in order.
+All phases land on one branch, `feat/agent-tutor`, and go to `main` as one pull request once the last task is done. Each task is one commit.
 
-| Phase | Branch | Tasks |
-| --- | --- | --- |
-| 1 Foundation | `feat/tutor-1-foundation` | 1-10 |
-| 2 Recording commands | `feat/tutor-2-commands` | 11-14 |
-| 3 Card answers in the app | `feat/tutor-3-card-answers` | 15 |
-| 4 Content retrofit | `feat/tutor-4-retrofit` | 16-20 |
-| 5 Local API | `feat/tutor-5-local-api` | 21-23 |
-| 6 Views | `feat/tutor-6-views` | 24-26 |
-| 7 Hosted build, CI, docs | `feat/tutor-7-hosted-ci-docs` | 27-29 |
+| Phase | Tasks |
+| --- | --- |
+| 1 Foundation | 1-10 |
+| 2 Recording commands | 11-14 |
+| 3 Card answers in the app | 15 |
+| 4 Content retrofit | 16-20 |
+| 5 Local API | 21-23 |
+| 6 Views | 24-26 |
+| 7 Hosted build, CI, docs | 27-29 |
 
 ## File Structure
 
@@ -101,7 +101,7 @@ web/src/pages/CoursesPage.tsx, CoursePage.tsx, ProgressPage.tsx, today/ProposalC
 - Produces: `repoRoot(env?: NodeJS.ProcessEnv): string` in `root.ts` (`TUTOR_ROOT` if set, else two levels above `web/scripts/tutor`).
 - Produces: `main(argv: string[], io: { out(text: string): void; err(text: string): void }): Promise<number>` in `cli.ts`, returning the exit code. Unknown command: usage on `err`, code 2. `--help`: usage on `out`, code 0.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // shared.test.ts
@@ -135,31 +135,31 @@ test('unknown command exits 2 with usage', async () => {
 })
 ```
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `cd web && TZ=UTC node --test "scripts/tutor/**/*.test.ts"`
 Expected: FAIL, module not found (`.ts` extension missing in `quiz.ts`, `root.ts` absent).
 
-- [ ] **Step 3: Make the shared modules loadable by Node**
+- [x] **Step 3: Make the shared modules loadable by Node**
 
 In `quiz.ts` import from `'../lib/calendar.ts'` and `'./review-schedule.ts'`; in `review-schedule.ts` from `'../lib/calendar.ts'`. Add `"allowImportingTsExtensions": true` to `tsconfig.app.json`.
 
-- [ ] **Step 4: Add the scripts TypeScript project**
+- [x] **Step 4: Add the scripts TypeScript project**
 
 `web/tsconfig.scripts.json`: `include: ["scripts/tutor"]`; `target ES2023`, `module ESNext`, `moduleResolution Bundler`, `allowJs true`, `allowImportingTsExtensions true`, `erasableSyntaxOnly true`, `verbatimModuleSyntax true`, `strict true`, `noUncheckedIndexedAccess true`, `noUnusedLocals true`, `skipLibCheck true`, `noEmit true`, `types ["node"]`.
 
 In `web/package.json`: `engines.node` becomes `">=22.18.0"`; `check` appends `&& tsc --project tsconfig.scripts.json --noEmit`; `test:scripts` appends `&& TZ=UTC node --test "scripts/tutor/**/*.test.ts"`.
 
-- [ ] **Step 5: Implement `root.ts`, `cli.ts` and the `tutor` script**
+- [x] **Step 5: Implement `root.ts`, `cli.ts` and the `tutor` script**
 
 `tutor` is `#!/bin/sh` followed by `exec node "$(dirname "$0")/web/scripts/tutor/cli.ts" "$@"`; `chmod +x tutor`. `cli.ts` calls `main(process.argv.slice(2), …)` only when it is the entry module, and sets `process.exitCode`.
 
-- [ ] **Step 6: Verify**
+- [x] **Step 6: Verify**
 
 Run: `yarn --cwd web run check && yarn --cwd web test --run && yarn --cwd web run test:scripts && ./tutor --help && (cd web && ../tutor --help)`
 Expected: all pass; both `--help` calls print usage.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add tutor web/tsconfig.app.json web/tsconfig.scripts.json web/package.json web/src/domain web/scripts/tutor
@@ -220,7 +220,7 @@ Rules the bodies must follow:
 - `looksLikeSecret` is applied by `appendEvent` to free-text fields only (`summary`, `handoff`, `statement`, `text`, `answer`, `notes`, `reason`, `question`), never to `card`, `lesson` or ids. It matches: `-----BEGIN [A-Z ]*PRIVATE KEY-----`; `AKIA[0-9A-Z]{16}`; `gh[pousr]_[A-Za-z0-9]{30,}`; `xox[baprs]-[A-Za-z0-9-]{10,}`; `sk-[A-Za-z0-9_-]{20,}`; a JWT (`eyJ…​.…​.`); 40 or more hex characters; 40 or more characters of `[A-Za-z0-9+/=]` holding a digit, a lowercase and an uppercase letter.
 - `appendEvent` writes `JSON.stringify(event) + '\n'` with `appendFileSync`, creating `notes/` content if the file is absent. If the file does not end with a newline, it writes one first.
 
-- [ ] **Step 1: Write the failing tests** (`events.test.ts`)
+- [x] **Step 1: Write the failing tests** (`events.test.ts`)
 
 ```ts
 test('timestamp carries the local offset', () => {
@@ -261,10 +261,10 @@ test('mock interview pass rule', () => {
 })
 ```
 
-- [ ] **Step 2: Run and see them fail.** Run: `cd web && TZ=UTC node --test scripts/tutor/events.test.ts`. Expected: FAIL, `events.ts` not found.
-- [ ] **Step 3: Implement `events.ts` and `testing.ts`** to the interfaces and rules above.
-- [ ] **Step 4: Run again.** Expected: PASS. Then `yarn --cwd web run check`.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): add the append-only event log"`
+- [x] **Step 2: Run and see them fail.** Run: `cd web && TZ=UTC node --test scripts/tutor/events.test.ts`. Expected: FAIL, `events.ts` not found.
+- [x] **Step 3: Implement `events.ts` and `testing.ts`** to the interfaces and rules above.
+- [x] **Step 4: Run again.** Expected: PASS. Then `yarn --cwd web run check`.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): add the append-only event log"`
 
 ### Task 3: Course outline and the test fixture
 
@@ -300,7 +300,7 @@ Validation: `v` is 1; `topic` equals the folder name; module ids and lesson ids 
 - `notes/paused/README.md`: `status: paused`, no course file.
 - `notes/progress.jsonl`, by `codex`, all `+00:00`: session `s1` core on 2026-12-01 (start, `lesson opened m1/l1`, `core-done`, end); session `s2` depth on 2026-12-02 (start, `depth-done`, a passing check-in of four correct answers, `closed`, end); reviews of the first alpha card: `success` on 2026-12-02, `needs-review` on 2026-12-03.
 
-- [ ] **Step 1: Write the failing tests** (`course.test.ts`)
+- [x] **Step 1: Write the failing tests** (`course.test.ts`)
 
 ```ts
 test('loads the fixture course', () => {
@@ -325,10 +325,10 @@ test('save then load round-trips', () => {
 })
 ```
 
-- [ ] **Step 2: Run and see them fail.** Run: `cd web && TZ=UTC node --test scripts/tutor/course.test.ts`.
-- [ ] **Step 3: Create the fixture and implement `course.ts`.**
-- [ ] **Step 4: Run again.** Expected: PASS, and Task 2's tests still pass with the real fixture.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): add the course outline and a fixture repository"`
+- [x] **Step 2: Run and see them fail.** Run: `cd web && TZ=UTC node --test scripts/tutor/course.test.ts`.
+- [x] **Step 3: Create the fixture and implement `course.ts`.**
+- [x] **Step 4: Run again.** Expected: PASS, and Task 2's tests still pass with the real fixture.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): add the course outline and a fixture repository"`
 
 ### Task 4: Status derived from events
 
@@ -368,7 +368,7 @@ Rules:
 - A session's `warmup` counts `review` events between its start and end in file order with the same `by`. A start with no end has `closed: false`. `minutes` is the rounded difference between the two timestamps.
 - A card is shaky when its last review is `needs-review`, or at least two of its last five reviews are.
 
-- [ ] **Step 1: Write the failing tests** (`state.test.ts`), using the fixture log
+- [x] **Step 1: Write the failing tests** (`state.test.ts`), using the fixture log
 
 ```ts
 const root = tempRepo(); const course = loadCourse(root, 'demo')!; const { events } = readEvents(root)
@@ -402,10 +402,10 @@ test('shaky cards', () => assert.equal(shakyCards(events).length, 1))
 
 Write the three commented tests in full, in the same style.
 
-- [ ] **Step 2: Run and see them fail.** Run: `cd web && TZ=UTC node --test scripts/tutor/state.test.ts`.
-- [ ] **Step 3: Implement `state.ts`.**
-- [ ] **Step 4: Run again.** Expected: PASS.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): derive lesson, module and weak-spot status from events"`
+- [x] **Step 2: Run and see them fail.** Run: `cd web && TZ=UTC node --test scripts/tutor/state.test.ts`.
+- [x] **Step 3: Implement `state.ts`.**
+- [x] **Step 4: Run again.** Expected: PASS.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): derive lesson, module and weak-spot status from events"`
 
 ### Task 5: Cards with answers, from notes
 
