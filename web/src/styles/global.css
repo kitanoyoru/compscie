@@ -1648,6 +1648,34 @@ details[open] .details-chevron {
   line-height: 1.4;
 }
 
+.quiz-answer {
+  display: grid;
+  max-width: 46rem;
+  gap: 0.35rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.quiz-answer[hidden] {
+  display: none;
+}
+
+.quiz-answer-label {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.quiz-answer-text {
+  color: var(--ink);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
 .quiz-note {
   max-height: 28rem;
   overflow: auto;

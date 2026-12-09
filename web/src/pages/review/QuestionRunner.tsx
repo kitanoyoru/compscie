@@ -15,7 +15,8 @@ import { useLearningDispatch, useLearningState } from '../../state/learning-stat
 
 /**
  * One note question at a time: due ones first, then the day's new ones. Answer from memory,
- * open the note if needed, then grade yourself; grades feed the same schedule as problems.
+ * compare with the reference answer or open the note, then grade yourself; grades feed the same
+ * schedule as problems.
  */
 export function QuestionRunner(): JSX.Element {
   const { cardReviews } = useLearningState()
@@ -26,6 +27,8 @@ export function QuestionRunner(): JSX.Element {
   const isNew = queue.due.length === 0
   const [revealed, setRevealed] = useState<string | null>(null)
   const showNote = current !== undefined && revealed === current.id
+  const [answered, setAnswered] = useState<string | null>(null)
+  const showAnswer = current !== undefined && answered === current.id
   const note = useNoteContent(current?.note.topicSlug ?? '', current?.note.slug ?? '', showNote)
   const heading = useRef<HTMLHeadingElement>(null)
   const graded = useRef(false)
@@ -49,6 +52,7 @@ export function QuestionRunner(): JSX.Element {
     graded.current = true
     dispatch({ type: 'cardReviewed', review })
     setRevealed(null)
+    setAnswered(null)
     showToast({
       message: outcome === 'success' ? 'Marked “Got it”' : 'Marked “Shaky”: back tomorrow',
       action: {
@@ -81,6 +85,7 @@ export function QuestionRunner(): JSX.Element {
             <span className="badge" data-status={isNew ? undefined : 'due'}>
               {isNew ? 'New' : 'Due'}
             </span>
+            {current.kind === 'interview' && <span className="badge">Interview</span>}
             <span>{topicTitle(current.note.topicSlug)}</span>
             <Link to={notePath(current.note)}>{cleanTitle(current.note.title)}</Link>
           </p>
@@ -89,6 +94,18 @@ export function QuestionRunner(): JSX.Element {
           </p>
 
           <div className="button-row">
+            {current.answer !== '' && (
+              <button
+                type="button"
+                className="button button-secondary button-small"
+                aria-expanded={showAnswer}
+                aria-controls="quiz-answer"
+                onClick={() => setAnswered(showAnswer ? null : current.id)}
+              >
+                <Icon name="cards" size={14} />
+                {showAnswer ? 'Hide answer' : 'Show answer'}
+              </button>
+            )}
             <button
               type="button"
               className="button button-quiet button-small"
@@ -100,6 +117,13 @@ export function QuestionRunner(): JSX.Element {
               {showNote ? 'Hide note' : 'Show note'}
             </button>
           </div>
+
+          {current.answer !== '' && (
+            <div id="quiz-answer" className="quiz-answer" hidden={!showAnswer} role="group" aria-label="Reference answer">
+              <p className="quiz-answer-label">Reference answer</p>
+              <p className="quiz-answer-text">{current.answer}</p>
+            </div>
+          )}
 
           <div
             id="quiz-note"
