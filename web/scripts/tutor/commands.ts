@@ -723,11 +723,11 @@ export function recordExam(
 
     pass = args.pass
   } else {
-    if (!isEventPayload('exam', args.scores)) {
+    if (args.scores === undefined || !isEventPayload('exam', args.scores)) {
       throw new CommandError('Each interview score needs { "question": text, "correctness", "depth", "tradeoffs", "production": 1 to 4 }.')
     }
 
-    if (args.scores === undefined || args.scores.length < 5 || args.scores.length > 6) {
+    if (args.scores.length < 5 || args.scores.length > 6) {
       throw new CommandError('The mock interview has five or six scored questions.')
     }
 
