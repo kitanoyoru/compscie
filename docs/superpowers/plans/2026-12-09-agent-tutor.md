@@ -428,7 +428,7 @@ Parsing rules for `extractCards`:
 - A nested bullet (indent of two or more spaces, then `- ` or `* `) starts an answer line. Later indented lines without a bullet continue the current answer line, joined with a space. Answer lines are joined with `\n` and reduced with `plainText`.
 - A card with no nested bullet has `answer: ''`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```js
 // repository-data.test.mjs (replaces the extractQuestions tests)
@@ -456,10 +456,10 @@ test('fixture cards come out in study order with ids', () => {
 
 Update `quiz.test.ts` fixtures from `questions: [...]` to `cards: [...]` and add one assertion that `quizCards` returns `kind` and `answer`.
 
-- [ ] **Step 2: Run and see them fail.** Run: `yarn --cwd web run test:scripts`.
-- [ ] **Step 3: Implement** the parser, the snapshot split, the type change and `cards.ts`. Regenerate the committed snapshot: `yarn --cwd web run generate:data`.
-- [ ] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run && yarn --cwd web run test:scripts`. Expected: PASS. The Review page still works: cards simply carry an empty answer until Phase 4.
-- [ ] **Step 5: Commit**: `git commit -m "feat(notes): parse review cards with nested answers and interview drills"`
+- [x] **Step 2: Run and see them fail.** Run: `yarn --cwd web run test:scripts`.
+- [x] **Step 3: Implement** the parser, the snapshot split, the type change and `cards.ts`. Regenerate the committed snapshot: `yarn --cwd web run generate:data`.
+- [x] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run && yarn --cwd web run test:scripts`. Expected: PASS. The Review page still works: cards simply carry an empty answer until Phase 4.
+- [x] **Step 5: Commit**: `git commit -m "feat(notes): parse review cards with nested answers and interview drills"`
 
 ### Task 6: Warm-up selection and today's proposal
 
@@ -504,7 +504,7 @@ export function propose(input: ProposalInput): Proposal
 6. In that topic: a course with no modules gives `placement`. Else take the current module, or the first module that is neither complete nor placed out. If the current one is complete or placed out, take the next such module after it in outline order, wrapping. A module with no lessons gives `module-entry`. Otherwise the first planned lesson gives `core`.
 7. Nothing left in that topic: try the remaining active topics by slug; then `none`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // queue.test.ts — helper card(id, topic) builds a QuizCard whose note.topicSlug is topic
@@ -534,10 +534,10 @@ test('everything complete gives none', () => {})
 
 Write each commented test in full.
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement `queue.ts` and `proposal.ts`.**
-- [ ] **Step 4: Run again.** Expected: PASS.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): select the warm-up and propose today's session"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement `queue.ts` and `proposal.ts`.**
+- [x] **Step 4: Run again.** Expected: PASS.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): select the warm-up and propose today's session"`
 
 ### Task 7: The brief
 
@@ -652,7 +652,7 @@ WRAP_UP_STEPS
 2. Tell the learner what comes next.
 ```
 
-- [ ] **Step 1: Write the failing tests** (`brief.test.ts`)
+- [x] **Step 1: Write the failing tests** (`brief.test.ts`)
 
 ```ts
 const now = new Date('2026-12-03T09:00:00Z')
@@ -678,10 +678,10 @@ test('a closed lesson on its own branch is a pending lesson', () => {
 test('./tutor brief --json prints the Brief', async () => { /* main(['brief', '--json'], io) with TUTOR_ROOT set => JSON.parse(out).proposal.type === 'core' */ })
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement** `git.ts` (`realRun`, `currentBranch`), `steps.ts`, `brief.ts`, and the `brief [--json]` command. Add to `Makefile` under a new `##@ Tutor` section: `brief: ## Show today's tutor brief` running `@./tutor brief`.
-- [ ] **Step 4: Run again.** Expected: PASS. Then `./tutor brief` on the real repository prints a brief with `Proposal: none` and warm-up cards, since no course exists yet.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): print the session brief"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement** `git.ts` (`realRun`, `currentBranch`), `steps.ts`, `brief.ts`, and the `brief [--json]` command. Add to `Makefile` under a new `##@ Tutor` section: `brief: ## Show today's tutor brief` running `@./tutor brief`.
+- [x] **Step 4: Run again.** Expected: PASS. Then `./tutor brief` on the real repository prints a brief with `Proposal: none` and warm-up cards, since no course exists yet.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): print the session brief"`
 
 ### Task 8: Generated pages (`sync`)
 
@@ -702,7 +702,7 @@ export function sync(root: string, options?: { check?: boolean }): { changed: st
 ```
 
 What `renderTopic` produces for a topic that has a course file:
-- `notes/<topic>/curriculum/learning-path.md`: block with a table `| # | Module | Goal | Evidence of completion | Status |`; then for each module that has lessons or reading, a `### <title>` with a lesson list (`- [x] [Title](../<note>)` when closed, `- [ ] Title (planned|open|core done|depth done)` otherwise, linking the note only when the file exists) and a `Reading:` line of links; then `**Next:** <nextStep>`.
+- `notes/<topic>/curriculum/learning-path.md`: block with a table `| # | Module | Goal | Evidence of completion | Status |`; then for each module that has lessons or reading, a `### <title>` with a lesson list (`- [x] [Title](../<note>)` when closed, `- [x] Title (planned|open|core done|depth done)` otherwise, linking the note only when the file exists) and a `Reading:` line of links; then `**Next:** <nextStep>`.
 - `notes/<topic>/curriculum/learning-log.md`: block with `### Sessions` (`| Date | Agent | Session | Warm-up | Summary | Hand-off |`, newest first) and `### Lessons` (`| Closed | Lesson | Check-in |`).
 - `notes/<topic>/curriculum/learner.md`: block with `### Open weak spots`, `### Resolved weak spots`, `### Shaky cards`, `### Missed check-in and exam answers`, `### Exams`, `### Open questions`; an empty section says `None.`.
 - `notes/<topic>/README.md`: the frontmatter lines `focus:` and `next:` replaced. `focus` is `<current module title>: <its goal>`; `next` is `nextStep`. A course with no modules leaves both untouched.
@@ -711,7 +711,7 @@ What `renderTopic` produces for a topic that has a course file:
 
 Block handling: if the file is absent, create it with `# <Topic title> <page name>` and the block. If the markers are absent, append the block. Otherwise replace only what lies between the markers. Table cells have `|` escaped as `\|` and line breaks turned into spaces. Output depends only on files, never on the current time.
 
-- [ ] **Step 1: Write the failing tests** (`render.test.ts`)
+- [x] **Step 1: Write the failing tests** (`render.test.ts`)
 
 ```ts
 test('sync writes the three pages and the README keys, then is idempotent', () => {
@@ -748,10 +748,10 @@ test('the same files come out in any time zone', () => { /* run sync with proces
 test('topics without a course are left alone', () => { /* notes/paused unchanged */ })
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement `render.ts`** and the command `sync [--check] [--stage]`. `--check` exits 1 and lists stale files; `--stage` runs `git add` on what it changed.
-- [ ] **Step 4: Run again.** Expected: PASS.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): generate learning path, log and learner pages"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement `render.ts`** and the command `sync [--check] [--stage]`. `--check` exits 1 and lists stale files; `--stage` runs `git add` on what it changed.
+- [x] **Step 4: Run again.** Expected: PASS.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): generate learning path, log and learner pages"`
 
 ### Task 9: Repository check
 
@@ -778,7 +778,7 @@ Errors:
 
 Warning: a `review` event names a card that no note has.
 
-- [ ] **Step 1: Write the failing tests** (`check.test.ts`): one test per rule. Each copies the fixture, breaks exactly one thing, and asserts one error whose message matches the rule's key word. Plus:
+- [x] **Step 1: Write the failing tests** (`check.test.ts`): one test per rule. Each copies the fixture, breaks exactly one thing, and asserts one error whose message matches the rule's key word. Plus:
 
 ```ts
 test('the fixture is clean after sync', () => { const root = tempRepo(); sync(root); assert.deepEqual(checkRepository(root), []) })
@@ -791,10 +791,10 @@ test('a broken log line fails the check with its line number', () => { /* messag
 test('a legacy lesson needs cards and a lab link but no prediction', () => { /* legacy closed event + note without My prediction => no error; remove the lab link => error */ })
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement `check.ts`** and the `check` command. Add `tutor-check: ## Validate courses, lessons, cards and generated pages` to the `Makefile`.
-- [ ] **Step 4: Run again.** Expected: PASS. `./tutor check` on the real repository fails with "has no reference answer" errors only; Phase 4 clears them.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): validate courses, lessons, cards and generated pages"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement `check.ts`** and the `check` command. Add `tutor-check: ## Validate courses, lessons, cards and generated pages` to the `Makefile`.
+- [x] **Step 4: Run again.** Expected: PASS. `./tutor check` on the real repository fails with "has no reference answer" errors only; Phase 4 clears them.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): validate courses, lessons, cards and generated pages"`
 
 ### Task 10: Rulebook, protocol, templates and scaffolding
 
@@ -892,14 +892,14 @@ fi
 exec python3 tools/notes.py pre-commit
 ```
 
-- [ ] **Step 1: Write the files** to the decisions above.
-- [ ] **Step 2: Verify the scaffolding.** Run: `make topic NAME=zz-scaffold-check && ls notes/zz-scaffold-check/curriculum notes/zz-scaffold-check/labs && ./tutor brief | head -5 && rm -rf notes/zz-scaffold-check && make readme && git status --short`
+- [x] **Step 1: Write the files** to the decisions above.
+- [x] **Step 2: Verify the scaffolding.** Run: `make topic NAME=zz-scaffold-check && ls notes/zz-scaffold-check/curriculum notes/zz-scaffold-check/labs && ./tutor brief | head -5 && rm -rf notes/zz-scaffold-check && make readme && git status --short`
 Expected: `course.json` and `README.md` listed; the brief still prints; after removal and `make readme` the tree shows only this task's files.
-- [ ] **Step 3: Verify the template yields no card.** Run: `node -e "import('./web/scripts/repository-data.mjs').then(m=>{const fs=require('node:fs');for(const f of ['lesson','note'])console.log(f,m.extractCards(fs.readFileSync('notes/_template/'+f+'.md','utf8')).length)})"`
+- [x] **Step 3: Verify the template yields no card.** Run: `node -e "import('./web/scripts/repository-data.mjs').then(m=>{const fs=require('node:fs');for(const f of ['lesson','note'])console.log(f,m.extractCards(fs.readFileSync('notes/_template/'+f+'.md','utf8')).length)})"`
 Expected: `lesson 0` and `note 0`.
-- [ ] **Step 4: Verify the hook.** Run: `sh .githooks/pre-commit && git status --short`. Expected: exit 0, no unexpected changes.
-- [ ] **Step 5: Run the standing checks** from Global Constraints.
-- [ ] **Step 6: Commit**: `git commit -m "docs(tutor): add the agent rulebook, protocol and lesson templates"`
+- [x] **Step 4: Verify the hook.** Run: `sh .githooks/pre-commit && git status --short`. Expected: exit 0, no unexpected changes.
+- [x] **Step 5: Run the standing checks** from Global Constraints.
+- [x] **Step 6: Commit**: `git commit -m "docs(tutor): add the agent rulebook, protocol and lesson templates"`
 
 ---
 
