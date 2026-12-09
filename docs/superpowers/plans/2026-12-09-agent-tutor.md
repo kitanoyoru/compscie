@@ -933,7 +933,7 @@ Behaviour:
 - `undoReview`: appends `review-undo`; naming a review that does not exist is a no-op that says so.
 - CLI: `session start --by --type [--topic] [--lesson] [--module]`, `session end --summary --handoff`, `review <card> <outcome> [--by]`. `TUTOR_NO_GIT=1` sets `git: false`.
 
-- [ ] **Step 1: Write the failing tests** (`commands.test.ts`, with `ctx = { root: tempRepo(), now, run: noGit, git: false }`)
+- [x] **Step 1: Write the failing tests** (`commands.test.ts`, with `ctx = { root: tempRepo(), now, run: noGit, git: false }`)
 
 ```ts
 test('a session records start, reviews and end, then syncs', () => {
@@ -957,10 +957,10 @@ test('undoing a review that does not exist changes nothing', () => {})
 test('with git on, session end commits and pushes through the runner', () => { /* recording Run: expect git add, git commit -m "docs(progress): review session, review", git push */ })
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement** `commands.ts`, the git helpers and the CLI wiring.
-- [ ] **Step 4: Run again.** Expected: PASS.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): record sessions and reviews"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement** `commands.ts`, the git helpers and the CLI wiring.
+- [x] **Step 4: Run again.** Expected: PASS.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): record sessions and reviews"`
 
 ### Task 12: Lesson lifecycle and git flow
 
@@ -991,7 +991,7 @@ Behaviour:
 - `lessonAbandon`: appends `abandoned`, commits on the branch, then on `main` takes `notes/progress.jsonl` from the branch (`git checkout <branch> -- notes/progress.jsonl`), syncs, commits `chore(progress): abandon lesson <ref>` and pushes. The branch stays.
 - CLI: `lesson open <topic> <ref>`, `lesson phase <core|depth>`, `checkin --file <path>|--json <text>`, `lesson close`, `lesson land`, `lesson abandon`.
 
-- [ ] **Step 1: Write the failing tests** (`lesson.test.ts`)
+- [x] **Step 1: Write the failing tests** (`lesson.test.ts`)
 
 ```ts
 test('a full lesson: open, core, depth, check-in, close', () => {
@@ -1021,10 +1021,10 @@ test('git flow runs the expected commands', () => {
 test('land leaves the branch when checks fail', () => { /* runner returns code 1 for `gh pr checks` => no merge call; message names ./tutor lesson land */ })
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run again.** Expected: PASS.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): run the lesson lifecycle and its git flow"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run again.** Expected: PASS.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): run the lesson lifecycle and its git flow"`
 
 ### Task 13: Weak spots, questions, exams, placement and course edits
 
@@ -1055,7 +1055,7 @@ Behaviour:
 - `courseAddLessons`: each lesson needs `id`, `title`, `idea`, `evidence`; `note` defaults to `defaultNotePath`; three to six lessons when the module has none; validates the whole course before saving.
 - CLI: `weak open --topic --concept --card --origin --statement`, `weak resolve <id> [--reason]`, `question open --topic --text`, `question answer <id> [--answer]`, `exam --topic --module --part (--pass|--fail|--file <scores.json>) [--notes]`, `placement --topic [--module] --file <results.json> [--placed-out a,b]`, `course init <topic> --file`, `course add-lessons <topic> <module> --file`.
 
-- [ ] **Step 1: Write the failing tests** (`records.test.ts`): one test per function for the accepted case and one for each refusal named above. Include:
+- [x] **Step 1: Write the failing tests** (`records.test.ts`): one test per function for the accepted case and one for each refusal named above. Include:
 
 ```ts
 test('an interview exam computes its own pass', () => {
@@ -1071,10 +1071,10 @@ test('adding lessons to an empty module needs three to six', () => {})
 test('weak spot ids count per day', () => { /* two opens on one day => ws-20261203-1, ws-20261203-2 */ })
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run again.** Expected: PASS.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): record weak spots, questions, exams and placement"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run again.** Expected: PASS.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): record weak spots, questions, exams and placement"`
 
 ### Task 14: End-to-end run through the CLI
 
@@ -1085,11 +1085,11 @@ test('weak spot ids count per day', () => { /* two opens on one day => ws-202612
 **Interfaces:**
 - Consumes: `main` (Task 1) with `TUTOR_ROOT` and `TUTOR_NO_GIT=1`.
 
-- [ ] **Step 1: Write the test.** One test drives `main([...])` only, the way an agent would: `brief` (expects core for `m1/l2`); `session start`; two `review` calls; `lesson open`; `lesson phase core`; `session end`; a second session with `lesson phase depth`, `checkin --file`, a complete note written to disk, `lesson close`, `session end`; `brief` (expects exam, lab); `exam` lab and interview; `brief` (expects module-entry for `m2`); `placement` with one partial answer; `course add-lessons` with three lessons; `brief` (expects core for the first new lesson); `check` (expects exit 0). Every call must return 0 and the three brief expectations must hold.
-- [ ] **Step 2: Run it.** Run: `cd web && TZ=UTC node --test scripts/tutor/e2e.test.ts`. Fix whatever it exposes in the commands, not in the test.
-- [ ] **Step 3: Check the protocol against the tool.** Run every example invocation in the command reference of `docs/tutor/protocol.md` against a `tempRepo()` copy (`TUTOR_ROOT=<copy> TUTOR_NO_GIT=1 ./tutor …`). Fix the document where they differ.
-- [ ] **Step 4: Run the standing checks.**
-- [ ] **Step 5: Commit**: `git commit -m "test(tutor): cover a full course cycle through the CLI"`
+- [x] **Step 1: Write the test.** One test drives `main([...])` only, the way an agent would: `brief` (expects core for `m1/l2`); `session start`; two `review` calls; `lesson open`; `lesson phase core`; `session end`; a second session with `lesson phase depth`, `checkin --file`, a complete note written to disk, `lesson close`, `session end`; `brief` (expects exam, lab); `exam` lab and interview; `brief` (expects module-entry for `m2`); `placement` with one partial answer; `course add-lessons` with three lessons; `brief` (expects core for the first new lesson); `check` (expects exit 0). Every call must return 0 and the three brief expectations must hold.
+- [x] **Step 2: Run it.** Run: `cd web && TZ=UTC node --test scripts/tutor/e2e.test.ts`. Fix whatever it exposes in the commands, not in the test.
+- [x] **Step 3: Check the protocol against the tool.** Run every example invocation in the command reference of `docs/tutor/protocol.md` against a `tempRepo()` copy (`TUTOR_ROOT=<copy> TUTOR_NO_GIT=1 ./tutor …`). Fix the document where they differ.
+- [x] **Step 4: Run the standing checks.**
+- [x] **Step 5: Commit**: `git commit -m "test(tutor): cover a full course cycle through the CLI"`
 
 ---
 
