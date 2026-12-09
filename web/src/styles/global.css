@@ -1460,6 +1460,22 @@ textarea.input {
   gap: 0.25rem;
 }
 
+.proposal-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.proposal-reason {
+  margin-top: 0.2rem;
+  color: var(--ink-secondary);
+}
+
+.proposal-start {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+}
+
 .meta-dot::before {
   content: "·";
   margin-right: 0.75rem;
