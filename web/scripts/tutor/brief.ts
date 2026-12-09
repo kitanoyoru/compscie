@@ -1,8 +1,6 @@
 import { dayKeyOf, localDayKey } from '../../src/lib/calendar.ts'
 import { quizQueue } from '../../src/domain/quiz.ts'
-import { collectCards, type CardIndex } from './cards.ts'
-import { findLesson, findModule, loadCoursesSafe, type Course } from './course.ts'
-import { readEvents } from './events.ts'
+import { findLesson, findModule } from './course.ts'
 import { currentBranch, lessonBranch, realRun, type Run } from './git.ts'
 import { propose, type Proposal } from './proposal.ts'
 import { PER_TOPIC_LIMIT, REVIEW_SESSION_LIMIT, selectWarmup, WARMUP_LIMIT, type WarmupCard } from './queue.ts'
@@ -11,14 +9,13 @@ import {
   questions,
   reviewsFrom,
   sessions,
-  topicState,
   weakSpots,
   type OpenQuestion,
   type SessionRecord,
-  type TopicState,
   type WeakSpot,
 } from './state.ts'
 import { AGENT, mainSteps, startSteps, WARMUP_STEPS, WRAP_UP_STEPS } from './steps.ts'
+import { loadWorld, topicTitle, type World } from './world.ts'
 
 /** Everything an agent needs to run today's session. `./tutor brief` prints it; the platform reads parts of it. */
 export interface Brief {
@@ -47,41 +44,6 @@ export interface BriefOptions {
   run?: Run
   /** Propose only for this topic: the learner asked for it by name. */
   topic?: string
-}
-
-export interface World {
-  index: CardIndex
-  courses: Course[]
-  states: Map<string, TopicState>
-  problems: string[]
-}
-
-/** Notes, courses and derived state of the repository. Problems are collected, not thrown. */
-export function loadWorld(root: string): World & ReturnType<typeof readEvents> {
-  const log = readEvents(root)
-  const problems = [...log.problems.map((problem) => `notes/progress.jsonl ${problem}`)]
-  let index: CardIndex = { snapshot: { topics: [], notes: [] }, cards: [] }
-
-  try {
-    index = collectCards(root)
-  } catch (error) {
-    problems.push(`notes: ${error instanceof Error ? error.message : String(error)}`)
-  }
-
-  const loaded = loadCoursesSafe(root)
-  problems.push(...loaded.problems)
-
-  return {
-    ...log,
-    index,
-    courses: loaded.courses,
-    states: new Map(loaded.courses.map((course) => [course.topic, topicState(course, log.events)])),
-    problems,
-  }
-}
-
-function topicTitle(world: World, topic: string): string {
-  return world.index.snapshot.topics.find((candidate) => candidate.slug === topic)?.title ?? topic
 }
 
 const SESSION_NAMES = { core: 'core session', depth: 'depth session', 'check-in': 'check-in' } as const

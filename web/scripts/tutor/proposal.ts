@@ -49,10 +49,19 @@ function exam(course: Course, module: ModuleState): Proposal {
   }
 }
 
-/** The next step inside one topic: its current module first, then the modules after it, wrapping. */
+/**
+ * The next step inside one topic, ignoring an open lesson: a pending module exam first, then the
+ * current module, then the modules after it, wrapping.
+ */
 export function nextInTopic(course: Course, state: TopicState): Proposal | undefined {
   if (course.modules.length === 0) {
     return { type: 'placement', topic: course.topic, reason: 'The course has no modules yet.' }
+  }
+
+  const awaiting = state.modules.find((module) => module.status === 'awaiting-exam')
+
+  if (awaiting !== undefined) {
+    return exam(course, awaiting)
   }
 
   const start = Math.max(
@@ -76,10 +85,6 @@ export function nextInTopic(course: Course, state: TopicState): Proposal | undef
         module: module.id,
         reason: `"${outline.title}" has no lessons yet: a short entry quiz decides whether to skip it or plan them.`,
       }
-    }
-
-    if (module.status === 'awaiting-exam') {
-      return exam(course, module)
     }
 
     const planned = module.lessons.find((lesson) => lesson.status === 'planned')

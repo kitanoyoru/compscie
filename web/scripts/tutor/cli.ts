@@ -1,8 +1,11 @@
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, type ParseArgsConfig } from 'node:util'
 
 import { buildBrief, renderBrief } from './brief.ts'
+import { realRun } from './git.ts'
+import { ALWAYS_STAGED, sync } from './render.ts'
 import { repoRoot } from './root.ts'
 
 export interface Io {
@@ -45,6 +48,29 @@ export const COMMANDS: Record<string, Command> = {
       const brief = buildBrief(root, now, typeof values.topic === 'string' ? { topic: values.topic } : {})
 
       return values.json === true ? `${JSON.stringify(brief, null, 2)}\n` : renderBrief(brief)
+    },
+  },
+  sync: {
+    usage: '[--check] [--stage]',
+    summary: 'Regenerate learning-path, learning-log, learner pages and README focus/next from the log.',
+    options: { check: { type: 'boolean' }, stage: { type: 'boolean' } },
+    run({ root, values }) {
+      const { changed } = sync(root, { check: values.check === true })
+
+      if (values.check === true) {
+        if (changed.length > 0) {
+          throw new CommandError(`Stale generated pages (run ./tutor sync):\n${changed.map((file) => `- ${file}`).join('\n')}`)
+        }
+
+        return 'Generated pages are up to date.'
+      }
+
+      if (values.stage === true) {
+        // The pages are derived from the log, so the two are committed together.
+        realRun('git', ['add', '--', ...changed, ...ALWAYS_STAGED.filter((file) => existsSync(path.join(root, file)))], root)
+      }
+
+      return changed.length === 0 ? 'Generated pages are up to date.' : `Updated:\n${changed.map((file) => `- ${file}`).join('\n')}`
     },
   },
 }
