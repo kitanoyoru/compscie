@@ -450,7 +450,7 @@ textarea {
 
 .app-nav {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.125rem;
   padding: 0.25rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -461,10 +461,11 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.9rem;
+  /* Six items share a row that is at most the content width: see the header notes below. */
+  padding: 0.4rem 0.65rem;
   border-radius: 999px;
   color: var(--ink-secondary);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -2790,10 +2791,14 @@ details[open] .details-chevron {
   }
 }
 
-/* Six navigation items with their labels need about 42rem. From 64rem to 75rem the header stays
-   one row by dropping the brand text (the mark stays); below 64rem the navigation takes a row of
-   its own, and the header scrolls away instead of covering a fifth of a tablet. */
-@media (min-width: 64rem) and (max-width: 74.99rem) {
+/* Six navigation items with their labels are wide, and how wide depends on the system font: a
+   Linux fallback font needs about a tenth more room than the macOS one. The widths below leave
+   that room, and so does the padding of the links: the row never grows past the content width.
+   From 80rem the header shows everything on one row. From 64rem to 80rem it stays
+   one row by dropping the brand text (the mark stays), the search button's label and some
+   padding. Below 64rem the navigation takes a row of its own, and the header scrolls away
+   instead of covering a fifth of a tablet. Below 52rem that row shows icons only. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
   .brand-text {
     position: absolute;
     width: 1px;
@@ -2804,7 +2809,18 @@ details[open] .details-chevron {
   }
 
   .app-nav a {
-    padding-inline: 0.65rem;
+    padding-inline: 0.55rem;
+  }
+
+  .search-button {
+    width: 2.25rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .search-button-label,
+  .search-button kbd {
+    display: none;
   }
 }
 
@@ -2830,7 +2846,7 @@ details[open] .details-chevron {
   }
 }
 
-@media (max-width: 47.99rem) {
+@media (max-width: 51.99rem) {
   /* The labels do not fit on a phone or a narrow tablet: keep the icons, hide the labels
      visually (they stay the links' accessible names). */
   .app-nav .nav-label {
@@ -2845,7 +2861,9 @@ details[open] .details-chevron {
   .app-nav a {
     gap: 0.3rem;
   }
+}
 
+@media (max-width: 47.99rem) {
   .problem-main {
     flex-wrap: wrap;
   }

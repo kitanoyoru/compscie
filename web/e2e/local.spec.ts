@@ -150,32 +150,52 @@ for (const current of ROUTES) {
   })
 }
 
-// Each width sits at an edge of a header layout: icons only, a row of its own, one row without
-// the brand text, one row with it.
-for (const width of [360, 767, 768, 1023, 1024, 1199, 1200]) {
-  test(`the header and its six navigation items fit ${width}px`, async ({ page }) => {
-    await open(page, route('#/'), { seeded: true, width })
+// Each width sits at an edge of a header layout: icons only, labels on a row of their own, one
+// compact row without the brand text, one row with everything. How wide the labels are depends on
+// the system font, so each edge is also checked with a wide one: the fallback font of a Linux
+// machine needs about a tenth more room than the macOS font.
+const WIDE_FONT = '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }'
 
-    const nav = page.getByRole('navigation', { name: 'Primary' })
+for (const font of ['system', 'wide'] as const) {
+  for (const width of [360, 831, 832, 1023, 1024, 1279, 1280, 1440]) {
+    test(`the header and its six navigation items fit ${width}px (${font} font)`, async ({ page }) => {
+      await open(page, route('#/'), { seeded: true, width })
 
-    await expect(nav.getByRole('link')).toHaveCount(6)
-    await expect(nav.getByRole('link', { name: 'Knowledge Map' })).toBeVisible()
-
-    const overflow = await page.evaluate(() => {
-      const element = document.querySelector<HTMLElement>('.app-nav')!
-      const last = element.querySelector<HTMLElement>('a:last-child')!
-
-      return {
-        page: document.documentElement.scrollWidth - window.innerWidth,
-        nav: element.scrollWidth - element.clientWidth,
-        lastLink: Math.round(last.getBoundingClientRect().right - element.getBoundingClientRect().right),
+      if (font === 'wide') {
+        await page.addStyleTag({ content: WIDE_FONT })
       }
-    })
 
-    expect(overflow.page).toBeLessThanOrEqual(0)
-    expect(overflow.nav).toBeLessThanOrEqual(0)
-    expect(overflow.lastLink).toBeLessThanOrEqual(0)
-  })
+      const nav = page.getByRole('navigation', { name: 'Primary' })
+
+      await expect(nav.getByRole('link')).toHaveCount(6)
+      await expect(nav.getByRole('link', { name: 'Knowledge Map' })).toBeVisible()
+
+      const overflow = await page.evaluate(() => {
+        const element = document.querySelector<HTMLElement>('.app-nav')!
+        const inner = document.querySelector<HTMLElement>('.app-header-inner')!
+        const last = element.querySelector<HTMLElement>('a:last-child')!
+        const actions = document.querySelector<HTMLElement>('.header-actions')!
+
+        return {
+          page: document.documentElement.scrollWidth - window.innerWidth,
+          nav: element.scrollWidth - element.clientWidth,
+          lastLink: Math.round(last.getBoundingClientRect().right - element.getBoundingClientRect().right),
+          // The buttons on the right must stay inside the header's padding box.
+          actions: Math.round(actions.getBoundingClientRect().right - (inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight))),
+          // Nothing in the header may wrap onto a second line of text.
+          wrapped: Array.from(document.querySelectorAll<HTMLElement>('.app-nav a, .brand-name, .brand-tagline, .search-button')).filter(
+            (item) => item.getBoundingClientRect().height > 44,
+          ).length,
+        }
+      })
+
+      expect(overflow.page).toBeLessThanOrEqual(0)
+      expect(overflow.nav).toBeLessThanOrEqual(0)
+      expect(overflow.lastLink).toBeLessThanOrEqual(0)
+      expect(overflow.actions).toBeLessThanOrEqual(0)
+      expect(overflow.wrapped).toBe(0)
+    })
+  }
 }
 
 test('the record of the temporary repository reaches every view', async ({ page }) => {
