@@ -147,6 +147,53 @@ function mustGit(ctx: Context, args: readonly string[]): void {
   }
 }
 
+/**
+ * Goes back to the branch an abandoned lesson left behind, with its unfinished note and lab, and
+ * merges `main` into it. Where both sides changed the same lines `main` wins: it holds the later
+ * record and the later generated pages. Changes that are not committed yet (this session's start)
+ * travel in a stash. On failure the tree is back on `main` as it was.
+ */
+function resumeBranch(ctx: Context, branch: string): void {
+  const dirty = git(ctx, ['status', '--porcelain', '--untracked-files=no']).stdout.trim() !== ''
+
+  if (dirty) {
+    mustGit(ctx, ['stash', 'push', '-m', `tutor: before resuming ${branch}`])
+  }
+
+  const back = (): void => {
+    git(ctx, ['switch', 'main'])
+
+    if (dirty) {
+      git(ctx, ['stash', 'pop'])
+    }
+  }
+
+  const switched = git(ctx, ['switch', branch])
+
+  if (switched.code !== 0) {
+    back()
+    throw new CommandError(`git switch ${branch} failed:\n${(switched.stderr || switched.stdout).trim()}`)
+  }
+
+  const merged = git(ctx, ['merge', '--no-edit', '-X', 'theirs', 'main'])
+
+  if (merged.code !== 0) {
+    git(ctx, ['merge', '--abort'])
+    back()
+    throw new CommandError(
+      `${branch} is left from an earlier attempt and main does not merge into it:\n${(merged.stderr || merged.stdout).trim()}\n` +
+        `Merge main into ${branch} by hand, stay on that branch, and open the lesson again.`,
+    )
+  }
+
+  if (dirty && git(ctx, ['stash', 'pop']).code !== 0) {
+    throw new CommandError(
+      `The tree is on ${branch}, but the changes made before the switch did not apply. They are in git stash: ` +
+        'resolve them with git stash pop, then open the lesson again.',
+    )
+  }
+}
+
 /** Regenerates the pages and, with git on, commits the learning content and pushes it. */
 function commitAndPush(ctx: Context, message: string): string[] {
   sync(ctx.root)
@@ -368,18 +415,30 @@ export function lessonOpen(ctx: Context, args: { topic: string; ref: string }): 
   if (ctx.git) {
     const current = currentBranch(ctx.root, ctx.run)
 
-    if (current !== null && current.startsWith('lesson/')) {
+    if (current !== null && current.startsWith('lesson/') && current !== branch) {
       throw new CommandError(`The tree is on ${current}, a lesson that has not landed. Run ./tutor lesson land first.`)
     }
 
-    mustGit(ctx, ['switch', 'main'])
+    if (current === branch) {
+      // Already there: the lesson was abandoned and its branch brought up to date by hand.
+      lines.push(`Branch: ${branch}`)
+    } else {
+      mustGit(ctx, ['switch', 'main'])
 
-    if (git(ctx, ['pull', '--ff-only']).code !== 0) {
-      lines.push('Warning: git pull --ff-only failed; the branch starts from the local main.')
+      if (git(ctx, ['pull', '--ff-only']).code !== 0) {
+        lines.push('Warning: git pull --ff-only failed; the branch starts from the local main.')
+      }
+
+      const exists = (ref: string): boolean => git(ctx, ['rev-parse', '--verify', '--quiet', ref]).code === 0
+
+      if (exists(`refs/heads/${branch}`) || exists(`refs/remotes/origin/${branch}`)) {
+        resumeBranch(ctx, branch)
+        lines.push(`Branch: ${branch} (resumed, with main merged in)`)
+      } else {
+        mustGit(ctx, ['switch', '-c', branch])
+        lines.push(`Branch: ${branch}`)
+      }
     }
-
-    mustGit(ctx, ['switch', '-c', branch])
-    lines.push(`Branch: ${branch}`)
   }
 
   const relative = `notes/${args.topic}/${lesson.note}`

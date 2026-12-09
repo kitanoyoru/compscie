@@ -4,7 +4,7 @@ import path from 'node:path'
 import { beforeEach, test } from 'node:test'
 
 import { checkRepository } from './check.ts'
-import { checkIn, lessonAbandon, lessonClose, lessonLand, lessonOpen, lessonPhase, sessionEnd, sessionStart, type Context } from './commands.ts'
+import { checkIn, CommandError, lessonAbandon, lessonClose, lessonLand, lessonOpen, lessonPhase, sessionEnd, sessionStart, type Context } from './commands.ts'
 import { loadCourse } from './course.ts'
 import { LOG_PATH, readEvents, type CheckInResult } from './events.ts'
 import { lessonBranch } from './git.ts'
@@ -194,8 +194,13 @@ function gitRun(branch: { name: string }, answer: (line: string) => { code: numb
 
     if (line.startsWith('git switch -c ')) {
       branch.name = line.slice('git switch -c '.length)
-    } else if (line === 'git switch main') {
-      branch.name = 'main'
+    } else if (line.startsWith('git switch ')) {
+      branch.name = line.slice('git switch '.length)
+    }
+
+    // No branch exists besides the current one, unless a test answers otherwise.
+    if (line.startsWith('git rev-parse --verify')) {
+      return { code: 1 }
     }
 
     return line === 'git branch --show-current' ? { stdout: `${branch.name}\n` } : line === 'git diff --cached --quiet' ? { code: 1 } : undefined
@@ -209,7 +214,14 @@ test('git flow runs the expected commands', () => {
 
   assert.equal(lessonBranch('demo', 'm1/l2'), 'lesson/demo-l2')
   assert.match(lessonOpen(git, { topic: 'demo', ref: 'm1/l2' }), /Branch: lesson\/demo-l2/)
-  assert.deepEqual(calls, ['git branch --show-current', 'git switch main', 'git pull --ff-only', 'git switch -c lesson/demo-l2'])
+  assert.deepEqual(calls, [
+    'git branch --show-current',
+    'git switch main',
+    'git pull --ff-only',
+    'git rev-parse --verify --quiet refs/heads/lesson/demo-l2',
+    'git rev-parse --verify --quiet refs/remotes/origin/lesson/demo-l2',
+    'git switch -c lesson/demo-l2',
+  ])
 
   lessonPhase(git, { phase: 'core' })
   lessonPhase(git, { phase: 'depth' })
@@ -319,4 +331,89 @@ test('abandon with git moves the record to main and leaves the note on the branc
     ],
   )
   assert.match(message, /The note and lab stay on lesson\/demo-l2\./)
+})
+
+/** A repository where the branch of lesson m1/l2 is left from an abandoned attempt and the tree has uncommitted changes. */
+function leftoverBranch(answer: (line: string) => { code: number; stdout?: string; stderr?: string } | undefined = () => undefined) {
+  return gitRun({ name: 'main' }, (line) => {
+    const custom = answer(line)
+
+    if (custom !== undefined) {
+      return custom
+    }
+
+    if (line === 'git rev-parse --verify --quiet refs/heads/lesson/demo-l2') {
+      return { code: 0 }
+    }
+
+    return line === 'git status --porcelain --untracked-files=no' ? { code: 0, stdout: ' M notes/progress.jsonl\n' } : undefined
+  })
+}
+
+test('opening a lesson whose branch is left from an abandoned attempt resumes that branch', () => {
+  const { calls, run } = leftoverBranch()
+  const message = lessonOpen({ ...ctx, run, git: true }, { topic: 'demo', ref: 'm1/l2' })
+
+  assert.deepEqual(calls, [
+    'git branch --show-current',
+    'git switch main',
+    'git pull --ff-only',
+    'git rev-parse --verify --quiet refs/heads/lesson/demo-l2',
+    // This session's start is not committed yet: it travels in a stash.
+    'git status --porcelain --untracked-files=no',
+    'git stash push -m tutor: before resuming lesson/demo-l2',
+    'git switch lesson/demo-l2',
+    // Where both sides changed the same lines, main wins: it holds the later record.
+    'git merge --no-edit -X theirs main',
+    'git stash pop',
+  ])
+  assert.match(message, /Branch: lesson\/demo-l2 \(resumed, with main merged in\)/)
+  assert.equal(lesson().lesson.status, 'open')
+})
+
+test('a clean tree is not stashed, and a branch known only on the remote is resumed too', () => {
+  const { calls, run } = gitRun({ name: 'main' }, (line) =>
+    line === 'git rev-parse --verify --quiet refs/remotes/origin/lesson/demo-l2' ? { code: 0 } : undefined,
+  )
+
+  lessonOpen({ ...ctx, run, git: true }, { topic: 'demo', ref: 'm1/l2' })
+
+  assert.deepEqual(calls.slice(3), [
+    'git rev-parse --verify --quiet refs/heads/lesson/demo-l2',
+    'git rev-parse --verify --quiet refs/remotes/origin/lesson/demo-l2',
+    'git status --porcelain --untracked-files=no',
+    'git switch lesson/demo-l2',
+    'git merge --no-edit -X theirs main',
+  ])
+})
+
+test('when main does not merge into the leftover branch, the tree goes back to main and nothing is recorded', () => {
+  const { calls, run } = leftoverBranch((line) => (line.startsWith('git merge --no-edit') ? { code: 1, stderr: 'CONFLICT (content): notes/demo/labs/sql/l2.sql' } : undefined))
+
+  assert.throws(
+    () => lessonOpen({ ...ctx, run, git: true }, { topic: 'demo', ref: 'm1/l2' }),
+    (error: unknown) =>
+      error instanceof CommandError &&
+      /lesson\/demo-l2 is left from an earlier attempt and main does not merge into it/.test(error.message) &&
+      /CONFLICT \(content\): notes\/demo\/labs\/sql\/l2\.sql/.test(error.message),
+  )
+  assert.deepEqual(calls.slice(-4), ['git merge --no-edit -X theirs main', 'git merge --abort', 'git switch main', 'git stash pop'])
+  assert.equal(lesson().lesson.status, 'planned')
+})
+
+test('a lesson can be opened from its own branch, as after a resume that was finished by hand', () => {
+  const { calls, run } = gitRun({ name: 'lesson/demo-l2' })
+  const message = lessonOpen({ ...ctx, run, git: true }, { topic: 'demo', ref: 'm1/l2' })
+
+  assert.deepEqual(calls, ['git branch --show-current'])
+  assert.match(message, /Branch: lesson\/demo-l2/)
+
+})
+
+test('the branch of another lesson still blocks an open', () => {
+  assert.throws(
+    () => lessonOpen({ ...ctx, run: gitRun({ name: 'lesson/demo-l9' }).run, git: true }, { topic: 'demo', ref: 'm1/l2' }),
+    /The tree is on lesson\/demo-l9, a lesson that has not landed/,
+  )
+  assert.equal(lesson().lesson.status, 'planned')
 })
