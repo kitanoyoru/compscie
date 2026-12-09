@@ -10,9 +10,13 @@ concepts: MergeTree storage
 ## Questions this answers
 
 - What does an `INSERT` actually create on disk?
+  - At least one new immutable part per partition it touches, which is a directory of rows sorted by the `ORDER BY` key. The data is written to a `tmp_insert_*` directory, then renamed into place and becomes `Active`.
 - What do part names like `202610_1_2_1` mean?
+  - The format is `{partition_id}_{min_block}_{max_block}_{level}[_{mutation}]`. Here partition `202610` covers insert blocks 1 to 2 at merge level 1, so it is the merge of `202610_1_1_0` and `202610_2_2_0`. An optional last number is the mutation version.
 - What files are inside a part, and what is the difference between Wide and Compact?
+  - A part holds column data (`<col>.bin` or `data.bin`), marks (`.cmrk2`/`.cmrk4`), `primary.cidx`, `minmax_<col>.idx`, `partition.dat`, `count.txt`, `columns.txt`, `checksums.txt` and others. Compact keeps all columns in one `data.bin` with one marks file and is used for parts smaller than `min_bytes_for_wide_part` (10 MiB). Wide keeps one `.bin` and marks file per column, so a query reads only the columns it needs.
 - Why do too many small inserts end in `TOO_MANY_PARTS`?
+  - Each insert creates a part, and merges cannot keep up with very frequent small inserts. Per partition, ClickHouse delays inserts at `parts_to_delay_insert` (1000) active parts and throws `TOO_MANY_PARTS` at `parts_to_throw_insert` (3000). Fix it by batching inserts, using `async_insert = 1` for many small clients, and not partitioning too finely.
 
 ## Notes
 

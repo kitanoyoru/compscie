@@ -10,7 +10,9 @@ concepts: Date/time queries
 ## Questions this answers
 
 - How do I extract calendar and clock parts from a ClickHouse timestamp?
+  - Use the numeric accessors `toYear`, `toQuarter`, `toMonth`, `toDayOfMonth`, `toDayOfYear`, `toDayOfWeek`, `toHour`, `toMinute` and `toSecond`. `toDayOfWeek` returns Monday as `1` in its default mode.
 - When should I use a numeric accessor versus a display label?
+  - Use numeric accessors for predicates, aggregation keys and ordering. Use `dateName(part, timestamp)`, which returns a string such as `November` or `Tuesday`, only for result presentation, because it is not a stable numeric key.
 
 ## Notes
 
