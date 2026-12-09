@@ -65,6 +65,11 @@ function record(ctx: Context, event: TutorEvent): void {
   }
 }
 
+/** A title as it reads mid-sentence: "Skip index types" loses its capital, "MergeTree parts" and "TTL moves" keep theirs. */
+function sentenceStart(title: string): string {
+  return /^[A-Z][a-z]*(\s|$)/.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title
+}
+
 function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`
 }
@@ -484,7 +489,7 @@ export function lessonClose(ctx: Context): string {
 
   record(ctx, { v: 1, at: timestamp(ctx.now), by: agentOf(ctx, world), kind: 'lesson', topic: open.topic, lesson: open.ref, action: 'closed' })
 
-  const title = `docs(${open.topic}): add ${open.lesson.title.toLowerCase()} lesson`
+  const title = `docs(${open.topic}): add ${sentenceStart(open.lesson.title)} lesson`
   const lines = [`Lesson closed: ${open.lesson.title}.`, ...commitAndPush(ctx, title)]
 
   if (!ctx.git) {

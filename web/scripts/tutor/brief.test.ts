@@ -28,8 +28,8 @@ test('the fixture brief proposes the next lesson with a warm-up', () => {
   assert.equal(brief.warmup.length, 3)
   assert.ok(brief.warmup.every((card) => card.answer !== '' && card.reason === 'new'))
   assert.deepEqual(brief.start, [
-    './tutor lesson open demo m1/l2',
     './tutor session start --by <agent> --type core --topic demo --lesson m1/l2',
+    './tutor lesson open demo m1/l2',
   ])
   assert.ok(brief.context.includes('Lesson note: notes/demo/lessons/m1/l2.md'))
 })
