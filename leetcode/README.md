@@ -1,6 +1,6 @@
 # LeetCode
 
-**640 problems solved**, filed by difficulty - one folder each, with one file per language I solved it in.
+**641 problems solved**, filed by difficulty - one folder each, with one file per language I solved it in.
 
 ## Layout
 
@@ -113,6 +113,7 @@ Browse the solved problems by [pattern and data structure](patterns.md).
 | 463 | [Island Perimeter](easy/0463.%20Island%20Perimeter) | Go, Java, Python, Rust |
 | 476 | [Number Complement](easy/0476.%20Number%20Complement) | Go, Python |
 | 485 | [Max Consecutive Ones](easy/0485.%20Max%20Consecutive%20Ones) | Go, Python, TypeScript |
+| 492 | [Construct the Rectangle](easy/492.%20Construct%20the%20Rectangle) | Go |
 | 496 | [Next Greater Element I](easy/0496.%20Next%20Greater%20Element%20I) | Rust |
 | 500 | [Keyboard Row](easy/0500.%20Keyboard%20Row) | Go, Rust |
 | 501 | [Find Mode in Binary Search Tree](easy/0501.%20Find%20Mode%20in%20Binary%20Search%20Tree) | Go, Python, Rust, Swift, TypeScript |
