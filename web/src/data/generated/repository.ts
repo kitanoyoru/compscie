@@ -3494,6 +3494,24 @@ export const repositorySnapshot = {
       "path": "leetcode/easy/0191. Number of 1 Bits"
     },
     {
+      "id": 193,
+      "title": "Valid Phone Numbers",
+      "difficulty": "easy",
+      "tags": [
+        "Shell"
+      ],
+      "languages": [
+        "Shell"
+      ],
+      "solutions": [
+        {
+          "language": "Shell",
+          "file": "main.sh"
+        }
+      ],
+      "path": "leetcode/easy/0193. Valid Phone Numbers"
+    },
+    {
       "id": 195,
       "title": "Tenth Line",
       "difficulty": "easy",
@@ -4026,6 +4044,29 @@ export const repositorySnapshot = {
         }
       ],
       "path": "leetcode/easy/0226. Invert Binary Tree"
+    },
+    {
+      "id": 228,
+      "title": "Summary Ranges",
+      "difficulty": "easy",
+      "tags": [
+        "Array"
+      ],
+      "languages": [
+        "Go",
+        "Python"
+      ],
+      "solutions": [
+        {
+          "language": "Go",
+          "file": "main.go"
+        },
+        {
+          "language": "Python",
+          "file": "main.py"
+        }
+      ],
+      "path": "leetcode/easy/0228. Summary Ranges"
     },
     {
       "id": 230,
@@ -15802,7 +15843,7 @@ export const repositorySnapshot = {
   "counts": {
     "topics": 3,
     "notes": 28,
-    "solvedProblems": 629,
+    "solvedProblems": 631,
     "languages": [
       "C",
       "C++",
