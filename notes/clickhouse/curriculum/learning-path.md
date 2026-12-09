@@ -42,16 +42,15 @@ models.
 | [`partitioning.md`](../concepts/merge-tree/partitioning.md) | 3, 6 | Partition trade-offs and whole-partition operations. |
 | [`date-time-functions.md`](../concepts/sql/date-time-functions.md) | 1, 5 | Calendar and clock extraction with timezone awareness. |
 
-## Our next lesson: data-skipping indexes
+## Our next lesson: skip-index granularity
 
-We will begin the query-performance module with a deliberately poor filter for
-the existing ordering key, then test whether a data-skipping index cuts the
-selected granules without changing the primary key. The goal is to learn when
-an additional index is evidence-backed rather than decorative.
+We will hold a useful `set` skip index and its clustered data constant, then
+compare `GRANULARITY 1` with `GRANULARITY 4`. The goal is to measure the trade
+between more precise pruning and a smaller index.
 
-Completion means that you can explain the data distribution that makes the
-index effective, measure the before/after read path, and name when the index
-should not be used.
+Completion means that you can explain how one skip-index summary can retain
+multiple table granules, compare its read path, and name the storage and
+evaluation cost that prevents blindly choosing the smallest value.
 
 ## How we will keep this current
 

@@ -69,6 +69,7 @@ commit.
 <!-- notes:start - generated, newest first -->
 
 - 2026-12-09 - [Data-skipping indexes: structure before syntax](lessons/03-query-performance/data-skipping-indexes.md)
+- 2026-12-09 - [Skip-index granularity: precision versus overhead](lessons/03-query-performance/skip-index-granularity.md)
 - 2026-12-05 - [Schema design: choosing an ordering key from a workload](lessons/01-schema-design/ordering-key-tradeoffs.md)
 - 2026-12-05 - [Materialized views: an explicit user-serving table](lessons/02-multiple-read-paths/materialized-view-serving-table.md)
 - 2026-12-05 - [Projections: a second access path in one table](lessons/02-multiple-read-paths/projections.md)
