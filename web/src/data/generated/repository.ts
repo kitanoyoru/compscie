@@ -1,7 +1,7 @@
 import type { RepositorySnapshot } from '../types'
 
 export const repositorySnapshot = {
-  "generatedAt": "2026-12-05T00:00:00.000Z",
+  "generatedAt": "2026-12-09T00:00:00.000Z",
   "topics": [
     {
       "slug": "clickhouse",
@@ -10,13 +10,14 @@ export const repositorySnapshot = {
       "focus": "Query performance: pruning, measurement, and data-skipping indexes.",
       "next": "Improve a deliberately slow query with a data-skipping index and measure the result.",
       "started": "2026-10-18",
-      "lastNote": "2026-12-05",
-      "noteCount": 9,
+      "lastNote": "2026-12-09",
+      "noteCount": 10,
       "concepts": [
         "MergeTree storage",
         "Sparse indexing",
         "Date/time queries",
-        "Schema design"
+        "Schema design",
+        "Query performance"
       ]
     },
     {
@@ -55,6 +56,19 @@ export const repositorySnapshot = {
     }
   ],
   "notes": [
+    {
+      "topicSlug": "clickhouse",
+      "slug": "data-skipping-indexes",
+      "title": "Data-skipping indexes: structure before syntax",
+      "filename": "lessons/03-query-performance/data-skipping-indexes.md",
+      "path": "notes/clickhouse/lessons/03-query-performance/data-skipping-indexes.md",
+      "date": "2026-12-09",
+      "concepts": [
+        "Sparse indexing",
+        "Query performance"
+      ],
+      "questions": []
+    },
     {
       "topicSlug": "clickhouse",
       "slug": "ordering-key-tradeoffs",
@@ -15842,7 +15856,7 @@ export const repositorySnapshot = {
   ],
   "counts": {
     "topics": 3,
-    "notes": 28,
+    "notes": 29,
     "solvedProblems": 631,
     "languages": [
       "C",

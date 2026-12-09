@@ -10,8 +10,8 @@ and what to revisit.
 
 ## Current position
 
-- **Stage:** schema and key design complete; starting query-performance work.
-- **Next lesson:** improve a deliberately slow query with a data-skipping index.
+- **Stage:** query performance; proved that skip-index usefulness depends on granule locality.
+- **Next lesson:** compare index type and granularity trade-offs for a selective filter.
 - **Working rule:** treat each claim as a hypothesis; verify it in the local
   lab and retain the SQL that demonstrated it.
 
@@ -33,6 +33,12 @@ and what to revisit.
 | 2026-12-05 | `MinMax`, primary keys, and measurement | Distinguished partition `MinMax` pruning from primary-key granule pruning, and learned not to rank single cold-cache runs by duration. | [`ordering-key-tradeoffs.md`](../lessons/01-schema-design/ordering-key-tradeoffs.md). |
 | 2026-12-05 | User-ordered projection | Confirmed automatic projection selection: the user lookup changed from 81 marks / 660,000 rows to 1 mark / 8,192 rows. The full projection increased on-disk size from 8.93 MiB to 19.98 MiB. | [`projections.md`](../lessons/02-multiple-read-paths/projections.md) and [`03-user-projection.sql`](../labs/sql/03-user-projection.sql). |
 | 2026-12-05 | Materialized-view serving table | Backfilled 2M rows, then confirmed a new source insert was routed to the explicit target. The user query used 1 mark / 8,192 rows on the target versus 80 marks / 655,360 rows on the project-ordered source. | [`materialized-view-serving-table.md`](../lessons/02-multiple-read-paths/materialized-view-serving-table.md) and [`04-user-serving-table.sql`](../labs/sql/04-user-serving-table.sql). |
+
+## Lesson history
+
+| Date | Topic | Outcome | Evidence / follow-up |
+| --- | --- | --- | --- |
+| 2026-12-09 | Set data-skipping index | With identical DDL, clustered data read 68 / 245 marks and 557,056 rows; random data read all 245 marks and 2M rows. | [`data-skipping-indexes.md`](../lessons/03-query-performance/data-skipping-indexes.md) and [`05-set-skip-index.sql`](../labs/sql/05-set-skip-index.sql). |
 
 ## Lesson-entry template
 

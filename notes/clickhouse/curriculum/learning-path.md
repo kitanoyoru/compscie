@@ -24,7 +24,7 @@ models.
 | 1. Types, ingestion, and time | Choose correct numeric, string, nullable, low-cardinality, UUID, and time types; load CSV/JSON and handle time zones. | An event table and import experiment with an explicit time contract. | Planned |
 | 2. MergeTree mental model | Explain parts, merges, granules, marks, and sparse primary indexes. | Inspect part metadata and predict a query's read granules. | Covered — consolidate in one baseline lab |
 | 3. Schema and key design | Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns. | Compare at least two candidate table designs with the same data and measurements. | Complete |
-| 4. Query performance | Read `EXPLAIN`, query-log metrics, pruning, projections, and data-skipping indexes; recognize bad scans. | Improve a deliberately slow query and explain the before/after. | Next |
+| 4. Query performance | Read `EXPLAIN`, query-log metrics, pruning, projections, and data-skipping indexes; recognize bad scans. | Improve a deliberately slow query and explain the before/after. | In progress |
 | 5. Analytical SQL | Build reliable aggregations, window functions, joins, arrays, maps, and date/time analysis. | A dashboard-shaped query set over the event data. | Planned |
 | 6. Transformations and lifecycle | Use materialized views, aggregate-state tables, TTL, mutations, deletes, and partition operations with their costs understood. | An ingest-to-summary pipeline plus a retention/backfill exercise. | Planned |
 | 7. Operations | Monitor inserts, merges, memory, disk, and query behavior; learn backups and safe schema changes. | An operational checklist backed by system-table queries. | Planned |
