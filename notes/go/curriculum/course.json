@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "topic": "go",
+  "goal": "Explain Go runtime internals at senior interview depth and debug production problems from them.",
+  "modules": [
+    {
+      "id": "01-concurrency-foundations",
+      "title": "Concurrency foundations",
+      "goal": "Explain how goroutines are scheduled, how channels hand values over, and what the memory model guarantees.",
+      "evidence": "A small concurrent program whose scheduling and channel behaviour is predicted first, then confirmed with a trace.",
+      "reading": [
+        "scheduler-gmp.md",
+        "channels.md",
+        "memory-model.md",
+        "context.md",
+        "timers-tickers.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "02-synchronization-internals",
+      "title": "Synchronization internals",
+      "goal": "Explain how `Mutex`, `RWMutex` and `WaitGroup` work inside, and choose between them from the contention pattern.",
+      "evidence": "A benchmark that compares the primitives under contention and matches the prediction made before it ran.",
+      "reading": [
+        "mutex.md",
+        "rwmutex.md",
+        "waitgroup.md",
+        "memory-model.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "03-data-representation",
+      "title": "Data representation",
+      "goal": "Explain the memory layout and the cost of slices, interfaces, generics and maps.",
+      "evidence": "Programs that show an aliasing bug, an interface allocation and map growth, each predicted before it ran.",
+      "reading": [
+        "slices.md",
+        "interfaces.md",
+        "generics.md",
+        "maps-swiss-tables.md",
+        "maps-legacy-buckets.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "04-memory-and-performance",
+      "title": "Memory and performance",
+      "goal": "Explain allocation, garbage collection and escape analysis, and tune them from measurements.",
+      "evidence": "An allocation profile of a small service before and after one change, with the difference explained.",
+      "reading": [
+        "memory-allocator.md",
+        "garbage-collector.md",
+        "escape-analysis-gc-tuning.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "05-failure-modes",
+      "title": "Failure modes",
+      "goal": "Recognize deadlocks, goroutine leaks and `defer` pitfalls, and design shutdown paths that avoid them.",
+      "evidence": "A leaking program diagnosed from its goroutine profile and fixed.",
+      "reading": [
+        "defer.md",
+        "deadlock-detector.md",
+        "context.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "06-production-diagnostics",
+      "title": "Production diagnostics",
+      "goal": "Add pprof and runtime/trace workflows.",
+      "evidence": "A runbook that takes a slow or leaking service from symptom to cause with pprof and runtime/trace.",
+      "reading": [],
+      "lessons": []
+    }
+  ]
+}

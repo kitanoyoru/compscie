@@ -1,0 +1,57 @@
+{
+  "v": 1,
+  "topic": "ethereum",
+  "goal": "Explain what wallets, transactions, blocks, validators and smart contracts do, reason about state, gas and finality, and build small applications against a test network.",
+  "modules": [
+    {
+      "id": "01-ethereum-basics",
+      "title": "Ethereum basics",
+      "goal": "Explain the network model, state, transactions, blocks, and finality.",
+      "evidence": "One transaction followed in the local lab from signing to its place in a block.",
+      "reading": [
+        "ethereum-basics.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "02-accounts-keys-wallets",
+      "title": "Accounts, keys, wallets, and signatures",
+      "goal": "Explain how keys become addresses, what a wallet does, and how signatures and nonces authorize a transaction.",
+      "evidence": "A transaction signed by hand in the local lab, with its sender recovered from the signature.",
+      "reading": [],
+      "lessons": []
+    },
+    {
+      "id": "03-evm",
+      "title": "The EVM",
+      "goal": "Explain bytecode, calldata, storage, logs, and contract calls.",
+      "evidence": "A small contract whose storage slots, calldata and logs are predicted first, then read back in the local lab.",
+      "reading": [],
+      "lessons": []
+    },
+    {
+      "id": "04-gas-and-fees",
+      "title": "Gas and fees",
+      "goal": "Explain gas, EIP-1559 fees, and the transaction lifecycle, including replacement and failure.",
+      "evidence": "A fee estimate for a transaction compared with what the local lab charged, and the difference explained.",
+      "reading": [],
+      "lessons": []
+    },
+    {
+      "id": "05-solidity",
+      "title": "Solidity and secure contracts",
+      "goal": "Write Solidity fundamentals and apply secure-contract patterns.",
+      "evidence": "A tested contract in the local lab with one vulnerability demonstrated and then fixed.",
+      "reading": [],
+      "lessons": []
+    },
+    {
+      "id": "06-layer-2-and-bridges",
+      "title": "Layer 2s and bridges",
+      "goal": "Explain Layer 2s, bridges, and the trust assumptions they add.",
+      "evidence": "A written comparison of the trust assumptions of a rollup, a bridge and an RPC provider.",
+      "reading": [],
+      "lessons": []
+    }
+  ]
+}
