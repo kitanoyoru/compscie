@@ -33,6 +33,7 @@ docker compose exec clickhouse clickhouse-client \
 | [`03-user-projection.sql`](sql/03-user-projection.sql) | Add a user-ordered projection and compare it with the project-ordered base table. |
 | [`04-user-serving-table.sql`](sql/04-user-serving-table.sql) | Backfill and maintain a separate user-ordered table with an incremental materialized view. |
 | [`05-set-skip-index.sql`](sql/05-set-skip-index.sql) | Compare the same set skip index over clustered and random data. |
+| [`06-skip-index-granularity.sql`](sql/06-skip-index-granularity.sql) | Compare precise and broader summaries over identical clustered data. |
 
 ## Reset
 

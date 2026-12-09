@@ -11,7 +11,7 @@ export const repositorySnapshot = {
       "next": "Improve a deliberately slow query with a data-skipping index and measure the result.",
       "started": "2026-10-18",
       "lastNote": "2026-12-09",
-      "noteCount": 10,
+      "noteCount": 11,
       "concepts": [
         "MergeTree storage",
         "Sparse indexing",
@@ -62,6 +62,19 @@ export const repositorySnapshot = {
       "title": "Data-skipping indexes: structure before syntax",
       "filename": "lessons/03-query-performance/data-skipping-indexes.md",
       "path": "notes/clickhouse/lessons/03-query-performance/data-skipping-indexes.md",
+      "date": "2026-12-09",
+      "concepts": [
+        "Sparse indexing",
+        "Query performance"
+      ],
+      "questions": []
+    },
+    {
+      "topicSlug": "clickhouse",
+      "slug": "skip-index-granularity",
+      "title": "Skip-index granularity: precision versus overhead",
+      "filename": "lessons/03-query-performance/skip-index-granularity.md",
+      "path": "notes/clickhouse/lessons/03-query-performance/skip-index-granularity.md",
       "date": "2026-12-09",
       "concepts": [
         "Sparse indexing",
@@ -5827,6 +5840,24 @@ export const repositorySnapshot = {
         }
       ],
       "path": "leetcode/easy/0485. Max Consecutive Ones"
+    },
+    {
+      "id": 492,
+      "title": "Construct the Rectangle",
+      "difficulty": "easy",
+      "tags": [
+        "Math"
+      ],
+      "languages": [
+        "Go"
+      ],
+      "solutions": [
+        {
+          "language": "Go",
+          "file": "main.go"
+        }
+      ],
+      "path": "leetcode/easy/0492. Construct the Rectangle"
     },
     {
       "id": 494,
@@ -15856,8 +15887,8 @@ export const repositorySnapshot = {
   ],
   "counts": {
     "topics": 3,
-    "notes": 29,
-    "solvedProblems": 631,
+    "notes": 30,
+    "solvedProblems": 632,
     "languages": [
       "C",
       "C++",

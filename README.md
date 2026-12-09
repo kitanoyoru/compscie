@@ -8,7 +8,7 @@ One folder per subject under [notes/](notes/), with notes organized inside conce
 
 | Topic | Status | Notes | Focus / next | Started | Last note |
 | --- | --- | ---: | --- | --- | --- |
-| [ClickHouse](notes/clickhouse/) | active | 10 | Query performance: pruning, measurement, and data-skipping indexes. → Improve a deliberately slow query with a data-skipping index and measure the result. | 2026-10-18 | 2026-12-09 |
+| [ClickHouse](notes/clickhouse/) | active | 11 | Query performance: pruning, measurement, and data-skipping indexes. → Improve a deliberately slow query with a data-skipping index and measure the result. | 2026-10-18 | 2026-12-09 |
 | [Ethereum](notes/ethereum/) | active | 1 | Build a precise mental model of Ethereum's state machine and transaction lifecycle. → Learn accounts, keys, and wallets; then follow one transaction from signing through finalization. | 2026-11-23 | 2026-11-23 |
 | [Go](notes/go/) | active | 18 | Runtime internals and production debugging. → Add pprof and runtime/trace workflows. | 2026-08-23 | 2026-08-23 |
 

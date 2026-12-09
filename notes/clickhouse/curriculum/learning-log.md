@@ -10,8 +10,8 @@ and what to revisit.
 
 ## Current position
 
-- **Stage:** query performance; proved that skip-index usefulness depends on granule locality.
-- **Next lesson:** compare index type and granularity trade-offs for a selective filter.
+- **Stage:** query performance; measured the precision trade-off of skip-index granularity.
+- **Next lesson:** choose between skip-index types for different predicate shapes.
 - **Working rule:** treat each claim as a hypothesis; verify it in the local
   lab and retain the SQL that demonstrated it.
 
@@ -34,11 +34,12 @@ and what to revisit.
 | 2026-12-05 | User-ordered projection | Confirmed automatic projection selection: the user lookup changed from 81 marks / 660,000 rows to 1 mark / 8,192 rows. The full projection increased on-disk size from 8.93 MiB to 19.98 MiB. | [`projections.md`](../lessons/02-multiple-read-paths/projections.md) and [`03-user-projection.sql`](../labs/sql/03-user-projection.sql). |
 | 2026-12-05 | Materialized-view serving table | Backfilled 2M rows, then confirmed a new source insert was routed to the explicit target. The user query used 1 mark / 8,192 rows on the target versus 80 marks / 655,360 rows on the project-ordered source. | [`materialized-view-serving-table.md`](../lessons/02-multiple-read-paths/materialized-view-serving-table.md) and [`04-user-serving-table.sql`](../labs/sql/04-user-serving-table.sql). |
 
-## Lesson history
+## Recent lesson history
 
 | Date | Topic | Outcome | Evidence / follow-up |
 | --- | --- | --- | --- |
 | 2026-12-09 | Set data-skipping index | With identical DDL, clustered data read 68 / 245 marks and 557,056 rows; random data read all 245 marks and 2M rows. | [`data-skipping-indexes.md`](../lessons/03-query-performance/data-skipping-indexes.md) and [`05-set-skip-index.sql`](../labs/sql/05-set-skip-index.sql). |
+| 2026-12-09 | Skip-index granularity | With the same clustered data and `set(10)` index, summaries over one table granule read 68 marks / 557,056 rows; summaries over four read 128 marks / 1,048,576 rows. | [`skip-index-granularity.md`](../lessons/03-query-performance/skip-index-granularity.md) and [`06-skip-index-granularity.sql`](../labs/sql/06-skip-index-granularity.sql). |
 
 ## Lesson-entry template
 
