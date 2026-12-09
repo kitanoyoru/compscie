@@ -19,6 +19,24 @@ const SEEDED_STATE = {
   ],
 }
 
+/**
+ * The built site has no tutor API. A test that needs note questions answers the state request
+ * itself with an empty record, as the local platform does before the first review.
+ */
+const EMPTY_TUTOR_STATE = {
+  proposal: { type: 'review', title: 'Review only', reason: 'Nothing else is open.' },
+  dueCount: 0,
+  reviews: [],
+  courses: [],
+  weakSpots: [],
+  shakyCards: [],
+  missedAnswers: [],
+  staleConcepts: [],
+  questions: [],
+  sessions: [],
+  logProblems: [],
+}
+
 /** Covered by the flattened per-stop tests below. */
 const GRADIENT_CARD: ContrastOptions = { ignoreIncompleteWithin: ['.next-action'] }
 
@@ -30,12 +48,15 @@ interface NavigateOptions {
   readonly theme?: Scheme
   readonly seeded?: boolean
   readonly width?: number
+  /** Answer the tutor API with an empty record, so note questions are available. */
+  readonly tutor?: boolean
 }
 
 /** Single entry point for every test: pins clock, color scheme, storage and viewport. */
 async function navigate(page: Page, route: string, options: NavigateOptions = {}): Promise<void> {
-  const { scheme = 'light', theme, seeded = false, width } = options
+  const { scheme = 'light', theme, seeded = false, width, tutor = false } = options
   if (width !== undefined) await page.setViewportSize({ width, height: 800 })
+  if (tutor) await page.route('**/api/tutor/state', (route) => route.fulfill({ json: EMPTY_TUTOR_STATE }))
   await page.emulateMedia({ colorScheme: scheme })
   await page.clock.install({ time: new Date('2026-11-19T18:00:00Z') })
   if (theme) await page.addInitScript((value) => localStorage.setItem('compscie.theme', value), theme)
@@ -143,7 +164,7 @@ for (const scheme of ['light', 'dark'] as const) {
   })
 
   test(`a note question with its note open has no contrast issues (${scheme})`, async ({ page }) => {
-    await navigate(page, '#/review', { scheme })
+    await navigate(page, '#/review', { scheme, tutor: true })
     await page.getByRole('button', { name: 'Show note' }).click()
     await expect(page.locator('.quiz-note .prose h2').first()).toBeVisible()
     await expectNoContrastIssues(page)

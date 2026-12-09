@@ -7,8 +7,9 @@ import { loadNote } from '../data/content'
 import { repositorySnapshot } from '../data/generated/repository'
 import { NEW_CARDS_PER_DAY, quizCards } from '../domain/quiz'
 import { STORAGE_KEY } from '../state/storage'
-import { FIXTURE_NOW, seedLearningState, seededState } from '../test/fixtures'
+import { FIXTURE_NOW, seedLearningState } from '../test/fixtures'
 import { sampleNote } from '../test/note-content'
+import { stubTutorApi } from '../test/tutor-api'
 
 vi.mock('../data/content', () => ({ loadNote: vi.fn(), loadSolutions: vi.fn() }))
 
@@ -147,12 +148,13 @@ describe('review schedule in the workspace', () => {
     })
 
     it('starts with the first new question and opens its note on demand', async () => {
+      stubTutorApi()
       const user = userEvent.setup()
       render(<App />)
       const runner = screen.getByRole('region', { name: 'Note questions' })
 
+      expect(await within(runner).findByText(cards[0]!.question)).toBeInTheDocument()
       expect(runner).toHaveTextContent(`0 questions due · ${NEW_CARDS_PER_DAY} new today`)
-      expect(within(runner).getByText(cards[0]!.question)).toBeInTheDocument()
       expect(within(runner).getByText('New')).toBeInTheDocument()
       expect(loadNote).not.toHaveBeenCalled()
 
@@ -162,55 +164,93 @@ describe('review schedule in the workspace', () => {
       expect(loadNote).toHaveBeenCalledWith(cards[0]!.note.topicSlug, cards[0]!.note.slug)
     })
 
-    it('grades a card, moves to the next one, and undoes the grade', async () => {
+    it('saves a grade to the repository, moves to the next card, and undoes the grade', async () => {
+      const api = stubTutorApi()
       const user = userEvent.setup()
       render(<App />)
       const runner = screen.getByRole('region', { name: 'Note questions' })
 
-      await user.click(within(runner).getByRole('button', { name: /got it/i }))
+      await user.click(await within(runner).findByRole('button', { name: /got it/i }))
 
-      expect(within(runner).getByText(cards[1]!.question)).toBeInTheDocument()
-      expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toMatchObject({
-        cardReviews: [{ cardId: cards[0]!.id, outcome: 'success' }],
-      })
+      expect(await within(runner).findByText(cards[1]!.question)).toBeInTheDocument()
+      expect(api.calls.at(-1)).toEqual({ method: 'POST', path: '/reviews', body: { card: cards[0]!.id, outcome: 'success' } })
+      expect(api.state.reviews).toMatchObject([{ cardId: cards[0]!.id, outcome: 'success' }])
+      // Nothing about note questions is kept in the browser any more.
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toMatchObject({ cardReviews: [] })
+
+      const savedAt = api.state.reviews[0]!.reviewedAt
 
       await user.click(screen.getByRole('button', { name: 'Undo' }))
 
-      expect(within(runner).getByText(cards[0]!.question)).toBeInTheDocument()
-      expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toMatchObject({ cardReviews: [] })
+      expect(await within(runner).findByText(cards[0]!.question)).toBeInTheDocument()
+      expect(api.calls.at(-1)).toEqual({ method: 'POST', path: '/reviews/undo', body: { card: cards[0]!.id, at: savedAt } })
+      expect(api.state.reviews).toEqual([])
     })
 
     it('stops after the daily allowance of new questions', async () => {
+      stubTutorApi()
       const user = userEvent.setup()
       render(<App />)
       const runner = screen.getByRole('region', { name: 'Note questions' })
 
       for (let index = 0; index < NEW_CARDS_PER_DAY; index += 1) {
+        expect(await within(runner).findByText(cards[index]!.question)).toBeInTheDocument()
         await user.click(within(runner).getByRole('button', { name: /shaky/i }))
       }
 
-      expect(runner).toHaveTextContent(/all caught up\. new questions unlock tomorrow\./i)
+      await waitFor(() => expect(runner).toHaveTextContent(/all caught up\. new questions unlock tomorrow\./i))
       await waitFor(() => expect(screen.getByRole('heading', { name: 'Note questions' })).toHaveFocus())
     })
 
-    it('puts due questions first and counts them on the Today card and the nav badge', () => {
-      seedLearningState({ ...seededState(), cardReviews: [shaky] })
+    it('puts due questions first and counts them on the Today card and the nav badge', async () => {
+      stubTutorApi({ reviews: [shaky] })
+      seedLearningState()
       window.location.hash = '#/'
       render(<App />)
 
       // One problem and one question are due.
-      expect(screen.getByRole('link', { name: 'Review, 2 due' })).toBeInTheDocument()
+      expect(await screen.findByRole('link', { name: 'Review, 2 due' })).toBeInTheDocument()
       expect(screen.getByRole('region', { name: 'Due for review' })).toHaveTextContent('1 problem · 1 question due')
     })
 
-    it('shows a due question as due on the Review page', () => {
-      seedLearningState({ ...seededState(), cardReviews: [shaky] })
+    it('shows a due question as due on the Review page', async () => {
+      stubTutorApi({ reviews: [shaky] })
+      seedLearningState()
       render(<App />)
       const runner = screen.getByRole('region', { name: 'Note questions' })
 
-      expect(screen.getByText('1 problem and 1 question due today.')).toBeInTheDocument()
+      expect(await screen.findByText('1 problem and 1 question due today.')).toBeInTheDocument()
       expect(within(runner).getByText(cards[0]!.question)).toBeInTheDocument()
       expect(within(runner).getByText('Due', { selector: '.badge' })).toBeInTheDocument()
+    })
+
+    it('says what note questions need when there is no local platform, and keeps problems working', async () => {
+      seedLearningState()
+      render(<App />)
+      const runner = screen.getByRole('region', { name: 'Note questions' })
+
+      await waitFor(() =>
+        expect(runner).toHaveTextContent('Note questions need the local platform. Start it with make platform.'),
+      )
+      expect(within(runner).queryByRole('button', { name: /got it/i })).not.toBeInTheDocument()
+      expect(screen.getByText('1 problem due today.')).toBeInTheDocument()
+      expect(screen.getByRole('list', { name: 'Problems due' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Review, 1 due' })).toBeInTheDocument()
+    })
+
+    it('keeps the card and tells the learner when an answer could not be saved', async () => {
+      const api = stubTutorApi()
+      const user = userEvent.setup()
+      render(<App />)
+      const runner = screen.getByRole('region', { name: 'Note questions' })
+      const gotIt = await within(runner).findByRole('button', { name: /got it/i })
+
+      api.stop()
+      await user.click(gotIt)
+
+      expect(await screen.findByText('The answer was not saved: the local platform did not respond')).toBeInTheDocument()
+      expect(api.state.reviews).toEqual([])
+      expect(runner).toHaveTextContent('Note questions need the local platform.')
     })
   })
 })

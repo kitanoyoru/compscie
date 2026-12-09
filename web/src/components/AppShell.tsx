@@ -9,6 +9,7 @@ import { quizQueue } from '../domain/quiz'
 import { dueProblems } from '../domain/review-schedule'
 import { useLearningState } from '../state/learning-state'
 import { useTheme } from '../state/theme'
+import { useTutor } from '../state/tutor-state'
 import { Icon, type IconName } from './Icon'
 import { CommandPalette } from './CommandPalette'
 import { RouteFocus } from './RouteEffects'
@@ -47,11 +48,12 @@ function focusMain(): void {
 }
 
 export function AppShell({ children }: PropsWithChildren): JSX.Element {
-  const { sessions, cardReviews } = useLearningState()
+  const { sessions } = useLearningState()
+  const { reviews } = useTutor()
   const now = new Date()
   // Due problems and due note questions; new questions are not "due", so the badge can reach zero.
   const dueCount =
-    dueProblems(repositorySnapshot.problems, sessions, now).length + quizQueue(repositorySnapshot, cardReviews, now).due.length
+    dueProblems(repositorySnapshot.problems, sessions, now).length + quizQueue(repositorySnapshot, reviews, now).due.length
   const [settingsOpen, setSettingsOpen] = useState(false)
   const settingsButton = useRef<HTMLButtonElement>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -163,7 +165,7 @@ export function AppShell({ children }: PropsWithChildren): JSX.Element {
         <div className="app-footer-inner">
           <p>
             Snapshot {formatDay(repositorySnapshot.generatedAt.slice(0, 10))}
-            <span className="meta-dot">Personal data stays in this browser</span>
+            <span className="meta-dot">Tasks and LeetCode sessions stay in this browser</span>
           </p>
           <div className="app-footer-actions">
             <ExternalLink href={REPOSITORY_URL} className="text-link">

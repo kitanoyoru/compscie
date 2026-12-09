@@ -11,18 +11,51 @@ import { topicTitle } from '../../data/topics'
 import type { SolveOutcome } from '../../domain/personal-types'
 import { quizQueue } from '../../domain/quiz'
 import { cleanTitle, plural } from '../../lib/format'
-import { useLearningDispatch, useLearningState } from '../../state/learning-state'
+import { useTutor } from '../../state/tutor-state'
+
+/**
+ * Note questions are answered against the repository's record, so they need the local platform.
+ * Until the record loads, and where there is no platform to load it from, this card says so.
+ */
+export function QuestionRunner(): JSX.Element {
+  const { status } = useTutor()
+
+  // One section for every state, so the region stays the same element while the record loads.
+  return (
+    <section className="card question-runner" aria-labelledby="questions-heading">
+      {status === 'ready' ? (
+        <Questions />
+      ) : (
+        <>
+          <div className="card-header">
+            <div>
+              <h2 id="questions-heading">Note questions</h2>
+            </div>
+          </div>
+          {status === 'loading' ? (
+            <p className="empty-line" role="status">
+              Loading your review record…
+            </p>
+          ) : (
+            <EmptyState title="Not available here" compact>
+              Note questions need the local platform. Start it with <code>make platform</code>.
+            </EmptyState>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
 
 /**
  * One note question at a time: due ones first, then the day's new ones. Answer from memory,
  * compare with the reference answer or open the note, then grade yourself; grades feed the same
  * schedule as problems.
  */
-export function QuestionRunner(): JSX.Element {
-  const { cardReviews } = useLearningState()
-  const dispatch = useLearningDispatch()
+function Questions(): JSX.Element {
+  const { reviews, recordReview, undoReview } = useTutor()
   const showToast = useToast()
-  const queue = quizQueue(repositorySnapshot, cardReviews, new Date())
+  const queue = quizQueue(repositorySnapshot, reviews, new Date())
   const current = queue.due[0]?.card ?? queue.fresh[0]
   const isNew = queue.due.length === 0
   const [revealed, setRevealed] = useState<string | null>(null)
@@ -32,6 +65,7 @@ export function QuestionRunner(): JSX.Element {
   const note = useNoteContent(current?.note.topicSlug ?? '', current?.note.slug ?? '', showNote)
   const heading = useRef<HTMLHeadingElement>(null)
   const graded = useRef(false)
+  const saving = useRef(false)
 
   // After the last card the grade buttons disappear; keep keyboard focus in this section.
   useEffect(() => {
@@ -42,28 +76,37 @@ export function QuestionRunner(): JSX.Element {
     graded.current = false
   }, [current])
 
-  function grade(outcome: SolveOutcome): void {
-    if (current === undefined) {
+  async function grade(outcome: SolveOutcome): Promise<void> {
+    // One answer at a time: a second click while the first is being saved would grade the same card twice.
+    if (current === undefined || saving.current) {
       return
     }
 
-    const review = { cardId: current.id, reviewedAt: new Date().toISOString(), outcome }
+    const cardId = current.id
 
+    saving.current = true
     graded.current = true
-    dispatch({ type: 'cardReviewed', review })
+
+    const at = await recordReview(cardId, outcome)
+
+    saving.current = false
+
+    if (at === null) {
+      graded.current = false
+      showToast({ message: 'The answer was not saved: the local platform did not respond' })
+      return
+    }
+
     setRevealed(null)
     setAnswered(null)
     showToast({
       message: outcome === 'success' ? 'Marked “Got it”' : 'Marked “Shaky”: back tomorrow',
-      action: {
-        label: 'Undo',
-        onAction: () => dispatch({ type: 'cardReviewUndone', cardId: review.cardId, reviewedAt: review.reviewedAt }),
-      },
+      action: { label: 'Undo', onAction: () => void undoReview(cardId, at) },
     })
   }
 
   return (
-    <section className="card question-runner" aria-labelledby="questions-heading">
+    <>
       <div className="card-header">
         <div>
           <h2 id="questions-heading" ref={heading} tabIndex={-1}>
@@ -143,17 +186,17 @@ export function QuestionRunner(): JSX.Element {
           </div>
 
           <div className="button-row" role="group" aria-label="How well did you answer?">
-            <button type="button" className="button button-primary" onClick={() => grade('success')}>
+            <button type="button" className="button button-primary" onClick={() => void grade('success')}>
               <Icon name="check" />
               Got it
             </button>
-            <button type="button" className="button button-secondary" onClick={() => grade('needs-review')}>
+            <button type="button" className="button button-secondary" onClick={() => void grade('needs-review')}>
               <Icon name="rotate" />
               Shaky
             </button>
           </div>
         </div>
       )}
-    </section>
+    </>
   )
 }

@@ -166,7 +166,9 @@ function SettingsContent(): JSX.Element {
         </h3>
         <p className="settings-note">
           {plural(state.tasks.length, 'task')} · {plural(state.sessions.length, 'practice session')}
-          {state.cardReviews.length > 0 && <> · {plural(state.cardReviews.length, 'question answer')}</>}
+        </p>
+        <p className="settings-note">
+          Answers to note questions are not kept here: the local platform saves them in the repository.
         </p>
         <div className="settings-actions">
           <button type="button" className="button" onClick={() => downloadBackup(state)}>

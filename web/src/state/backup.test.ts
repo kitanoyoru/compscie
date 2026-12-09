@@ -81,6 +81,20 @@ describe('backup', () => {
     expect(backupFilename(new Date('2026-11-20T05:00:00Z'))).toBe('compscie-learning-2026-11-19.json')
   })
 
+  it('leaves card reviews out of a backup when the browser holds none', () => {
+    const text = createBackup(seededState(), new Date('2026-11-19T18:00:00Z'))
+
+    expect(JSON.parse(text).state).not.toHaveProperty('cardReviews')
+    expect(readBackup(text)).toEqual({ ok: true, state: seededState() })
+  })
+
+  it('keeps card reviews that have not moved to the repository yet', () => {
+    const review = { cardId: 'notes/go/channels.md::why', reviewedAt: '2026-11-19T18:00:00.000Z', outcome: 'success' } as const
+    const state = { ...seededState(), cardReviews: [review] }
+
+    expect(readBackup(createBackup(state, new Date('2026-11-19T18:00:00Z')))).toEqual({ ok: true, state })
+  })
+
   it('imports a backup made before card reviews existed', () => {
     const { cardReviews: _ignored, ...older } = seededState()
     const result = readBackup(JSON.stringify({ app: BACKUP_APP_ID, version: 1, state: older }))

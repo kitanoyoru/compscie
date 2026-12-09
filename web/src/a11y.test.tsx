@@ -8,6 +8,7 @@ import { loadPersonalState } from './state/storage'
 import { seedLearningState, seededState } from './test/fixtures'
 import { sampleNote } from './test/note-content'
 import { sampleSolutions } from './test/solution-content'
+import { stubTutorApi } from './test/tutor-api'
 
 vi.mock('./data/content', () => ({
   loadSolutions: async (id: number) => sampleSolutions(id),
@@ -99,10 +100,11 @@ describe('accessibility of the solution viewer', () => {
 describe('accessibility of a note question with its note open', () => {
   it('has no WCAG A/AA violations', async () => {
     localStorage.clear()
+    stubTutorApi()
     window.location.hash = '#/review'
     const { container } = render(<App />)
 
-    await userEvent.setup().click(screen.getByRole('button', { name: /show note/i }))
+    await userEvent.setup().click(await screen.findByRole('button', { name: /show note/i }))
     expect(await screen.findByText('A short summary.')).toBeInTheDocument()
     await expectNoAxeViolations(container)
   })

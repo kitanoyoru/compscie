@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
 
 // jsdom does not implement the modal <dialog> API. This polyfill only sets `open`, moves focus
 // and fires `close`. It does NOT emulate: the top layer, ::backdrop, inertness of the rest of
@@ -25,4 +25,6 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
 
 afterEach(() => {
   cleanup()
+  // `stubTutorApi` replaces `fetch`; the next test starts without an API again.
+  vi.unstubAllGlobals()
 })

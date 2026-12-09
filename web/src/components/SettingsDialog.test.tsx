@@ -47,7 +47,7 @@ describe('SettingsDialog', () => {
     expect(within(dialog).getByText('3 tasks · 2 practice sessions')).toBeInTheDocument()
   })
 
-  it('counts question answers once there are some', async () => {
+  it('says where answers to note questions are kept instead of counting them', async () => {
     seedLearningState({
       ...seededState(),
       cardReviews: [{ cardId: 'notes/go/channels.md::why', reviewedAt: '2026-11-19T18:00:00.000Z', outcome: 'success' }],
@@ -56,7 +56,9 @@ describe('SettingsDialog', () => {
     render(<App />)
     const dialog = await openSettings(user)
 
-    expect(within(dialog).getByText(/3 tasks · 2 practice sessions\s*· 1 question answer/)).toBeInTheDocument()
+    expect(within(dialog).getByText('3 tasks · 2 practice sessions')).toBeInTheDocument()
+    expect(within(dialog).getByText(/the local platform saves them in the repository/i)).toBeInTheDocument()
+    expect(within(dialog).queryByText(/question answer/)).not.toBeInTheDocument()
   })
 
   it('imports a backup only after confirmation', async () => {

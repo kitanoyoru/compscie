@@ -9,6 +9,7 @@ import { quizQueue } from '../domain/quiz'
 import { UPCOMING_DAYS, dueProblems, upcomingProblems } from '../domain/review-schedule'
 import { plural } from '../lib/format'
 import { useLearningState } from '../state/learning-state'
+import { useTutor } from '../state/tutor-state'
 import { QuestionRunner } from './review/QuestionRunner'
 import { RecentReflections } from './review/RecentReflections'
 import { SCHEDULE_SUMMARY, ScheduledList, scheduleLabel } from './review/ScheduledList'
@@ -18,12 +19,13 @@ const problemsById = new Map<number, SolvedProblem>(allProblems.map((problem) =>
 
 export function ReviewPage(): JSX.Element {
   usePageTitle('Review')
-  const { sessions, cardReviews } = useLearningState()
+  const { sessions } = useLearningState()
+  const { reviews } = useTutor()
   const now = new Date()
   const due = dueProblems(allProblems, sessions, now)
   const upcoming = upcomingProblems(allProblems, sessions, now)
   const next = upcoming[0]
-  const questionsDue = quizQueue(repositorySnapshot, cardReviews, now).due.length
+  const questionsDue = quizQueue(repositorySnapshot, reviews, now).due.length
   const summary =
     due.length === 0 && questionsDue === 0
       ? 'Nothing due today.'

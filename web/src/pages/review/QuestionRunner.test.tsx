@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { App } from '../../App'
 import { expectNoAxeViolations } from '../../test/axe'
+import { stubTutorApi } from '../../test/tutor-api'
 
 vi.mock('../../data/content', () => ({ loadNote: vi.fn(), loadSolutions: vi.fn() }))
 
@@ -33,6 +34,7 @@ vi.mock('../../data/generated/repository', async (importOriginal) => {
 describe('reference answers on note questions', () => {
   beforeEach(() => {
     localStorage.clear()
+    stubTutorApi()
     window.location.hash = '#/review'
   })
 
@@ -41,7 +43,7 @@ describe('reference answers on note questions', () => {
     render(<App />)
     const runner = screen.getByRole('region', { name: 'Note questions' })
 
-    expect(within(runner).getByText('What does the key sort?')).toBeInTheDocument()
+    expect(await within(runner).findByText('What does the key sort?')).toBeInTheDocument()
     expect(within(runner).getByText(/Reference text\./)).not.toBeVisible()
     expect(within(runner).queryByText('Interview')).not.toBeInTheDocument()
 
@@ -61,7 +63,7 @@ describe('reference answers on note questions', () => {
 
     await user.click(within(runner).getByRole('button', { name: 'Got it' }))
 
-    expect(within(runner).getByText('When would you change the key?')).toBeInTheDocument()
+    expect(await within(runner).findByText('When would you change the key?')).toBeInTheDocument()
     expect(within(runner).getByRole('button', { name: 'Show answer' })).toHaveAttribute('aria-expanded', 'false')
     expect(within(runner).getByText('Interview answer.')).not.toBeVisible()
   })
@@ -71,13 +73,13 @@ describe('reference answers on note questions', () => {
     render(<App />)
     const runner = screen.getByRole('region', { name: 'Note questions' })
 
-    await user.click(within(runner).getByRole('button', { name: 'Got it' }))
+    await user.click(await within(runner).findByRole('button', { name: 'Got it' }))
 
-    expect(within(runner).getByText('Interview', { selector: '.badge' })).toBeInTheDocument()
+    expect(await within(runner).findByText('Interview', { selector: '.badge' })).toBeInTheDocument()
 
     await user.click(within(runner).getByRole('button', { name: 'Shaky' }))
 
-    expect(within(runner).getByText('What has no answer yet?')).toBeInTheDocument()
+    expect(await within(runner).findByText('What has no answer yet?')).toBeInTheDocument()
     expect(within(runner).queryByRole('button', { name: 'Show answer' })).not.toBeInTheDocument()
     expect(within(runner).queryByRole('group', { name: 'Reference answer' })).not.toBeInTheDocument()
     expect(within(runner).getByRole('button', { name: 'Show note' })).toBeInTheDocument()
@@ -88,7 +90,7 @@ describe('reference answers on note questions', () => {
     render(<App />)
     const runner = screen.getByRole('region', { name: 'Note questions' })
 
-    await user.click(within(runner).getByRole('button', { name: 'Show answer' }))
+    await user.click(await within(runner).findByRole('button', { name: 'Show answer' }))
     await user.click(within(runner).getByRole('button', { name: 'Hide answer' }))
 
     expect(within(runner).getByText(/Reference text\./)).not.toBeVisible()
