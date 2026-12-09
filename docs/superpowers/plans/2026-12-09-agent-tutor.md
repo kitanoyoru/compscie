@@ -1440,7 +1440,7 @@ Behaviour:
 - Playwright has two projects. `hosted`: `VITE_APP_SCOPE=leetcode` build plus `vite preview` on 4173, running `hosted.spec.ts` (LeetCode route at 360/390/1280, both colour schemes, solution tabs, palette, Settings dialog). `local`: `vite dev` on 4174 with `TUTOR_ROOT` set to a temporary copy of the fixture repository created in a global setup, running `local.spec.ts`. That file keeps the old checks for Today, Review, the Knowledge Map and notes, adds `/courses`, `/courses/demo` and `/progress` to the width and contrast loops, and adds one flow: grade a question, expect a new line in the temporary `notes/progress.jsonl`.
 - The local suite reads the real `notes/` for content and the temporary root only for the API. Keep it that way: `tutorPlugin` takes its root from `TUTOR_ROOT`, the generator from its own location.
 
-- [ ] **Step 1: Write the failing unit test** (`App.test.tsx`)
+- [x] **Step 1: Write the failing unit test** (`App.test.tsx`)
 
 ```tsx
 it('the leetcode scope has only the LeetCode page and no primary navigation', async () => {
@@ -1452,10 +1452,10 @@ it('the leetcode scope has only the LeetCode page and no primary navigation', as
 })
 ```
 
-- [ ] **Step 2: Run and see it fail.**
-- [ ] **Step 3: Implement** the scope switch, the generator flag, and the Playwright split.
-- [ ] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run && make platform-e2e`. Expected: both projects pass. Then `git status --short` shows no change under `notes/` and `web/src/data/generated/` holds the full snapshot (regenerate without the flag if the hosted build overwrote it).
-- [ ] **Step 5: Commit**: `git commit -m "feat(platform): ship a LeetCode-only hosted build and test both builds"`
+- [x] **Step 2: Run and see it fail.**
+- [x] **Step 3: Implement** the scope switch, the generator flag, and the Playwright split.
+- [x] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run && make platform-e2e`. Expected: both projects pass. Then `git status --short` shows no change under `notes/` and `web/src/data/generated/` holds the full snapshot (regenerate without the flag if the hosted build overwrote it).
+- [x] **Step 5: Commit**: `git commit -m "feat(platform): ship a LeetCode-only hosted build and test both builds"`
 
 ### Task 28: CI and hooks
 
@@ -1469,25 +1469,51 @@ Changes:
 - `update-readme.yml`: add `actions/setup-node@v7` with `node-version: 22`, run `./tutor sync` before `python3 tools/notes.py sync`.
 - `clickhouse-labs.yml`: on `pull_request` with `paths: ['notes/clickhouse/labs/**', '.github/workflows/clickhouse-labs.yml']` and on `workflow_dispatch`. One job: `docker compose up -d --wait` in `notes/clickhouse/labs` (add a healthcheck to the compose file if `--wait` needs one: `clickhouse-client --user lab --password lab --query "SELECT 1"`), then for each `sql/*.sql` in name order `docker compose exec -T clickhouse clickhouse-client --user lab --password lab --queries-file /sql/<name>`, failing on the first error; `docker compose down -v` always.
 
-- [ ] **Step 1: Edit the workflows.**
-- [ ] **Step 2: Validate the YAML.** Run: `for f in .github/workflows/*.yml; do python3 -c "import sys,yaml; yaml.safe_load(open(sys.argv[1]))" "$f" && echo "ok $f"; done` (if PyYAML is absent, `node -e` with a JSON round-trip is not possible; use `ruby -ryaml -e 'YAML.load_file(ARGV[0])'`).
-- [ ] **Step 3: Run the lab job's commands locally** if Docker is running: the loop above. Expected: seven scripts finish without error. If Docker is not available, say so in the commit body and leave the check to CI.
-- [ ] **Step 4: Run** `./tutor check && make platform-test && make platform-e2e`.
-- [ ] **Step 5: Commit**: `git commit -m "ci: run the tutor check and ClickHouse labs, deploy the hosted build"`
+- [x] **Step 1: Edit the workflows.**
+- [x] **Step 2: Validate the YAML.** Run: `for f in .github/workflows/*.yml; do python3 -c "import sys,yaml; yaml.safe_load(open(sys.argv[1]))" "$f" && echo "ok $f"; done` (if PyYAML is absent, `node -e` with a JSON round-trip is not possible; use `ruby -ryaml -e 'YAML.load_file(ARGV[0])'`).
+- [x] **Step 3: Run the lab job's commands locally** if Docker is running: the loop above. Expected: seven scripts finish without error. If Docker is not available, say so in the commit body and leave the check to CI.
+- [x] **Step 4: Run** `./tutor check && make platform-test && make platform-e2e`.
+- [x] **Step 5: Commit**: `git commit -m "ci: run the tutor check and ClickHouse labs, deploy the hosted build"`
 
 ### Task 29: Documentation
 
 **Files:**
 - Modify: `README.md` (hand-written parts only; the tables are generated), `docs/superpowers/specs/2026-11-17-learning-platform-design.md`, `Makefile`
 
-- [ ] **Step 1: Update the root README.** Add a "Learning with an agent" section before "Learning platform": what to type in an agent ("continue"), what the brief does, the session shape, where the rules live (`AGENTS.md`, `docs/tutor/protocol.md`), and `make brief` and `make tutor-check`. In "Learning platform": the local build has Today, Review, Courses, Progress, Knowledge Map and LeetCode; note reviews are stored in `notes/progress.jsonl`; the hosted build is LeetCode-only; cards reveal a reference answer.
-- [ ] **Step 2: Add a dated revision** "Revision 2026-12-09: agent tutor" to the 2026-11-17 spec, listing what the tutor design supersedes: "no runtime network requests" becomes "no third-party requests"; note reviews moved from `localStorage` to the repository; the hosted build is LeetCode-only; the spec link.
-- [ ] **Step 3: Regenerate and verify.** Run: `make readme && make help && ./tutor check && git status --short`.
-- [ ] **Step 4: Commit**: `git commit -m "docs: describe the agent tutor and the two platform builds"`
+- [x] **Step 1: Update the root README.** Add a "Learning with an agent" section before "Learning platform": what to type in an agent ("continue"), what the brief does, the session shape, where the rules live (`AGENTS.md`, `docs/tutor/protocol.md`), and `make brief` and `make tutor-check`. In "Learning platform": the local build has Today, Review, Courses, Progress, Knowledge Map and LeetCode; note reviews are stored in `notes/progress.jsonl`; the hosted build is LeetCode-only; cards reveal a reference answer.
+- [x] **Step 2: Add a dated revision** "Revision 2026-12-09: agent tutor" to the 2026-11-17 spec, listing what the tutor design supersedes: "no runtime network requests" becomes "no third-party requests"; note reviews moved from `localStorage` to the repository; the hosted build is LeetCode-only; the spec link.
+- [x] **Step 3: Regenerate and verify.** Run: `make readme && make help && ./tutor check && git status --short`.
+- [x] **Step 4: Commit**: `git commit -m "docs: describe the agent tutor and the two platform builds"`
 
 ---
 
 ## After the last task
 
-- [ ] Run the whole suite once more from a clean tree: `./tutor check && yarn --cwd web run check && yarn --cwd web test --run && yarn --cwd web run test:scripts && make platform-e2e && make lint`.
-- [ ] Walk the spec's ten acceptance criteria. Criteria 1 and 2 need a real session in each agent; record which were exercised and which are left for the learner to run.
+- [x] Run the whole suite once more from a clean tree: `./tutor check && yarn --cwd web run check && yarn --cwd web test --run && yarn --cwd web run test:scripts && make platform-e2e && make lint`.
+- [x] Walk the spec's ten acceptance criteria. Criteria 1 and 2 need a real session in each agent; record which were exercised and which are left for the learner to run.
+
+### Result of the last run (2026-12-09)
+
+`./tutor check` passed. Type-check passed. 395 unit tests, 20 generator tests and 168 tutor tests passed. Both browser suites passed (121 tests), also in CI mode with a cold dev-server cache. `make lint`: gofmt, rustfmt and prettier passed; ruff failed on the local `mise` shim (no version set) and passes when run as CI runs it (`ruff@0.17.4`, 145 files); google-java-format and sqlfluff were skipped locally. This branch changes no file those formatters cover.
+
+### Acceptance walk (2026-12-09)
+
+| # | Criterion | How it was checked | Left for the learner |
+| --- | --- | --- | --- |
+| 1 | "continue" starts a brief in each agent | Not exercised in a fresh agent session. `AGENTS.md` and `CLAUDE.md` carry the rule. | Say `continue` in Codex, Claude Code and Hermes. |
+| 2 | A full lesson across agents ends in one merged pull request | Rehearsed with the real tool and real git in a throwaway clone with a local bare remote: module entry, open, core, depth, check-in, a refused close, close, land, with sessions signed by `claude`, `codex` and `hermes`. `gh` was a stand-in script. | The first real lesson: `gh pr create`, the wait for CI, and the squash merge on GitHub. |
+| 3 | The next brief lists the lesson's cards and does not propose it again | In the rehearsal the next brief proposed the following lesson. Card order and weak spots in the brief are covered by unit tests. | |
+| 4 | A card answered in one place is not offered again that day in the other | API tests, state tests and the `local-write` browser test. Checked by hand on the real repository as well; that record line was undone and the file restored. | |
+| 5 | `./tutor check` fails on the four listed defects | Unit tests of the check. | |
+| 6 | The next lesson is stated in generated pages only | `./tutor check` passes on the repository and fails on a stale page (unit test). | |
+| 7 | A new topic gets an outline and a first lesson; ClickHouse starts with the module 3 exam | Rehearsed in a clone: `make topic NAME=kafka`, placement, `course init`, module entry, `course add-lessons`, first lesson proposed. On the repository the brief proposes the "Schema and key design" exam, lab part. | |
+| 8 | The local platform shows courses, weak spots and the timeline; the hosted build shows LeetCode only | Both browser suites. The hosted bundle holds no topics, no notes and no reference to the tutor API. | |
+| 9 | Every question bullet and interview drill is a card with an answer | `./tutor check` on the repository (250 cards). | |
+| 10 | CI runs the tutor check and the ClickHouse labs; both builds pass | Workflows parse, `docker compose config` accepts the compose file, browser suites pass in CI mode. Docker was not running locally, so the lab job has not run yet. | Watch the first run of "ClickHouse labs" on the pull request. |
+
+### Where the work differs from this plan
+
+- Task 27: `build:hosted` is `node scripts/build-hosted.mjs`, not `VITE_APP_SCOPE=leetcode yarn run build`. The snapshot is typed `as const`, so the code does not type-check against a snapshot without topics, and the script puts the full snapshot back after the build.
+- Task 27: the local browser suite reads a temporary copy of the real `notes/` with a small fixed record, not the fixture repository: card ids must match the snapshot the page is built from. Its routes are `/courses/clickhouse`, not `/courses/demo`. The one writing test lives in a third project, `local-write`, which runs last.
+- Task 29: the root README is generated by `tools/organize.py`, so the new text lives there.
+- Found while rehearsing, fixed after Task 29: the warm-up stayed at three cards when one topic was at its cap, and `lesson open` failed on the branch an abandoned lesson leaves behind.
