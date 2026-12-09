@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-import type { TutorReview, TutorState } from '../data/tutor-types'
+import type { TutorCourse, TutorReview, TutorState } from '../data/tutor-types'
 import { TUTOR_API } from '../lib/scope'
 
 /** A tutor record with nothing in it yet; pass the parts a test cares about. */
@@ -18,6 +18,49 @@ export function tutorState(overrides: Partial<TutorState> = {}): TutorState {
     sessions: [],
     logProblems: [],
     ...overrides,
+  }
+}
+
+/**
+ * A two-module course of a made-up topic: the first lesson is closed and has a note, the second
+ * is planned, and the second module has no lessons yet.
+ */
+export function demoCourse(): TutorCourse {
+  return {
+    topic: 'demo',
+    title: 'Demo',
+    goal: 'Explain how a sorted key lets a reader skip data.',
+    next: 'Lesson "Second lesson": core session.',
+    modules: [
+      {
+        id: 'm1',
+        title: 'First module',
+        goal: 'Predict what a query reads.',
+        evidence: 'A measured comparison of two designs.',
+        status: 'in-progress',
+        examLab: false,
+        examInterview: false,
+        reading: [
+          { path: 'concepts/alpha.md', title: 'Alpha', noteSlug: 'alpha' },
+          { path: 'labs/README.md', title: 'labs/README.md' },
+        ],
+        lessons: [
+          { ref: 'm1/l1', title: 'First lesson', idea: 'A sorted key lets a reader skip blocks.', status: 'closed', legacy: false, noteSlug: 'l1' },
+          { ref: 'm1/l2', title: 'Second lesson', idea: 'A second idea.', status: 'planned', legacy: false },
+        ],
+      },
+      {
+        id: 'm2',
+        title: 'Second module',
+        goal: 'Tune what the first module built.',
+        evidence: 'A tuned design with numbers.',
+        status: 'planned',
+        examLab: false,
+        examInterview: false,
+        reading: [],
+        lessons: [],
+      },
+    ],
   }
 }
 

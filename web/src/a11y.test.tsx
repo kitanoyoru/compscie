@@ -8,7 +8,7 @@ import { loadPersonalState } from './state/storage'
 import { seedLearningState, seededState } from './test/fixtures'
 import { sampleNote } from './test/note-content'
 import { sampleSolutions } from './test/solution-content'
-import { stubTutorApi } from './test/tutor-api'
+import { demoCourse, stubTutorApi } from './test/tutor-api'
 
 vi.mock('./data/content', () => ({
   loadSolutions: async (id: number) => sampleSolutions(id),
@@ -42,6 +42,31 @@ describe.each(ROUTES)('accessibility of %s', (hash) => {
   it('has no WCAG A/AA violations with seeded state', async () => {
     seedLearningState()
     const { container } = render(<App />)
+    await expectNoAxeViolations(container)
+  })
+})
+
+// Views of the tutor's record, with the local platform answering.
+const TUTOR_ROUTES = ['#/courses', '#/courses/demo'] as const
+
+describe.each(TUTOR_ROUTES)('accessibility of %s', (hash) => {
+  beforeEach(() => {
+    localStorage.clear()
+    window.location.hash = hash
+  })
+
+  it('has no WCAG A/AA violations with a record', async () => {
+    stubTutorApi({ courses: [demoCourse()] })
+    const { container } = render(<App />)
+
+    expect((await screen.findAllByText(/First module/)).length).toBeGreaterThan(0)
+    await expectNoAxeViolations(container)
+  })
+
+  it('has no WCAG A/AA violations without the local platform', async () => {
+    const { container } = render(<App />)
+
+    expect(await screen.findByText(/need the local platform/)).toBeInTheDocument()
     await expectNoAxeViolations(container)
   })
 })

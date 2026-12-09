@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Icon } from '../../components/Icon'
 import { NoteContent, useNoteContent } from '../../components/NoteContent'
 import { useToast } from '../../components/Toast'
+import { TutorPending } from '../../components/TutorPending'
 import { EmptyState } from '../../components/ui'
 import { repositorySnapshot } from '../../data/generated/repository'
 import { notePath } from '../../data/notes'
@@ -32,15 +33,7 @@ export function QuestionRunner(): JSX.Element {
               <h2 id="questions-heading">Note questions</h2>
             </div>
           </div>
-          {status === 'loading' ? (
-            <p className="empty-line" role="status">
-              Loading your review record…
-            </p>
-          ) : (
-            <EmptyState title="Not available here" compact>
-              Note questions need the local platform. Start it with <code>make platform</code>.
-            </EmptyState>
-          )}
+          <TutorPending status={status} what="Note questions need" loading="your review record" />
         </>
       )}
     </section>

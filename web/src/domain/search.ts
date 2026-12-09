@@ -36,6 +36,7 @@ const KIND_BONUS: Record<SearchKind, number> = { page: 10, action: 8, topic: 8, 
 export const PAGE_ITEMS: readonly SearchItem[] = [
   { id: 'page:today', kind: 'page', title: 'Today', to: '/' },
   { id: 'page:review', kind: 'page', title: 'Review', to: '/review' },
+  { id: 'page:courses', kind: 'page', title: 'Courses', to: '/courses' },
   { id: 'page:map', kind: 'page', title: 'Knowledge Map', to: '/map' },
   { id: 'page:leetcode', kind: 'page', title: 'LeetCode', to: '/leetcode' },
 ]

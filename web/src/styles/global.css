@@ -2426,6 +2426,126 @@ details[open] .details-chevron {
 }
 
 /* ==========================================================================
+   Courses
+   ========================================================================== */
+
+.card .course-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card .course-link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.card.course-card h2 {
+  font-size: 1.25rem;
+}
+
+.topic-course {
+  margin-top: 0.4rem;
+}
+
+.course-progress {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.course-progress-text {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* One segment per module, in teaching order. The text beside it carries the meaning. */
+.module-strip {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.module-strip li {
+  height: 0.5rem;
+  flex: 1;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+}
+
+.module-strip li[data-tone="good"] {
+  border-color: var(--good);
+  background: var(--good);
+}
+
+.module-strip li[data-tone="due"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.module-list {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.module-card {
+  gap: 1.125rem;
+}
+
+.module-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+
+.module-facts dt {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.module-facts dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.lesson-list li {
+  align-items: flex-start;
+}
+
+.lesson-text {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.lesson-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lesson-idea {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.reading-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 

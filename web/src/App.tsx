@@ -2,6 +2,8 @@ import type { JSX, PropsWithChildren } from 'react'
 import { HashRouter, Route, Routes } from 'react-router'
 
 import { AppShell } from './components/AppShell'
+import { CoursePage } from './pages/CoursePage'
+import { CoursesPage } from './pages/CoursesPage'
 import { TodayPage } from './pages/TodayPage'
 import { KnowledgeMapPage } from './pages/KnowledgeMapPage'
 import { LeetCodePage } from './pages/LeetCodePage'
@@ -30,6 +32,8 @@ export function App(): JSX.Element {
                 <Routes>
                   <Route path="/" element={<TodayPage />} />
                   <Route path="/review" element={<ReviewPage />} />
+                  <Route path="/courses" element={<CoursesPage />} />
+                  <Route path="/courses/:topic" element={<CoursePage />} />
                   <Route path="/map" element={<KnowledgeMapPage />} />
                   <Route path="/leetcode" element={<LeetCodePage />} />
                   <Route path="/notes/:topic/:slug" element={<NotePage />} />
