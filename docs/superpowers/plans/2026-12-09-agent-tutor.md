@@ -1234,7 +1234,7 @@ export interface TutorState { proposal: TutorProposal; dueCount: number; reviews
   - Anything else calls `next()`.
 - Write rules: only `POST`; `Content-Type` must be `application/json` (else 415); an `Origin` header, when present, must have the same host as the `Host` header (else 403); body limit 1 MiB (else 413); invalid JSON or fields give 400 with `{ error }`.
 
-- [ ] **Step 1: Write the failing tests** (`api.test.ts`; start `http.createServer` on port 0 with the handler and a 404 `next`)
+- [x] **Step 1: Write the failing tests** (`api.test.ts`; start `http.createServer` on port 0 with the handler and a 404 `next`)
 
 ```ts
 test('state carries courses, reviews, proposal and timeline', async () => {
@@ -1260,10 +1260,10 @@ test('a bad body is a 400, an unknown card too', async () => {})
 test('unknown paths fall through', async () => { /* 404 from next */ })
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement** `tutor-types.ts`, `platform.ts` and `api.ts`.
-- [ ] **Step 4: Run again.** Expected: PASS. Then `yarn --cwd web run check`.
-- [ ] **Step 5: Commit**: `git commit -m "feat(tutor): serve platform state and reviews over a local API"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement** `tutor-types.ts`, `platform.ts` and `api.ts`.
+- [x] **Step 4: Run again.** Expected: PASS. Then `yarn --cwd web run check`.
+- [x] **Step 5: Commit**: `git commit -m "feat(tutor): serve platform state and reviews over a local API"`
 
 ### Task 22: Dev-server wiring and build scope
 
@@ -1276,7 +1276,7 @@ test('unknown paths fall through', async () => { /* 404 from next */ })
 - Produces: `tutorPlugin(options?: { root?: string }): Plugin` with `name: 'compscie-tutor'` and `apply: 'serve'`. In `configureServer` it mounts `createTutorApi` at `<base>api/tutor` and watches `<root>/notes`; a change to any file there other than `progress.jsonl` runs `node scripts/generate-repository-data.mjs` once per 300 ms burst. `root` defaults to `repoRoot()`.
 - Produces: `export const APP_SCOPE: 'full' | 'leetcode'` in `scope.ts`, `'leetcode'` exactly when `import.meta.env.VITE_APP_SCOPE === 'leetcode'`; and `export const TUTOR_API = \`${import.meta.env.BASE_URL}api/tutor\``.
 
-- [ ] **Step 1: Write the failing test** (`vite-plugin.test.ts`)
+- [x] **Step 1: Write the failing test** (`vite-plugin.test.ts`)
 
 ```ts
 test('the plugin is dev-only and mounts the API under the base path', async () => {
@@ -1289,11 +1289,11 @@ test('the plugin is dev-only and mounts the API under the base path', async () =
 })
 ```
 
-- [ ] **Step 2: Run and see it fail.**
-- [ ] **Step 3: Implement** the plugin, `scope.ts`, and add `tutorPlugin()` to `vite.config.ts`.
-- [ ] **Step 4: Verify by hand.** Run: `TUTOR_ROOT=$(mktemp -d) sh -c 'cp -R web/scripts/tutor/fixtures/repo/. "$TUTOR_ROOT" && (yarn --cwd web run dev --port 5199 >/dev/null 2>&1 & echo $! > /tmp/tutor-dev.pid) && sleep 6 && curl -s localhost:5199/compscie/api/tutor/state | head -c 120; kill $(cat /tmp/tutor-dev.pid)'`
+- [x] **Step 2: Run and see it fail.**
+- [x] **Step 3: Implement** the plugin, `scope.ts`, and add `tutorPlugin()` to `vite.config.ts`.
+- [x] **Step 4: Verify by hand.** Run: `TUTOR_ROOT=$(mktemp -d) sh -c 'cp -R web/scripts/tutor/fixtures/repo/. "$TUTOR_ROOT" && (yarn --cwd web run dev --port 5199 >/dev/null 2>&1 & echo $! > /tmp/tutor-dev.pid) && sleep 6 && curl -s localhost:5199/compscie/api/tutor/state | head -c 120; kill $(cat /tmp/tutor-dev.pid)'`
 Expected: JSON starting with `{"proposal":`.
-- [ ] **Step 5: Run the standing checks, then commit**: `git commit -m "feat(platform): mount the tutor API on the dev server"`
+- [x] **Step 5: Run the standing checks, then commit**: `git commit -m "feat(platform): mount the tutor API on the dev server"`
 
 ### Task 23: Repository-backed reviews in the app
 
@@ -1322,7 +1322,7 @@ Behaviour:
 - `createBackup` omits `cardReviews` when it is empty. Importing an old backup that has them keeps them in state, which triggers the migration.
 - The Settings summary line about question answers is removed. The footer text becomes "Tasks and LeetCode sessions stay in this browser".
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```tsx
 // tutor-state.test.tsx — vi.stubGlobal('fetch', …) serving a TutorState fixture
@@ -1339,10 +1339,10 @@ it('without a provider, pages render with no reviews and no crash', () => {})
 
 Update the existing page tests to wrap pages in `TutorProvider` with a stubbed fetch, or to assert the unavailable notice.
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`. Then by hand: `make platform`, grade one question, and see one new `"by":"web"` line in `git diff notes/progress.jsonl`; undo it with the toast and see the `review-undo` line; `git checkout notes/progress.jsonl`.
-- [ ] **Step 5: Commit**: `git commit -m "feat(review): keep note reviews in the repository event log"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`. Then by hand: `make platform`, grade one question, and see one new `"by":"web"` line in `git diff notes/progress.jsonl`; undo it with the toast and see the `review-undo` line; `git checkout notes/progress.jsonl`.
+- [x] **Step 5: Commit**: `git commit -m "feat(review): keep note reviews in the repository event log"`
 
 ---
 
