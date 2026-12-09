@@ -1141,12 +1141,12 @@ Rules for every task in this phase:
 - Modify: `notes/clickhouse/curriculum/learning-path.md`, `notes/clickhouse/curriculum/learning-log.md`, `notes/clickhouse/README.md`
 - Create (generated): `notes/clickhouse/curriculum/learner.md`
 
-- [ ] **Step 1: Write `course.json`.** Ten modules with ids `00-environment-and-sql`, `01-types-ingestion-time`, `02-mergetree-model`, `03-schema-and-key-design`, `04-query-performance`, `05-analytical-sql`, `06-transformations-and-lifecycle`, `07-operations`, `08-distributed`, `09-capstone`. Titles, goals and evidence come verbatim from the "Course sequence" table. `reading` comes from "Existing material mapped to the path". Lessons: module 03 gets `ordering-key-tradeoffs` (note `lessons/01-schema-design/ordering-key-tradeoffs.md`). Module 04 gets `projections`, `materialized-view-serving-table` (both under `lessons/02-multiple-read-paths/`), `data-skipping-indexes`, `skip-index-granularity` (both under `lessons/03-query-performance/`) and a new `skip-index-types` (title "Skip-index types for different predicate shapes", note `lessons/04-query-performance/skip-index-types.md`). All evidence kinds are `sql`. Other modules have no lessons.
-- [ ] **Step 2: Write `notes/progress.jsonl`.** By `retrofit`, timestamps at `T12:00:00+00:00`: for each of the five finished lessons a `lesson opened` and a `lesson closed` event with `legacy: true`, on 2026-12-05 for the first three and 2026-12-09 for the two skip-index lessons; then three `question opened` events (`q-20261209-1` to `-3`) for the items under "Open questions carried forward".
-- [ ] **Step 3: Trim the hand-written pages.** In `learning-path.md` delete the "Course sequence" table, "Existing material mapped to the path" and "Our next lesson"; keep "Guiding model", "How we will keep this current" and "Source baseline". In `learning-log.md` delete "Current position", both lesson history tables, the template and the open questions; keep "Foundations covered before the structured path". In `notes/clickhouse/README.md` replace the four-step list under "Learning path and record" with one sentence pointing to `AGENTS.md` and `docs/tutor/protocol.md`.
-- [ ] **Step 4: Generate.** Run: `./tutor sync && ./tutor brief | head -12`
+- [x] **Step 1: Write `course.json`.** Ten modules with ids `00-environment-and-sql`, `01-types-ingestion-time`, `02-mergetree-model`, `03-schema-and-key-design`, `04-query-performance`, `05-analytical-sql`, `06-transformations-and-lifecycle`, `07-operations`, `08-distributed`, `09-capstone`. Titles, goals and evidence come verbatim from the "Course sequence" table. `reading` comes from "Existing material mapped to the path". Lessons: module 03 gets `ordering-key-tradeoffs` (note `lessons/01-schema-design/ordering-key-tradeoffs.md`). Module 04 gets `projections`, `materialized-view-serving-table` (both under `lessons/02-multiple-read-paths/`), `data-skipping-indexes`, `skip-index-granularity` (both under `lessons/03-query-performance/`) and a new `skip-index-types` (title "Skip-index types for different predicate shapes", note `lessons/04-query-performance/skip-index-types.md`). All evidence kinds are `sql`. Other modules have no lessons.
+- [x] **Step 2: Write `notes/progress.jsonl`.** By `retrofit`, timestamps at `T12:00:00+00:00`: for each of the five finished lessons a `lesson opened` and a `lesson closed` event with `legacy: true`, on 2026-12-05 for the first three and 2026-12-09 for the two skip-index lessons; then three `question opened` events (`q-20261209-1` to `-3`) for the items under "Open questions carried forward".
+- [x] **Step 3: Trim the hand-written pages.** In `learning-path.md` delete the "Course sequence" table, "Existing material mapped to the path" and "Our next lesson"; keep "Guiding model", "How we will keep this current" and "Source baseline". In `learning-log.md` delete "Current position", both lesson history tables, the template and the open questions; keep "Foundations covered before the structured path". In `notes/clickhouse/README.md` replace the four-step list under "Learning path and record" with one sentence pointing to `AGENTS.md` and `docs/tutor/protocol.md`.
+- [x] **Step 4: Generate.** Run: `./tutor sync && ./tutor brief | head -12`
 Expected: the brief proposes `exam` for module "Schema and key design", part lab. The README `next:` reads `Exam for module "Schema and key design": lab.`
-- [ ] **Step 5: Commit**: `git commit -m "docs(clickhouse): move the course to a generated outline and event log"`
+- [x] **Step 5: Commit**: `git commit -m "docs(clickhouse): move the course to a generated outline and event log"`
 
 ### Task 17: ClickHouse lesson notes
 
@@ -1155,20 +1155,20 @@ Expected: the brief proposes `exam` for module "Schema and key design", part lab
 
 For each note: add `lesson: <ref>` and `legacy: true` to the frontmatter; reorganise into the Task 10 sections without dropping content (existing "Prediction" or "Hypothesis" text goes under "My prediction", "Experiment", "Results" and explanations under their headings, depth material under "Depth"); write at least three recall cards and two interview cards with answers drawn from the note; rebuild the "Check-in" table from the recorded answers, reconstructing each question from its answer, leaving "My answer" as `not recorded` and putting the recorded text under "Correction". Keep every existing link working.
 
-- [ ] **Step 1: Rewrite the five notes.**
-- [ ] **Step 2: Verify.** Run: `./tutor sync && ./tutor check 2>&1 | grep -c 'notes/clickhouse/lessons' ; yarn --cwd web run generate:data`
+- [x] **Step 1: Rewrite the five notes.**
+- [x] **Step 2: Verify.** Run: `./tutor sync && ./tutor check 2>&1 | grep -c 'notes/clickhouse/lessons' ; yarn --cwd web run generate:data`
 Expected: `0`, and the generator reports no broken link.
-- [ ] **Step 3: Commit**: `git commit -m "docs(clickhouse): bring the five lessons to the lesson format with cards"`
+- [x] **Step 3: Commit**: `git commit -m "docs(clickhouse): bring the five lessons to the lesson format with cards"`
 
 ### Task 18: Reference answers for ClickHouse and Ethereum concept notes
 
 **Files:**
 - Modify: the six notes under `notes/clickhouse/concepts/`, and `notes/ethereum/ethereum-basics.md` (26 questions)
 
-- [ ] **Step 1: Add a nested answer under every question bullet.**
-- [ ] **Step 2: Verify.** Run: `./tutor check 2>&1 | grep -E 'notes/(clickhouse/concepts|ethereum)' | grep -c 'reference answer'`. Expected: `0`.
-- [ ] **Step 3: Verify no question changed.** Run: `git diff -U0 -- notes/clickhouse/concepts notes/ethereum | grep -E '^-[-*] ' | wc -l`. Expected: `0`.
-- [ ] **Step 4: Commit**: `git commit -m "docs(notes): add reference answers to ClickHouse and Ethereum questions"`
+- [x] **Step 1: Add a nested answer under every question bullet.**
+- [x] **Step 2: Verify.** Run: `./tutor check 2>&1 | grep -E 'notes/(clickhouse/concepts|ethereum)' | grep -c 'reference answer'`. Expected: `0`.
+- [x] **Step 3: Verify no question changed.** Run: `git diff -U0 -- notes/clickhouse/concepts notes/ethereum | grep -E '^-[-*] ' | wc -l`. Expected: `0`.
+- [x] **Step 4: Commit**: `git commit -m "docs(notes): add reference answers to ClickHouse and Ethereum questions"`
 
 ### Task 19: Go notes: answers and interview drills
 
@@ -1177,10 +1177,10 @@ Expected: `0`, and the generator reports no broken link.
 
 Drill conversion: `- _"Question?"_ → answer. See [link](#anchor).` becomes a top-level bullet `Question?` (the quoted text, without quotes or italics) with a nested bullet `Answer. See [link](#anchor).` A drill that is a statement, such as "We pool buffers with `sync.Pool` and memory still grows.", keeps its text unchanged.
 
-- [ ] **Step 1: Convert and answer, six notes at a time** (alphabetical thirds; the three batches may run in parallel since no file is shared).
-- [ ] **Step 2: Verify.** Run: `./tutor check 2>&1 | grep -c 'notes/go'`. Expected: `0`. Run: `git diff -U0 -- notes/go | grep -E '^-[-*] ' | grep -v '_"' | wc -l`. Expected: `0` (only drill lines were replaced).
-- [ ] **Step 3: Verify the anchors.** Run: `yarn --cwd web run generate:data`. Expected: no broken link or heading.
-- [ ] **Step 4: Commit**: `git commit -m "docs(go): add reference answers and turn interview drills into cards"`
+- [x] **Step 1: Convert and answer, six notes at a time** (alphabetical thirds; the three batches may run in parallel since no file is shared).
+- [x] **Step 2: Verify.** Run: `./tutor check 2>&1 | grep -c 'notes/go'`. Expected: `0`. Run: `git diff -U0 -- notes/go | grep -E '^-[-*] ' | grep -v '_"' | wc -l`. Expected: `0` (only drill lines were replaced).
+- [x] **Step 3: Verify the anchors.** Run: `yarn --cwd web run generate:data`. Expected: no broken link or heading.
+- [x] **Step 4: Commit**: `git commit -m "docs(go): add reference answers and turn interview drills into cards"`
 
 ### Task 20: Go and Ethereum course outlines
 
@@ -1189,12 +1189,12 @@ Drill conversion: `- _"Question?"_ → answer. See [link](#anchor).` becomes a t
 - Modify: `notes/go/README.md`, `notes/ethereum/README.md` (a short "Course" section linking the curriculum pages)
 - Create (generated): the three curriculum pages for each topic
 
-- [ ] **Step 1: Write the Go outline.** Modules with no lessons: `01-concurrency-foundations`, `02-synchronization-internals`, `03-data-representation`, `04-memory-and-performance`, `05-failure-modes`, `06-production-diagnostics`. `reading` lists the notes of the matching row of the README's reading-path table; module 06 has none and its goal is the README's `next` ("Add pprof and runtime/trace workflows").
-- [ ] **Step 2: Write the Ethereum outline.** Six modules from the README's learning path, in order, with no lessons. The first lists `ethereum-basics.md` as reading.
-- [ ] **Step 3: Generate and check the whole repository.** Run: `./tutor sync && ./tutor check && make readme && git status --short`
+- [x] **Step 1: Write the Go outline.** Modules with no lessons: `01-concurrency-foundations`, `02-synchronization-internals`, `03-data-representation`, `04-memory-and-performance`, `05-failure-modes`, `06-production-diagnostics`. `reading` lists the notes of the matching row of the README's reading-path table; module 06 has none and its goal is the README's `next` ("Add pprof and runtime/trace workflows").
+- [x] **Step 2: Write the Ethereum outline.** Six modules from the README's learning path, in order, with no lessons. The first lists `ethereum-basics.md` as reading.
+- [x] **Step 3: Generate and check the whole repository.** Run: `./tutor sync && ./tutor check && make readme && git status --short`
 Expected: `./tutor check` exits 0 with no error. The root README table shows generated `focus` and `next` for all three topics.
-- [ ] **Step 4: Run the standing checks and the browser tests.** Run: `yarn --cwd web run generate:data && yarn --cwd web run check && yarn --cwd web test --run && yarn --cwd web run test:scripts && make platform-e2e`.
-- [ ] **Step 5: Commit**: `git commit -m "docs(notes): add Go and Ethereum course outlines"`
+- [x] **Step 4: Run the standing checks and the browser tests.** Run: `yarn --cwd web run generate:data && yarn --cwd web run check && yarn --cwd web test --run && yarn --cwd web run test:scripts && make platform-e2e`.
+- [x] **Step 5: Commit**: `git commit -m "docs(notes): add Go and Ethereum course outlines"`
 
 ---
 
