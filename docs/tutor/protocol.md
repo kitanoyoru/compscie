@@ -216,9 +216,12 @@ is not lost; answer it when a lesson gets there.
 - `./tutor lesson open` switches to `main`, pulls, and creates `lesson/<topic>-<lesson>`.
 - Every `session end` commits on the current branch.
 - `./tutor lesson close` commits, pushes, opens one pull request, waits for CI and merges it,
-  then returns to `main`.
-- If CI is red or still running, the tree stays on the lesson branch. Fix what failed, then
-  `./tutor lesson land`. No new lesson starts until it lands.
+  then returns to `main`. The wait takes a few minutes. If your shell cuts the command off,
+  `./tutor lesson land` resumes it.
+- If CI is red, the tree stays on the lesson branch. Fix what failed, then `./tutor lesson land`;
+  `session end` also tries. No new lesson starts until it lands.
+- The tool commits learning content only: `notes/`, the READMEs built from it and the platform's
+  snapshot of the notes. Anything else you changed is yours to commit.
 - `./tutor lesson abandon` returns the lesson to planned. Its events move to `main`; the note and
   lab stay on the branch.
 - One lesson is open at a time, across all topics.
@@ -240,7 +243,7 @@ Every command takes `--help`.
 ./tutor brief [--topic <slug>] [--json]
 
 ./tutor session start --by <agent> --type <type> [--topic <slug>] [--lesson <module>/<lesson>] [--module <id>]
-./tutor session end --summary "<text>" --handoff "<text>"
+./tutor session end --summary "<text>" [--handoff "<text>"]
 
 ./tutor review "<card id>" <success|needs-review>
 ./tutor cards <note path>
@@ -272,6 +275,9 @@ Every command takes `--help`.
 
 Session types: `core`, `depth`, `check-in`, `exam`, `placement`, `module-entry`, `review`.
 Weak spot origins: `check-in`, `warm-up`, `exam`, `placement`, `session`.
+
+A record is signed with the agent of the open session. Outside a session, add `--by <agent>`.
+Exit code 1 means the tool refused and says why; 2 means the command was written wrong.
 
 Every `--json '<text>'` can be given as `--file <path>` instead.
 

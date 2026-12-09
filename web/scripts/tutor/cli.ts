@@ -413,6 +413,21 @@ function commandUsage(name: string, command: Command): string {
 }
 
 /** Runs one command and returns the process exit code: 0 done, 1 refused or failed, 2 bad usage. */
+/** The current time, or the instant in `TUTOR_NOW` so tests and the browser suite run on a fixed day. */
+function clock(env: NodeJS.ProcessEnv): Date {
+  if (env.TUTOR_NOW === undefined || env.TUTOR_NOW === '') {
+    return new Date()
+  }
+
+  const fixed = new Date(env.TUTOR_NOW)
+
+  if (Number.isNaN(fixed.getTime())) {
+    throw new UsageError(`TUTOR_NOW is not a date: ${env.TUTOR_NOW}`)
+  }
+
+  return fixed
+}
+
 export async function main(argv: readonly string[], io: Io, env: NodeJS.ProcessEnv = process.env): Promise<number> {
   const [first, second] = argv
 
@@ -441,7 +456,7 @@ export async function main(argv: readonly string[], io: Io, env: NodeJS.ProcessE
     const parsed = parseArgs({ args: [...rest], options: command.options ?? {}, allowPositionals: true, strict: true })
     const output = await command.run({
       root: repoRoot(env),
-      now: new Date(),
+      now: clock(env),
       env,
       values: parsed.values as Values,
       positionals: parsed.positionals,

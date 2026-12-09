@@ -144,11 +144,15 @@ Watch the read rows.
 }
 
 /** Runs the CLI against `root` and collects what it prints. */
-export async function runCli(root: string, argv: readonly string[]): Promise<{ code: number; out: string; err: string }> {
+export async function runCli(
+  root: string,
+  argv: readonly string[],
+  env: Record<string, string> = {},
+): Promise<{ code: number; out: string; err: string }> {
   const { main } = await import('./cli.ts')
   const out: string[] = []
   const err: string[] = []
-  const code = await main(argv, { out: (text) => out.push(text), err: (text) => err.push(text) }, { ...process.env, TUTOR_ROOT: root, TUTOR_NO_GIT: '1' })
+  const code = await main(argv, { out: (text) => out.push(text), err: (text) => err.push(text) }, { ...process.env, TUTOR_ROOT: root, TUTOR_NO_GIT: '1', ...env })
 
   return { code, out: out.join(''), err: err.join('') }
 }
