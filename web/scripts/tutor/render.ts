@@ -360,8 +360,8 @@ export function renderTopic(root: string, topic: string, world: World = loadWorl
  * changed. With `check`, nothing is written: the list says which files are stale.
  * The output depends only on files in the repository, never on the clock or the time zone.
  */
-export function sync(root: string, options: { check?: boolean } = {}): { changed: string[] } {
-  const world = loadWorld(root)
+export function sync(root: string, options: { check?: boolean; world?: World } = {}): { changed: string[] } {
+  const world = options.world ?? loadWorld(root)
   const changed: string[] = []
 
   for (const course of world.courses) {

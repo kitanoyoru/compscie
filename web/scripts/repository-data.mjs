@@ -48,7 +48,8 @@ function relativePath(repoRoot, target) {
   return toPosix(path.relative(repositoryPath(repoRoot), target))
 }
 
-function parseFrontmatter(content) {
+/** The `key: value` lines between the leading `---` fences, with surrounding quotes removed. */
+export function parseFrontmatter(content) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(content)
 
   if (!match) {

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs, type ParseArgsConfig } from 'node:util'
 
 import { buildBrief, renderBrief } from './brief.ts'
+import { checkRepository, formatProblems } from './check.ts'
 import { realRun } from './git.ts'
 import { ALWAYS_STAGED, sync } from './render.ts'
 import { repoRoot } from './root.ts'
@@ -71,6 +72,21 @@ export const COMMANDS: Record<string, Command> = {
       }
 
       return changed.length === 0 ? 'Generated pages are up to date.' : `Updated:\n${changed.map((file) => `- ${file}`).join('\n')}`
+    },
+  },
+  check: {
+    usage: '',
+    summary: 'Validate the log, courses, lesson notes, card answers and generated pages. CI runs this.',
+    run({ root }) {
+      const problems = checkRepository(root)
+      const errors = problems.filter((problem) => problem.level === 'error').length
+      const report = formatProblems(problems)
+
+      if (errors > 0) {
+        throw new CommandError(`${report}\n\n${errors} ${errors === 1 ? 'error' : 'errors'}.`)
+      }
+
+      return `${report === '' ? '' : `${report}\n\n`}Tutor check passed.`
     },
   },
 }

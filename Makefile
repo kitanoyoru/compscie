@@ -22,6 +22,9 @@ hooks: ## Install git hooks: every commit dates new notes and rebuilds READMEs
 brief: ## Show today's tutor brief: proposal, warm-up cards and steps
 	@./tutor brief
 
+tutor-check: ## Validate courses, lesson notes, card answers and generated pages
+	@./tutor check
+
 ##@ Notes
 
 topic: ## New topic from notes/_template (NAME=clickhouse)
