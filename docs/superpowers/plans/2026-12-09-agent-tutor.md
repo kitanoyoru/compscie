@@ -1361,7 +1361,7 @@ Behaviour:
 - `/courses`: one card per course: title, goal, a progress line (`<complete or placed out> of <n> modules`), the `next` sentence, and a link to the course.
 - `/courses/:topic`: modules in order. Each shows its status badge (`Planned`, `In progress`, `Awaiting exam`, `Complete`, `Placed out`), goal, evidence, exam marks for lab and interview, lessons with status and a link to `/notes/<topic>/<noteSlug>` when `noteSlug` is set, and reading links. An unknown topic renders the not-found page.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```tsx
 it('lists each course with progress and its next step', async () => { /* fixture: "0 of 2 modules", next sentence shown, link to /courses/demo */ })
@@ -1370,10 +1370,10 @@ it('an unknown topic is not found', async () => {})
 it('shows the start notice when the API is unavailable', async () => {})
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`.
-- [ ] **Step 5: Commit**: `git commit -m "feat(platform): add the course view"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`.
+- [x] **Step 5: Commit**: `git commit -m "feat(platform): add the course view"`
 
 ### Task 25: Progress: weak spots and session timeline
 
@@ -1387,7 +1387,7 @@ Behaviour:
 - **Timeline**, newest first: day, agent, session type, topic and lesson title, minutes, warm-up score as `3/4`, result, and the hand-off note. An unclosed session is labelled "Not closed".
 - The navigation holds six items. At 360px it must not overflow; reuse the existing icon-only narrow layout.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```tsx
 it('groups weak spots by topic and concept', async () => {})
@@ -1396,10 +1396,10 @@ it('shows sessions newest first with warm-up score and hand-off', async () => {}
 it('says so when there is nothing to show', async () => {})
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`.
-- [ ] **Step 5: Commit**: `git commit -m "feat(platform): add weak spots and the session timeline"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`.
+- [x] **Step 5: Commit**: `git commit -m "feat(platform): add weak spots and the session timeline"`
 
 ### Task 26: Today shows the tutor's proposal
 
@@ -1410,17 +1410,17 @@ it('says so when there is nothing to show', async () => {})
 
 Behaviour: above the task card, a card titled "Tutor proposal" shows `proposal.title`, `proposal.reason`, the due-card count, and the line "Open an agent in this repository and say: continue". It links to the course when the proposal has a topic. It is absent while loading and when the API is unavailable. The existing task recommendation stays as it is.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```tsx
 it('shows the proposal title, reason and how to start', async () => {})
 it('is absent when the API is unavailable', async () => {})
 ```
 
-- [ ] **Step 2: Run and see them fail.**
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`.
-- [ ] **Step 5: Commit**: `git commit -m "feat(today): show the tutor's proposal"`
+- [x] **Step 2: Run and see them fail.**
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`.
+- [x] **Step 5: Commit**: `git commit -m "feat(today): show the tutor's proposal"`
 
 ---
 
