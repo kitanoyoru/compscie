@@ -1,5 +1,5 @@
 import type { SolvedProblem } from '../data/types'
-import { addLocalDays, dayKeyOf } from '../lib/calendar'
+import { addLocalDays, dayKeyOf } from '../lib/calendar.ts'
 import type { SolveOutcome, SolveSession } from './personal-types'
 
 /** Days until an item marked "needs review" comes back. */

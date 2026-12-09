@@ -1,7 +1,7 @@
 import type { NoteSummary, RepositorySnapshot, TopicStatus } from '../data/types'
-import { dayKeyOf, localDayKey } from '../lib/calendar'
+import { dayKeyOf, localDayKey } from '../lib/calendar.ts'
 import type { CardReview } from './personal-types'
-import { isDue, scheduleFrom, type ReviewSchedule } from './review-schedule'
+import { isDue, scheduleFrom, type ReviewSchedule } from './review-schedule.ts'
 
 /** New questions introduced per local day, so 120+ questions do not arrive at once. */
 export const NEW_CARDS_PER_DAY = 5
