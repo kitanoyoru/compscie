@@ -76,7 +76,7 @@ Browse the solved problems by [pattern and data structure](patterns.md).
 | 222 | [Count Complete Tree Nodes](easy/0222.%20Count%20Complete%20Tree%20Nodes) | Go, TypeScript |
 | 225 | [Implement Stack using Queues](easy/0225.%20Implement%20Stack%20using%20Queues) | Go, Rust |
 | 226 | [Invert Binary Tree](easy/0226.%20Invert%20Binary%20Tree) | Go, Java, Rust, TypeScript |
-| 228 | [Summary Ranges](easy/228.%20Summary%20Ranges) | Go |
+| 228 | [Summary Ranges](easy/228.%20Summary%20Ranges) | Go, Python |
 | 231 | [Power of Two](easy/0231.%20Power%20of%20Two) | Java, Python, Rust, TypeScript |
 | 232 | [Implement Queue using Stacks](easy/0232.%20Implement%20Queue%20using%20Stacks) | Go, TypeScript |
 | 234 | [Palindrome Linked List](easy/0234.%20Palindrome%20Linked%20List) | TypeScript |
