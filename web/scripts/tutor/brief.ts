@@ -168,7 +168,9 @@ export function buildBrief(root: string, now: Date, options: BriefOptions = {}):
   const reviewOnly = proposal.type === 'review'
   const warmup = selectWarmup({
     due: queue.due,
-    fresh: queue.fresh,
+    // The whole backlog with today's allowance, so a topic at its cap does not shorten the warm-up.
+    fresh: queue.backlog,
+    newLimit: queue.fresh.length,
     weakCardIds: openWeakSpots.map((spot) => spot.card),
     cards: world.index.cards,
     limit: reviewOnly ? REVIEW_SESSION_LIMIT : WARMUP_LIMIT,

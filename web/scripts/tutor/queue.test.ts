@@ -79,3 +79,23 @@ test('the limit holds and a review session can lift the per-topic cap', () => {
     ['a1', 'a2', 'a3', 'a4', 'b1', 'c1'],
   )
 })
+
+test('new cards past a full topic come from the next topics, inside the allowance of the day', () => {
+  // The backlog in study order: the newest note has five cards, older notes of other topics follow.
+  const backlog = [card('a1', 'a'), card('a2', 'a'), card('a3', 'a'), card('a4', 'a'), card('a5', 'a'), card('b1', 'b'), card('c1', 'c')]
+  const input = { due: [], fresh: backlog, weakCardIds: [], cards: backlog, limit: 5 }
+
+  // Five new cards are allowed today: three from the first topic, then the other topics fill the warm-up.
+  assert.deepEqual(
+    selectWarmup({ ...input, newLimit: 5 }).map((item) => item.id),
+    ['a1', 'a2', 'a3', 'b1', 'c1'],
+  )
+  // Three were already introduced today, so two are left.
+  assert.deepEqual(
+    selectWarmup({ ...input, newLimit: 2 }).map((item) => item.id),
+    ['a1', 'a2'],
+  )
+  assert.deepEqual(selectWarmup({ ...input, newLimit: 0 }), [])
+  // Without a limit every card given is allowed, as before.
+  assert.equal(selectWarmup(input).length, 5)
+})

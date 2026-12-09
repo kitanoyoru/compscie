@@ -21,8 +21,14 @@ export interface WarmupCard {
 export interface WarmupInput {
   /** Due cards, most overdue first. */
   due: readonly ScheduledCard[]
-  /** Never-reviewed cards still inside today's allowance, in study order. */
+  /** Never-reviewed cards in study order. With `newLimit`, pass all of them, not only today's. */
   fresh: readonly QuizCard[]
+  /**
+   * How many new cards may still be introduced today. Give it together with the whole backlog in
+   * `fresh`: when one topic is full, the warm-up then goes on to the next topics instead of
+   * staying short. Without it every card in `fresh` is allowed.
+   */
+  newLimit?: number
   /** Cards of open weak spots, oldest weak spot first. */
   weakCardIds: readonly string[]
   /** Every card that exists now; an id outside this list is skipped. */
@@ -44,12 +50,12 @@ export function selectWarmup(input: WarmupInput): WarmupCard[] {
   const picked: WarmupCard[] = []
   const fromTopic = new Map<string, number>()
 
-  const add = (card: QuizCard, reason: WarmupCard['reason']): void => {
+  const add = (card: QuizCard, reason: WarmupCard['reason']): boolean => {
     const topic = card.note.topicSlug
     const count = fromTopic.get(topic) ?? 0
 
     if (picked.length >= input.limit || count >= perTopic || picked.some((item) => item.id === card.id)) {
-      return
+      return false
     }
 
     fromTopic.set(topic, count + 1)
@@ -62,6 +68,8 @@ export function selectWarmup(input: WarmupInput): WarmupCard[] {
       notePath: card.note.path,
       reason,
     })
+
+    return true
   }
 
   const weak = new Set(input.weakCardIds)
@@ -82,8 +90,16 @@ export function selectWarmup(input: WarmupInput): WarmupCard[] {
     }
   }
 
+  let allowed = input.newLimit ?? input.fresh.length
+
   for (const card of input.fresh) {
-    add(card, 'new')
+    if (allowed <= 0 || picked.length >= input.limit) {
+      break
+    }
+
+    if (add(card, 'new')) {
+      allowed -= 1
+    }
   }
 
   return picked

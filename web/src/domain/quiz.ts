@@ -29,6 +29,8 @@ export interface QuizQueue {
   readonly fresh: readonly QuizCard[]
   /** Never-reviewed cards in total, including ones held back for later days. */
   readonly unseen: number
+  /** Every never-reviewed card in study order; `fresh` is its start. */
+  readonly backlog: readonly QuizCard[]
 }
 
 /** Lowercase words joined by hyphens: "Why is `x` slow?" becomes "why-is-x-slow". */
@@ -115,5 +117,6 @@ export function quizQueue(
     due,
     fresh: unseen.slice(0, Math.max(0, NEW_CARDS_PER_DAY - introducedToday)),
     unseen: unseen.length,
+    backlog: unseen,
   }
 }
