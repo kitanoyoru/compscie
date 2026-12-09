@@ -27,8 +27,8 @@ export function startSteps(proposal: Proposal, options: { lessonPlanned?: boolea
     case 'depth':
     case 'check-in':
       return [
-        ...(options.lessonPlanned === true ? [`./tutor lesson open ${proposal.topic} ${proposal.lesson}`] : []),
         session(`${proposal.type} --topic ${proposal.topic} --lesson ${proposal.lesson}`),
+        ...(options.lessonPlanned === true ? [`./tutor lesson open ${proposal.topic} ${proposal.lesson}`] : []),
       ]
     case 'exam':
       return [session(`exam --topic ${proposal.topic} --module ${proposal.module}`)]
@@ -69,7 +69,7 @@ export function mainSteps(proposal: Proposal): string[] {
         'Grade each: correct, partial or wrong. An answer that needed a hint is partial.',
         'Copy each answer verbatim into "Check-in" with its grade and a correction.',
         `Record: ./tutor checkin --json '${CHECK_IN_SHAPE}'`,
-        'Passed: ask the learner to write the opening summary and correct it beside, not over. Write the recall cards. Then ./tutor lesson close',
+        'Passed: ask the learner to write the opening summary and correct it beside, not over. Write the recall cards. Then ./tutor lesson close (it waits for CI and merges; if your shell cuts it off, ./tutor lesson land resumes).',
         'Failed: re-teach the missed part in five minutes. For each missed question write a card and run ./tutor weak open. Retry next session with the missed questions and one new one.',
       ]
     case 'exam':
