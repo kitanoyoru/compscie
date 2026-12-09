@@ -33,6 +33,12 @@ jobs:
           cache: yarn
           cache-dependency-path: web/yarn.lock
 
+      # Before any dependency is installed: the tutor tool must run on Node alone. It checks
+      # the course outlines, the learning record, the lesson notes and the generated pages.
+      - name: Tutor check
+        working-directory: .
+        run: ./tutor check
+
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
@@ -52,8 +58,10 @@ jobs:
       - name: Run data generator tests
         run: yarn run test:scripts
 
-      - name: Build production site
-        run: yarn build
+      # The site GitHub Pages serves: the LeetCode workspace only. The step above has already
+      # type-checked the code, which this build does not repeat.
+      - name: Build hosted site
+        run: yarn run build:hosted
 
       - name: Upload production build
         uses: actions/upload-artifact@v7
@@ -72,8 +80,9 @@ jobs:
       - name: Install Playwright browser
         run: yarn playwright install --with-deps chromium
 
-      # In CI the Playwright web server only previews the dist built above.
-      - name: Run browser smoke tests
+      # Two suites: `hosted` previews the dist built above, `local` starts the dev server with
+      # the tutor API over a temporary copy of the notes.
+      - name: Run browser tests
         run: yarn e2e
 
       - name: Upload Playwright artifacts
