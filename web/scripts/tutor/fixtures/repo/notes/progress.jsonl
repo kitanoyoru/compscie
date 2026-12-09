@@ -1,0 +1,11 @@
+{"v":1,"at":"2026-12-01T18:00:00+00:00","by":"codex","kind":"session-start","id":"s1","type":"core","topic":"demo","lesson":"m1/l1"}
+{"v":1,"at":"2026-12-01T18:01:00+00:00","by":"codex","kind":"lesson","topic":"demo","lesson":"m1/l1","action":"opened"}
+{"v":1,"at":"2026-12-01T18:25:00+00:00","by":"codex","kind":"lesson","topic":"demo","lesson":"m1/l1","action":"core-done"}
+{"v":1,"at":"2026-12-01T18:30:00+00:00","by":"codex","kind":"session-end","id":"s1","summary":"Core session on sorted keys.","handoff":"Depth next."}
+{"v":1,"at":"2026-12-02T18:00:00+00:00","by":"codex","kind":"session-start","id":"s2","type":"depth","topic":"demo","lesson":"m1/l1"}
+{"v":1,"at":"2026-12-02T18:02:00+00:00","by":"codex","kind":"review","card":"notes/demo/concepts/alpha.md::what-is-alpha","outcome":"success"}
+{"v":1,"at":"2026-12-02T18:20:00+00:00","by":"codex","kind":"lesson","topic":"demo","lesson":"m1/l1","action":"depth-done"}
+{"v":1,"at":"2026-12-02T18:28:00+00:00","by":"codex","kind":"check-in","topic":"demo","lesson":"m1/l1","results":[{"question":"What does the key skip?","grade":"correct","hint":false},{"question":"Which filter skips nothing?","grade":"correct","hint":false},{"question":"Why order columns by cardinality?","grade":"correct","hint":false},{"question":"How do you notice a bad key?","grade":"correct","hint":false}],"pass":true}
+{"v":1,"at":"2026-12-02T18:29:00+00:00","by":"codex","kind":"lesson","topic":"demo","lesson":"m1/l1","action":"closed"}
+{"v":1,"at":"2026-12-02T18:30:00+00:00","by":"codex","kind":"session-end","id":"s2","summary":"Depth and check-in passed.","handoff":"Second lesson next."}
+{"v":1,"at":"2026-12-03T08:00:00+00:00","by":"web","kind":"review","card":"notes/demo/concepts/alpha.md::what-is-alpha","outcome":"needs-review"}
