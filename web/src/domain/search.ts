@@ -1,5 +1,6 @@
 import type { NoteSummary, RepositorySnapshot } from '../data/types'
 import { cleanTitle } from '../lib/format'
+import { APP_SCOPE } from '../lib/scope'
 
 export type SearchKind = 'page' | 'action' | 'topic' | 'note' | 'section' | 'problem'
 
@@ -33,7 +34,7 @@ const KIND_ORDER: readonly SearchKind[] = ['page', 'action', 'topic', 'note', 's
  */
 const KIND_BONUS: Record<SearchKind, number> = { page: 10, action: 8, topic: 8, note: 6, section: 0, problem: 0 }
 
-export const PAGE_ITEMS: readonly SearchItem[] = [
+const LOCAL_PAGES: readonly SearchItem[] = [
   { id: 'page:today', kind: 'page', title: 'Today', to: '/' },
   { id: 'page:review', kind: 'page', title: 'Review', to: '/review' },
   { id: 'page:courses', kind: 'page', title: 'Courses', to: '/courses' },
@@ -41,6 +42,9 @@ export const PAGE_ITEMS: readonly SearchItem[] = [
   { id: 'page:map', kind: 'page', title: 'Knowledge Map', to: '/map' },
   { id: 'page:leetcode', kind: 'page', title: 'LeetCode', to: '/leetcode' },
 ]
+
+/** Pages the palette can open. The LeetCode-only build has one page, so it lists none. */
+export const PAGE_ITEMS: readonly SearchItem[] = APP_SCOPE === 'leetcode' ? [] : LOCAL_PAGES
 
 function noteRoute(note: Pick<NoteSummary, 'topicSlug' | 'slug'>): string {
   return `/notes/${note.topicSlug}/${note.slug}`

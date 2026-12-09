@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import path from 'node:path'
 import { test } from 'node:test'
 
@@ -71,4 +73,46 @@ test('without an explicit root the repository is the folder above the Vite root'
   }
 
   assert.deepEqual(fake.watched, [path.join(root, 'notes')])
+})
+
+test('TUTOR_NOW pins the clock of the API, and a value that is not a date is refused', async () => {
+  const root = tempRepo()
+  const before = process.env.TUTOR_NOW
+  const mount = (target: ReturnType<typeof fakeServer>) =>
+    (tutorPlugin({ root }).configureServer as (server: unknown) => unknown)(target.server)
+
+  try {
+    process.env.TUTOR_NOW = '2026-11-19T18:00:00Z'
+
+    const fake = fakeServer(path.join(root, 'web'))
+
+    await mount(fake)
+
+    const handler = fake.mounted[0]?.[1] as (req: IncomingMessage, res: ServerResponse, next: () => void) => void
+    const server = createServer((req, res) => handler(req, res, () => res.end('not found')))
+
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+
+    try {
+      const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/reviews`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ card: 'notes/demo/concepts/alpha.md::what-is-alpha', outcome: 'success' }),
+      })
+
+      assert.equal(response.status, 200)
+      assert.equal(new Date(((await response.json()) as { at: string }).at).toISOString(), '2026-11-19T18:00:00.000Z')
+    } finally {
+      server.close()
+    }
+
+    process.env.TUTOR_NOW = 'next tuesday'
+    assert.throws(() => mount(fakeServer(path.join(root, 'web'))), /TUTOR_NOW is not a date: next tuesday/)
+  } finally {
+    if (before === undefined) {
+      delete process.env.TUTOR_NOW
+    } else {
+      process.env.TUTOR_NOW = before
+    }
+  }
 })

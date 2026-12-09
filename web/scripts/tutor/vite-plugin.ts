@@ -31,7 +31,15 @@ export function tutorPlugin(options: TutorPluginOptions = {}): Plugin {
       const notes = path.join(root, 'notes')
       const log = path.join(root, LOG_PATH)
 
-      server.middlewares.use(`${server.config.base}api/tutor`, createTutorApi({ root }))
+      // A fixed clock for the browser suite, as the command line tool takes it.
+      const fixed = process.env.TUTOR_NOW
+      const now = fixed === undefined || fixed === '' ? undefined : new Date(fixed)
+
+      if (now !== undefined && Number.isNaN(now.getTime())) {
+        throw new Error(`TUTOR_NOW is not a date: ${fixed}`)
+      }
+
+      server.middlewares.use(`${server.config.base}api/tutor`, createTutorApi({ root, ...(now !== undefined ? { now: () => new Date(now) } : {}) }))
 
       let pending: NodeJS.Timeout | undefined
       let running = false

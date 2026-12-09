@@ -5,6 +5,7 @@ import { repositorySnapshot } from '../data/generated/repository'
 import { REPOSITORY_URL } from '../data/links'
 import { formatDay } from '../lib/format'
 import { isModalOpen } from '../lib/keyboard'
+import { APP_SCOPE } from '../lib/scope'
 import { quizQueue } from '../domain/quiz'
 import { dueProblems } from '../domain/review-schedule'
 import { useLearningState } from '../state/learning-state'
@@ -109,28 +110,30 @@ export function AppShell({ children }: PropsWithChildren): JSX.Element {
               <span className="brand-tagline">Learning workspace</span>
             </span>
           </div>
-          <nav className="app-nav" aria-label="Primary">
-            {NAVIGATION.map((item) => {
-              const badge = item.to === '/review' && dueCount > 0 ? dueCount : undefined
+          {APP_SCOPE === 'full' && (
+            <nav className="app-nav" aria-label="Primary">
+              {NAVIGATION.map((item) => {
+                const badge = item.to === '/review' && dueCount > 0 ? dueCount : undefined
 
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  aria-label={badge === undefined ? undefined : `${item.label}, ${badge} due`}
-                >
-                  <Icon name={item.icon} size={16} />
-                  <span className="nav-label">{item.label}</span>
-                  {badge !== undefined && (
-                    <span className="nav-badge" aria-hidden="true">
-                      {badge}
-                    </span>
-                  )}
-                </NavLink>
-              )
-            })}
-          </nav>
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    aria-label={badge === undefined ? undefined : `${item.label}, ${badge} due`}
+                  >
+                    <Icon name={item.icon} size={16} />
+                    <span className="nav-label">{item.label}</span>
+                    {badge !== undefined && (
+                      <span className="nav-badge" aria-hidden="true">
+                        {badge}
+                      </span>
+                    )}
+                  </NavLink>
+                )
+              })}
+            </nav>
+          )}
           <div className="header-actions">
             <button
               type="button"
@@ -167,7 +170,9 @@ export function AppShell({ children }: PropsWithChildren): JSX.Element {
         <div className="app-footer-inner">
           <p>
             Snapshot {formatDay(repositorySnapshot.generatedAt.slice(0, 10))}
-            <span className="meta-dot">Tasks and LeetCode sessions stay in this browser</span>
+            <span className="meta-dot">
+              {APP_SCOPE === 'full' ? 'Tasks and LeetCode sessions stay in this browser' : 'Personal data stays in this browser'}
+            </span>
           </p>
           <div className="app-footer-actions">
             <ExternalLink href={REPOSITORY_URL} className="text-link">

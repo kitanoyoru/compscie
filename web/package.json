@@ -12,6 +12,7 @@
     "dev": "vite",
     "prebuild": "yarn run generate:data",
     "build": "yarn run check && vite build",
+    "build:hosted": "node scripts/build-hosted.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "test:scripts": "node --test scripts/repository-data.test.mjs scripts/content/solutions.test.mjs scripts/content/notes.test.mjs && TZ=UTC node --test \"scripts/tutor/**/*.test.ts\"",

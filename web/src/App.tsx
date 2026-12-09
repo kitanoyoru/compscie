@@ -30,17 +30,26 @@ export function App(): JSX.Element {
           <ToastProvider>
             <Tutor>
               <AppShell>
-                <Routes>
-                  <Route path="/" element={<TodayPage />} />
-                  <Route path="/review" element={<ReviewPage />} />
-                  <Route path="/courses" element={<CoursesPage />} />
-                  <Route path="/courses/:topic" element={<CoursePage />} />
-                  <Route path="/progress" element={<ProgressPage />} />
-                  <Route path="/map" element={<KnowledgeMapPage />} />
-                  <Route path="/leetcode" element={<LeetCodePage />} />
-                  <Route path="/notes/:topic/:slug" element={<NotePage />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
+                {APP_SCOPE === 'leetcode' ? (
+                  // The hosted site: problem solving only, with the workspace as its front page.
+                  <Routes>
+                    <Route path="/" element={<LeetCodePage />} />
+                    <Route path="/leetcode" element={<LeetCodePage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Routes>
+                ) : (
+                  <Routes>
+                    <Route path="/" element={<TodayPage />} />
+                    <Route path="/review" element={<ReviewPage />} />
+                    <Route path="/courses" element={<CoursesPage />} />
+                    <Route path="/courses/:topic" element={<CoursePage />} />
+                    <Route path="/progress" element={<ProgressPage />} />
+                    <Route path="/map" element={<KnowledgeMapPage />} />
+                    <Route path="/leetcode" element={<LeetCodePage />} />
+                    <Route path="/notes/:topic/:slug" element={<NotePage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Routes>
+                )}
               </AppShell>
             </Tutor>
           </ToastProvider>

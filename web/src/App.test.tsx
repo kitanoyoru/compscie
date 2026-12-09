@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { App } from './App'
 import { repositorySnapshot } from './data/generated/repository'
@@ -115,4 +115,93 @@ it('shows a not-found page for unknown routes', () => {
   expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /back to today/i })).toHaveAttribute('href', '#/')
   expect(document.title).toBe('Page not found · Compscie')
+})
+
+describe('the LeetCode-only scope of the hosted site', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_APP_SCOPE', 'leetcode')
+    vi.resetModules()
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  it('the leetcode scope has only the LeetCode page and no primary navigation', async () => {
+    const fetched = vi.fn(async (_input: RequestInfo | URL) => new Response('{}', { status: 404 }))
+
+    vi.stubGlobal('fetch', fetched)
+
+    const { App: ScopedApp } = await import('./App')
+
+    render(<ScopedApp />)
+
+    expect(await screen.findByRole('heading', { level: 1, name: /LeetCode/ })).toBeVisible()
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).toBeNull()
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Personal data stays in this browser')
+    // The hosted site has no tutor API and must not look for one.
+    expect(fetched.mock.calls.filter(([url]) => String(url).includes('api/tutor'))).toEqual([])
+  })
+
+  it('serves the workspace at /leetcode too, and nothing else', async () => {
+    const { App: ScopedApp } = await import('./App')
+
+    window.location.hash = '#/leetcode'
+    const first = render(<ScopedApp />)
+
+    expect(screen.getByRole('heading', { level: 1, name: /LeetCode/ })).toBeInTheDocument()
+    first.unmount()
+
+    for (const hash of ['#/review', '#/map', '#/courses', '#/progress', '#/notes/go/channels']) {
+      window.location.hash = hash
+      const view = render(<ScopedApp />)
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Back to LeetCode' })).toHaveAttribute('href', '#/')
+      view.unmount()
+    }
+  })
+
+  it('the command palette offers problems and the two actions only', async () => {
+    const user = userEvent.setup()
+    const { App: ScopedApp } = await import('./App')
+
+    render(<ScopedApp />)
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+
+    const palette = screen.getByRole('dialog', { name: 'Search' })
+
+    expect(within(palette).getAllByRole('option').map((option) => option.getAttribute('aria-label'))).toEqual([
+      'Switch to dark theme, Action',
+      'Open settings, Action',
+    ])
+
+    await user.type(within(palette).getByRole('combobox', { name: 'Search the workspace' }), 'two sum')
+
+    const kinds = within(palette)
+      .getAllByRole('option')
+      .map((option) => option.getAttribute('aria-label')?.split(', ').at(-1))
+
+    expect(kinds.length).toBeGreaterThan(0)
+    expect(new Set(kinds)).toEqual(new Set(['Problem']))
+
+    await user.clear(within(palette).getByRole('combobox', { name: 'Search the workspace' }))
+    await user.type(within(palette).getByRole('combobox', { name: 'Search the workspace' }), 'channels')
+
+    expect(within(palette).queryAllByRole('option').filter((option) => /, (Note|Topic|Section|Page)$/.test(option.getAttribute('aria-label') ?? ''))).toEqual([])
+  })
+
+  it('settings say nothing about note questions', async () => {
+    const user = userEvent.setup()
+    const { App: ScopedApp } = await import('./App')
+
+    render(<ScopedApp />)
+    await user.click(screen.getByRole('button', { name: /^settings$/i }))
+
+    const dialog = screen.getByRole('dialog', { name: /settings/i })
+
+    expect(within(dialog).getByText('0 tasks · 0 practice sessions')).toBeInTheDocument()
+    expect(within(dialog).queryByText(/note questions/i)).not.toBeInTheDocument()
+  })
 })

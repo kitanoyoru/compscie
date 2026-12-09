@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
@@ -21,7 +21,13 @@ const outputPath = path.resolve(
   'repository.ts'
 )
 
-const snapshot = collectRepositorySnapshot(repositoryRoot)
+// The hosted site is built with VITE_APP_SCOPE=leetcode and shows problem solving only: its
+// snapshot carries no topics and no notes, and no note is rendered into the build.
+const leetcodeOnly = process.env.VITE_APP_SCOPE === 'leetcode'
+const full = collectRepositorySnapshot(repositoryRoot)
+const snapshot = leetcodeOnly
+  ? { ...full, topics: [], notes: [], counts: { ...full.counts, topics: 0, notes: 0 } }
+  : full
 const moduleText = renderRepositoryModule(snapshot)
 
 mkdirSync(path.dirname(outputPath), { recursive: true })
@@ -43,10 +49,14 @@ console.log(
   `Solutions: ${solutions.written} highlighted, ${solutions.skipped} unchanged, ${solutions.removed} removed (${seconds}s)`
 )
 
-const notes = await generateNoteContent({
-  repoRoot: repositoryRoot,
-  notes: snapshot.notes,
-  outDir: path.join(webRoot, 'public', 'content', 'notes'),
-})
+const notesOut = path.join(webRoot, 'public', 'content', 'notes')
 
-console.log(`Notes: ${notes.written} rendered`)
+if (leetcodeOnly) {
+  // Notes rendered by an earlier full run would be copied into the build with the rest of public/.
+  rmSync(notesOut, { recursive: true, force: true })
+  console.log('Notes: left out (LeetCode-only build)')
+} else {
+  const notes = await generateNoteContent({ repoRoot: repositoryRoot, notes: snapshot.notes, outDir: notesOut })
+
+  console.log(`Notes: ${notes.written} rendered`)
+}

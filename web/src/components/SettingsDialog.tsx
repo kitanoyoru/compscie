@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type JSX, type Ke
 
 import type { PersonalLearningState } from '../domain/personal-types'
 import { plural } from '../lib/format'
+import { APP_SCOPE } from '../lib/scope'
 import { MAX_BACKUP_BYTES, backupFilename, createBackup, readBackup } from '../state/backup'
 import { useLearningDispatch, useLearningState } from '../state/learning-state'
 import { clearAllSessionDrafts } from '../state/session-draft'
@@ -167,9 +168,11 @@ function SettingsContent(): JSX.Element {
         <p className="settings-note">
           {plural(state.tasks.length, 'task')} · {plural(state.sessions.length, 'practice session')}
         </p>
-        <p className="settings-note">
-          Answers to note questions are not kept here: the local platform saves them in the repository.
-        </p>
+        {APP_SCOPE === 'full' && (
+          <p className="settings-note">
+            Answers to note questions are not kept here: the local platform saves them in the repository.
+          </p>
+        )}
         <div className="settings-actions">
           <button type="button" className="button" onClick={() => downloadBackup(state)}>
             <Icon name="download" size={14} />
