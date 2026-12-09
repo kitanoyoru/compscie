@@ -200,6 +200,26 @@ export function loadCourses(root: string): Course[] {
   return courseTopics(root).flatMap((topic) => loadCourse(root, topic) ?? [])
 }
 
+/** Every course that loads, plus one message per course file that does not. Never throws. */
+export function loadCoursesSafe(root: string): { courses: Course[]; problems: string[] } {
+  const courses: Course[] = []
+  const problems: string[] = []
+
+  for (const topic of courseTopics(root)) {
+    try {
+      const course = loadCourse(root, topic)
+
+      if (course !== null) {
+        courses.push(course)
+      }
+    } catch (error) {
+      problems.push(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  return { courses, problems }
+}
+
 export function saveCourse(root: string, course: Course): void {
   const file = path.join(root, coursePath(course.topic))
 

@@ -1,27 +1,113 @@
 import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { parseArgs, type ParseArgsConfig } from 'node:util'
+
+import { buildBrief, renderBrief } from './brief.ts'
+import { repoRoot } from './root.ts'
 
 export interface Io {
   out(text: string): void
   err(text: string): void
 }
 
-export const USAGE = `Usage: ./tutor <command> [options]
+type Options = NonNullable<ParseArgsConfig['options']>
+type Values = Record<string, string | boolean | undefined>
 
-Run ./tutor <command> --help for the options of one command.
-`
+interface CommandContext {
+  root: string
+  now: Date
+  env: NodeJS.ProcessEnv
+  values: Values
+  positionals: string[]
+}
+
+interface Command {
+  /** One line: the arguments after the command name, then what it does. */
+  usage: string
+  summary: string
+  options?: Options
+  /** Returns the text to print. Throwing a `UsageError` prints the usage and exits 2. */
+  run(context: CommandContext): string | Promise<string>
+}
+
+/** The command was called with missing or wrong arguments. */
+export class UsageError extends Error {}
+
+/** The command understood the request and refuses it: an invalid transition, an unknown card. */
+export class CommandError extends Error {}
+
+export const COMMANDS: Record<string, Command> = {
+  brief: {
+    usage: '[--topic <slug>] [--json]',
+    summary: "Today's proposal, warm-up cards and steps. Run this first in every session.",
+    options: { topic: { type: 'string' }, json: { type: 'boolean' } },
+    run({ root, now, values }) {
+      const brief = buildBrief(root, now, typeof values.topic === 'string' ? { topic: values.topic } : {})
+
+      return values.json === true ? `${JSON.stringify(brief, null, 2)}\n` : renderBrief(brief)
+    },
+  },
+}
+
+export function usage(): string {
+  const width = Math.max(...Object.keys(COMMANDS).map((name) => name.length))
+  const rows = Object.entries(COMMANDS).map(([name, command]) => `  ${name.padEnd(width)}  ${command.summary}`)
+
+  return `Usage: ./tutor <command> [options]\n\n${rows.join('\n')}\n\n./tutor <command> --help shows the options of one command.\n`
+}
+
+function commandUsage(name: string, command: Command): string {
+  return `Usage: ./tutor ${name} ${command.usage}\n\n${command.summary}\n`
+}
 
 /** Runs one command and returns the process exit code: 0 done, 1 refused or failed, 2 bad usage. */
-export async function main(argv: readonly string[], io: Io): Promise<number> {
-  const [command] = argv
+export async function main(argv: readonly string[], io: Io, env: NodeJS.ProcessEnv = process.env): Promise<number> {
+  const [first, second] = argv
 
-  if (command === undefined || command === '--help' || command === '-h' || command === 'help') {
-    io.out(USAGE)
-    return command === undefined ? 2 : 0
+  if (first === undefined || first === '--help' || first === '-h' || first === 'help') {
+    ;(first === undefined ? io.err : io.out)(usage())
+    return first === undefined ? 2 : 0
   }
 
-  io.err(`Unknown command: ${command}\n\n${USAGE}`)
-  return 2
+  const two = second === undefined ? undefined : `${first} ${second}`
+  const name = two !== undefined && COMMANDS[two] !== undefined ? two : first
+  const command = COMMANDS[name]
+
+  if (command === undefined) {
+    io.err(`Unknown command: ${two !== undefined && !second!.startsWith('-') ? two : first}\n\n${usage()}`)
+    return 2
+  }
+
+  const rest = argv.slice(name === two ? 2 : 1)
+
+  if (rest.includes('--help') || rest.includes('-h')) {
+    io.out(commandUsage(name, command))
+    return 0
+  }
+
+  try {
+    const parsed = parseArgs({ args: [...rest], options: command.options ?? {}, allowPositionals: true, strict: true })
+    const output = await command.run({
+      root: repoRoot(env),
+      now: new Date(),
+      env,
+      values: parsed.values as Values,
+      positionals: parsed.positionals,
+    })
+
+    io.out(output.endsWith('\n') || output === '' ? output : `${output}\n`)
+    return 0
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+
+    if (error instanceof UsageError || (error instanceof TypeError && 'code' in error && String(error.code).startsWith('ERR_PARSE_ARGS'))) {
+      io.err(`${message}\n\n${commandUsage(name, command)}`)
+      return 2
+    }
+
+    io.err(`${message}\n`)
+    return 1
+  }
 }
 
 function isEntryModule(): boolean {

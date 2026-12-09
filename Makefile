@@ -3,7 +3,7 @@ ORGANIZE := $(PYTHON) tools/organize.py
 NOTES := $(PYTHON) tools/notes.py
 
 .DEFAULT_GOAL := help
-.PHONY: help hooks topic note readme organize apply platform platform-test platform-e2e platform-build lint lint-fix pretty
+.PHONY: help hooks brief tutor-check topic note readme organize apply platform platform-test platform-e2e platform-build lint lint-fix pretty
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*?## "} \
@@ -16,6 +16,11 @@ help: ## Show this help
 hooks: ## Install git hooks: every commit dates new notes and rebuilds READMEs
 	@git config core.hooksPath .githooks
 	@echo "hooks installed from .githooks/"
+
+##@ Tutor
+
+brief: ## Show today's tutor brief: proposal, warm-up cards and steps
+	@./tutor brief
 
 ##@ Notes
 

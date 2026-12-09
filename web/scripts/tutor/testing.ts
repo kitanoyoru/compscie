@@ -38,3 +38,16 @@ export function event<T extends Omit<TutorEvent, 'v' | 'at' | 'by'>>(
 ): TutorEvent {
   return { v: 1, at: `${day}T${options.time ?? '10:00:00'}+00:00`, by: options.by ?? 'codex', ...fields } as unknown as TutorEvent
 }
+
+/** A runner for tests that must not touch git: every command fails, as outside a repository. */
+export const noGit = (): { code: number; stdout: string; stderr: string } => ({ code: 1, stdout: '', stderr: 'no git in tests' })
+
+/** Runs the CLI against `root` and collects what it prints. */
+export async function runCli(root: string, argv: readonly string[]): Promise<{ code: number; out: string; err: string }> {
+  const { main } = await import('./cli.ts')
+  const out: string[] = []
+  const err: string[] = []
+  const code = await main(argv, { out: (text) => out.push(text), err: (text) => err.push(text) }, { ...process.env, TUTOR_ROOT: root, TUTOR_NO_GIT: '1' })
+
+  return { code, out: out.join(''), err: err.join('') }
+}
