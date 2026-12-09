@@ -1106,7 +1106,7 @@ test('weak spot ids count per day', () => { /* two opens on one day => ws-202612
 
 Behaviour: under the question, a `Show answer` button (`aria-expanded`, `aria-controls="quiz-answer"`) reveals the reference answer as text with line breaks kept. A card with an empty answer shows no such button. `Show note` stays. The meta line gains a badge reading `Interview` for interview cards. Moving to the next card hides the answer again.
 
-- [ ] **Step 1: Write the failing tests** (in `ReviewPage.test.tsx`, following its existing setup)
+- [x] **Step 1: Write the failing tests** (in `ReviewPage.test.tsx`, following its existing setup)
 
 ```tsx
 it('reveals the reference answer before grading', async () => {
@@ -1120,10 +1120,10 @@ it('reveals the reference answer before grading', async () => {
 it('labels interview cards and omits the button when there is no answer', async () => {})
 ```
 
-- [ ] **Step 2: Run and see them fail.** Run: `yarn --cwd web test --run src/pages/ReviewPage.test.tsx`.
-- [ ] **Step 3: Implement** in `QuestionRunner.tsx`, with a `.quiz-answer` rule in `global.css` built from existing tokens.
-- [ ] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`. Expected: PASS, including the axe test for the Review route.
-- [ ] **Step 5: Commit**: `git commit -m "feat(review): reveal a reference answer on question cards"`
+- [x] **Step 2: Run and see them fail.** Run: `yarn --cwd web test --run src/pages/ReviewPage.test.tsx`.
+- [x] **Step 3: Implement** in `QuestionRunner.tsx`, with a `.quiz-answer` rule in `global.css` built from existing tokens.
+- [x] **Step 4: Verify.** Run: `yarn --cwd web run check && yarn --cwd web test --run`. Expected: PASS, including the axe test for the Review route.
+- [x] **Step 5: Commit**: `git commit -m "feat(review): reveal a reference answer on question cards"`
 
 ---
 
