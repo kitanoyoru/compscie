@@ -67,7 +67,7 @@ export const repositorySnapshot = {
         "Sparse indexing",
         "Query performance"
       ],
-      "questions": []
+      "cards": []
     },
     {
       "topicSlug": "clickhouse",
@@ -80,7 +80,7 @@ export const repositorySnapshot = {
         "Sparse indexing",
         "Query performance"
       ],
-      "questions": []
+      "cards": []
     },
     {
       "topicSlug": "clickhouse",
@@ -93,7 +93,7 @@ export const repositorySnapshot = {
         "MergeTree storage",
         "Sparse indexing"
       ],
-      "questions": []
+      "cards": []
     },
     {
       "topicSlug": "clickhouse",
@@ -106,7 +106,7 @@ export const repositorySnapshot = {
         "MergeTree storage",
         "Schema design"
       ],
-      "questions": []
+      "cards": []
     },
     {
       "topicSlug": "clickhouse",
@@ -119,7 +119,7 @@ export const repositorySnapshot = {
         "Sparse indexing",
         "Schema design"
       ],
-      "questions": []
+      "cards": []
     },
     {
       "topicSlug": "ethereum",
@@ -136,11 +136,27 @@ export const repositorySnapshot = {
         "Gas and fees",
         "Consensus"
       ],
-      "questions": [
-        "What problem does Ethereum solve beyond sending ETH?",
-        "What is the difference between the blockchain, the current state, and a block?",
-        "What happens between signing a transaction and reaching finality?",
-        "Why are execution and consensus separate, and why does gas exist?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What problem does Ethereum solve beyond sending ETH?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What is the difference between the blockchain, the current state, and a block?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What happens between signing a transaction and reaching finality?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why are execution and consensus separate, and why does gas exist?",
+          "answer": ""
+        }
       ]
     },
     {
@@ -153,11 +169,27 @@ export const repositorySnapshot = {
       "concepts": [
         "MergeTree storage"
       ],
-      "questions": [
-        "What is a partition on disk, and how is its ID derived?",
-        "Does partitioning make queries faster?",
-        "What can I do with a whole partition that I cannot do cheaply with rows?",
-        "How do I choose a partition key, and what happens when I choose a bad one?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What is a partition on disk, and how is its ID derived?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Does partitioning make queries faster?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What can I do with a whole partition that I cannot do cheaply with rows?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How do I choose a partition key, and what happens when I choose a bad one?",
+          "answer": ""
+        }
       ]
     },
     {
@@ -170,9 +202,17 @@ export const repositorySnapshot = {
       "concepts": [
         "Date/time queries"
       ],
-      "questions": [
-        "How do I extract calendar and clock parts from a ClickHouse timestamp?",
-        "When should I use a numeric accessor versus a display label?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "How do I extract calendar and clock parts from a ClickHouse timestamp?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When should I use a numeric accessor versus a display label?",
+          "answer": ""
+        }
       ]
     },
     {
@@ -185,11 +225,27 @@ export const repositorySnapshot = {
       "concepts": [
         "Sparse indexing"
       ],
-      "questions": [
-        "What does \"sparse\" mean, and how is it different from a B-tree index?",
-        "What is stored on disk and what is kept in memory?",
-        "Which filters can use the index, and which cannot?",
-        "Why does the order of the key columns matter so much?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What does \"sparse\" mean, and how is it different from a B-tree index?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What is stored on disk and what is kept in memory?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Which filters can use the index, and which cannot?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does the order of the key columns matter so much?",
+          "answer": ""
+        }
       ]
     },
     {
@@ -203,11 +259,27 @@ export const repositorySnapshot = {
         "MergeTree storage",
         "Sparse indexing"
       ],
-      "questions": [
-        "What does each clause control in a MergeTree table?",
-        "When is it worth setting them differently?",
-        "Does the primary key enforce uniqueness?",
-        "What can be changed later with ALTER?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What does each clause control in a MergeTree table?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When is it worth setting them differently?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Does the primary key enforce uniqueness?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What can be changed later with ALTER?",
+          "answer": ""
+        }
       ]
     },
     {
@@ -220,11 +292,27 @@ export const repositorySnapshot = {
       "concepts": [
         "MergeTree storage"
       ],
-      "questions": [
-        "What does an INSERT actually create on disk?",
-        "What do part names like 202610_1_2_1 mean?",
-        "What files are inside a part, and what is the difference between Wide and Compact?",
-        "Why do too many small inserts end in TOO_MANY_PARTS?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What does an INSERT actually create on disk?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What do part names like 202610_1_2_1 mean?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What files are inside a part, and what is the difference between Wide and Compact?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why do too many small inserts end in TOO_MANY_PARTS?",
+          "answer": ""
+        }
       ]
     },
     {
@@ -238,11 +326,27 @@ export const repositorySnapshot = {
         "MergeTree storage",
         "Sparse indexing"
       ],
-      "questions": [
-        "What is a granule, and how big is it?",
-        "How do the primary index and marks use granules?",
-        "Why does a point lookup still read thousands of rows?",
-        "How do I see how many granules a query reads?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What is a granule, and how big is it?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How do the primary index and marks use granules?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does a point lookup still read thousands of rows?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How do I see how many granules a query reads?",
+          "answer": ""
+        }
       ]
     },
     {
@@ -255,13 +359,72 @@ export const repositorySnapshot = {
       "concepts": [
         "Concurrency"
       ],
-      "questions": [
-        "What is inside a channel, and why is it not lock-free?",
-        "Why does select need sudog, and how does it avoid deadlocking on its own locks?",
-        "How do you switch off a select case at runtime, and why does a closed channel make a worker spin?",
-        "Why is it safe to pass a pointer through a channel?",
-        "Who should close a channel, and why is there no isClosed()?",
-        "When is a channel the wrong tool compared with a mutex or an atomic?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What is inside a channel, and why is it not lock-free?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does select need sudog, and how does it avoid deadlocking on its own locks?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How do you switch off a select case at runtime, and why does a closed channel make a worker spin?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is it safe to pass a pointer through a channel?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Who should close a channel, and why is there no isClosed()?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When is a channel the wrong tool compared with a mutex or an atomic?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What's inside a channel?\" → the hchan struct: a mutex-protected ring buffer with scheduler hooks.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why does select need sudog?\" → one G, many waiting relationships. See sudog and parked goroutines.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Is an unbuffered channel slower?\" → it can direct-handoff to a waiting peer, but synchronization and parking dominate in other cases. Benchmark the workload. See direct handoff.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why does select randomize?\" → fairness and starvation. Also mention the address-sorted lock order. See select implementation.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How do I stop a select case from firing?\" → set the channel to nil. See Nil-channel idiom in select.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Is it safe to send a pointer through a channel?\" → yes, because of memory-model happens-before. See memory-model guarantees.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Who should close?\" → see who closes a channel. And \"why is there no isClosed()?\" → it would inherently race (see send and receive algorithm).",
+          "answer": ""
+        }
       ]
     },
     {
@@ -274,13 +437,57 @@ export const repositorySnapshot = {
       "concepts": [
         "Concurrency"
       ],
-      "questions": [
-        "Who owns a cancel function, and what happens if nobody calls it?",
-        "Why does Done() return a channel that is closed rather than one that receives a value?",
-        "How does Value() find a value, and what does it cost?",
-        "How do I tell a timeout from an explicit cancel, or a domain abort from a client disconnect?",
-        "When is WithoutCancel or AfterFunc the right tool?",
-        "Which context patterns leak goroutines?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "Who owns a cancel function, and what happens if nobody calls it?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does Done() return a channel that is closed rather than one that receives a value?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How does Value() find a value, and what does it cost?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How do I tell a timeout from an explicit cancel, or a domain abort from a client disconnect?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When is WithoutCancel or AfterFunc the right tool?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Which context patterns leak goroutines?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How would you build a payment-processing pipeline that respects a per-request deadline as it fans out across several downstream service calls?\" → Derive WithTimeout once at the entry point and pass that single ctx through every downstream call. Each call either does its own select on ctx.Done() or passes ctx into an HTTP/gRPC client that honors it natively. The deadline is then enforced consistently, without each layer tracking a remaining-time budget. See deadlines and timeouts.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How does Value() actually find the value?\" → A linear walk up the parent chain comparing keys, not a hashmap lookup. See values.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why is Done() a closed channel instead of a sent value?\" → Closing wakes every waiter; a send wakes one. See why Done() closes.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How do you tell a timeout from an explicit cancel?\" → Err() is DeadlineExceeded or Canceled; use Cause for the domain reason. See cancellation causes.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -294,12 +501,47 @@ export const repositorySnapshot = {
         "Runtime",
         "Production diagnostics"
       ],
-      "questions": [
-        "When does fatal error: all goroutines are asleep - deadlock! appear, and when does it not?",
-        "Can the detector find two goroutines stuck on each other?",
-        "Can the fatal error be recovered?",
-        "How do I find leaked goroutines in a live service?",
-        "Which behaviours look like deadlocks but are not?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "When does fatal error: all goroutines are asleep - deadlock! appear, and when does it not?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Can the detector find two goroutines stuck on each other?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Can the fatal error be recovered?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How do I find leaked goroutines in a live service?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Which behaviours look like deadlocks but are not?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"If this only catches global deadlocks, how would you detect a leaked or stuck goroutine in a live payment service?\" → See detecting leaks the runtime won't report:",
+          "answer": "runtime.NumGoroutine() as a monitored and alerted metric for unbounded growth.\nPeriodic pprof goroutine profile snapshots (/debug/pprof/goroutine?debug=2), which show full stack traces of every goroutine and pinpoint where they are stuck.\nIn code review, be suspicious of any channel operation without a corresponding context.Context cancellation path or timeout (see Go Context)."
+        },
+        {
+          "kind": "interview",
+          "question": "\"Can you recover() from all goroutines are asleep?\" → No, it is a fatal error. See decision flow.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why doesn't an idle HTTP server trigger the detector?\" → The netpoller counts as potential future work. See precision notes.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -312,13 +554,57 @@ export const repositorySnapshot = {
       "concepts": [
         "Runtime"
       ],
-      "questions": [
-        "When exactly does a deferred call run, and in what order?",
-        "When are the arguments of a deferred call evaluated?",
-        "Is defer expensive, and what changed in Go 1.13 and 1.14?",
-        "How does a deferred function turn a panic into an error?",
-        "Where does recover() work, and where does it silently do nothing?",
-        "Why is defer inside a loop a resource-leak smell?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "When exactly does a deferred call run, and in what order?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When are the arguments of a deferred call evaluated?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Is defer expensive, and what changed in Go 1.13 and 1.14?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How does a deferred function turn a panic into an error?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Where does recover() work, and where does it silently do nothing?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is defer inside a loop a resource-leak smell?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How would you detect this kind of bug in code review?\" → Any defer inside a for loop body is worth a second look. It is not automatically wrong, but it is the most common defer-related resource-leak pattern in real codebases, and exactly the shape static analysis and experienced reviewers are trained to flag on sight. See defer inside a loop.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Is defer expensive?\" → Not since Go 1.14 for the common case; the old cost applies to loops and more than 8 defers. See implementation history.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What does this print: x := 1; defer fmt.Println(x); x = 2?\" → 1, because arguments are evaluated at the defer statement. See argument evaluation timing.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why does the recover-to-error pattern need named results?\" → The deferred function must assign into something that outlives the return expression. See defer with named return values.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -332,13 +618,57 @@ export const repositorySnapshot = {
         "Memory",
         "Production diagnostics"
       ],
-      "questions": [
-        "How does the compiler decide between stack and heap?",
-        "What are the common causes of escaping, and how do I check them?",
-        "Why is a global variable not a heap allocation, yet still a GC root?",
-        "What do GOGC and GOMEMLIMIT control, and should I use both?",
-        "What changes with Green Tea GC in Go 1.26?",
-        "What should I measure before tuning?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "How does the compiler decide between stack and heap?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What are the common causes of escaping, and how do I check them?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is a global variable not a heap allocation, yet still a GC root?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What do GOGC and GOMEMLIMIT control, and should I use both?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What changes with Green Tea GC in Go 1.26?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What should I measure before tuning?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Would you use GOGC or GOMEMLIMIT alone, or both?\" → Both together. GOMEMLIMIT is the backstop and GOGC is tuned for normal-operation efficiency. See GC tuning knobs.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why is an unbounded global cache a common Go memory leak, given it has a GC?\" → The GC only reclaims unreachable memory. A global holding stale-but-still-referenced entries keeps them alive forever, regardless of whether they are logically still needed. See unbounded global cache.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Does taking &x force x onto the heap?\" → No. It escapes only if the pointer outlives the function. See taking an address does not force a heap allocation.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What do you check before touching GOGC?\" → Allocation rate, GC CPU, and live heap, using gctrace and runtime/metrics. See measure before tuning.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -352,13 +682,57 @@ export const repositorySnapshot = {
         "Memory",
         "Production diagnostics"
       ],
-      "questions": [
-        "What kind of collector is Go's, and what does tri-color marking do?",
-        "Why is a write barrier needed, and what does the hybrid barrier shade?",
-        "What are the phases of a GC cycle, and which ones stop the world?",
-        "What is mutator assist, and why does it show up as latency?",
-        "Why is Go's GC not generational or compacting?",
-        "What counts as a GC root?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What kind of collector is Go's, and what does tri-color marking do?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is a write barrier needed, and what does the hybrid barrier shade?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What are the phases of a GC cycle, and which ones stop the world?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What is mutator assist, and why does it show up as latency?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is Go's GC not generational or compacting?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What counts as a GC root?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"If goroutine stacks are scanned once during mark, what if the stack changes after that scan?\" → The write barrier's shading applies to the goroutine's own pointer writes, plus mutator assist cooperation. The runtime uses preemption to bring a goroutine to a safe point for its one-time scan. See the write barrier and mutator assist.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why not use a generational or compacting collector like Java?\" → Escape analysis already captures much of the generational benefit. Compaction would need read barriers or STW pauses that conflict with Go's low-latency priority. See why non-generational and non-compacting.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why does the hybrid barrier shade both the old and the new pointer?\" → It closes the lost-object hazard from both directions and removes the need to re-scan stacks. See the write barrier.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Which phases stop the world?\" → Mark setup and mark termination, both very brief. Mark and sweep are concurrent. See the four phases of a GC cycle.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -369,13 +743,57 @@ export const repositorySnapshot = {
       "path": "notes/go/generics.md",
       "date": "2026-08-23",
       "concepts": [],
-      "questions": [
-        "How do constraints work, and what does ~ mean?",
-        "When must I instantiate a generic function explicitly?",
-        "How does Go implement generics compared with C++ and Java?",
-        "What is a GCShape, and why can *Foo and *Bar share compiled code?",
-        "What can generics not do?",
-        "When should I use interfaces instead?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "How do constraints work, and what does ~ mean?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When must I instantiate a generic function explicitly?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How does Go implement generics compared with C++ and Java?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What is a GCShape, and why can *Foo and *Bar share compiled code?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What can generics not do?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When should I use interfaces instead?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "_\"Why is it safe for *Foo and Bar to share a shape, given they point to totally different types?\" → The shared compiled code only ever needs to dereference, copy, or hand the pointer to the GC as \"trace this word as a pointer\", and none of that cares what is on the other end. Anything that does need to know the pointed-to type (calling a method, computing element size) goes through the dictionary instead of being baked into the shared machine code. See the dictionary.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"When would you deliberately not use generics?\" → When a simple interface{ Method() }-based polymorphic design already captures the need cleanly and the type set is naturally small and fixed. Generics shine for algorithms over arbitrary data shapes (containers, Map/Filter/Reduce), and less so for classic OOP-style polymorphism where a handful of concrete types share behavior. See Go Interfaces.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What does ~int do?\" → matches any type with underlying type int. See constraints.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How does Go implement generics?\" → GCShape stenciling plus dictionaries, a hybrid of monomorphization and erasure. See GCShape stenciling and dictionaries.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -386,13 +804,67 @@ export const repositorySnapshot = {
       "path": "notes/go/interfaces.md",
       "date": "2026-08-23",
       "concepts": [],
-      "questions": [
-        "What is inside an interface value, and how does eface differ from iface?",
-        "Why does my type not satisfy this interface?",
-        "Does converting a value to an interface allocate?",
-        "What does calling a method through an interface cost, and what can remove that cost?",
-        "Why is err != nil true when I returned a nil pointer?",
-        "When should I use interfaces and when generics?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What is inside an interface value, and how does eface differ from iface?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does my type not satisfy this interface?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Does converting a value to an interface allocate?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What does calling a method through an interface cost, and what can remove that cost?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is err != nil true when I returned a nil pointer?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When should I use interfaces and when generics?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What's in an interface value?\" → two words, eface vs iface, itab contents. See internal representation and the itab.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why doesn't my type satisfy this interface?\" → method sets, pointer receiver. See method sets.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Does var x any = 42 allocate?\" → not necessarily. Distinguish runtime boxing, static constants, staticuint64s, and escape analysis. See boxing and allocation.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How does polymorphism cost anything in Go?\" → an indirect call, but inlining loss is the bigger cost. Mention PGO devirtualization. See the itab.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why is err != nil true when I returned nil?\" → see the nil-pointer trap.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How would you detect that bug in review or a test?\" → analyzers such as nilness (from golang.org/x/tools, available through gopls and golangci-lint) catch some static patterns. More reliably, write a table-driven test that asserts on the returned interface (not the concrete type). The durable fix is API discipline: never declare a concrete error type as a function's return type.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -405,12 +877,52 @@ export const repositorySnapshot = {
       "concepts": [
         "Memory"
       ],
-      "questions": [
-        "How was the bucket-based map laid out, and how did lookup work?",
-        "What triggered growth, and who did the migration work?",
-        "Why was growth spread across later writes?",
-        "How did the runtime detect concurrent map access in this design?",
-        "What did sync.Map look like before Go 1.24?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "How was the bucket-based map laid out, and how did lookup work?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What triggered growth, and who did the migration work?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why was growth spread across later writes?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How did the runtime detect concurrent map access in this design?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What did sync.Map look like before Go 1.24?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Does growth cause unpredictable write latency?\" → Yes, slightly. A write that also evacuates a bucket does marginally more work. This is a real, if small, source of tail latency variance in high-throughput services. See write latency after growth.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How would you get deterministic map output?\" → Sort the extracted keys before iterating. See Go Maps: Swiss Tables.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Who does the evacuation work?\" → the later writes and deletes, one or two buckets each. See who triggers growth and who migrates data.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What were the two growth triggers?\" → load factor (doubling) and too many overflow buckets (same-size growth). See growth triggers.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -423,14 +935,77 @@ export const repositorySnapshot = {
       "concepts": [
         "Memory"
       ],
-      "questions": [
-        "How are Go maps implemented today, and what changed in Go 1.24?",
-        "Why is the control word fast, and why are false positives fine?",
-        "What happens when a large map grows?",
-        "Why do deletes leave tombstones?",
-        "Which map semantics are the same as before, and which advice still holds?",
-        "What does fatal error: concurrent map writes mean, and what is the fix?",
-        "When is sync.Map the right choice?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "How are Go maps implemented today, and what changed in Go 1.24?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is the control word fast, and why are false positives fine?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What happens when a large map grows?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why do deletes leave tombstones?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Which map semantics are the same as before, and which advice still holds?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What does fatal error: concurrent map writes mean, and what is the fix?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When is sync.Map the right choice?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How are Go maps implemented?\" → Lead with Swiss Tables and date it (\"since 1.24; before that, buckets with overflow chains\"). Naming the version boundary is what signals current knowledge. See why it changed.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why is the control word fast?\" → 8 fingerprints matched in parallel, using portable SWAR and amd64 compiler intrinsics. See lookup by parallel control-byte matching.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What happens when a map grows?\" → a table split bounded at 1024 slots (about 896 live entries at 7/8 load) and no global rehash, in contrast with legacy doubling plus lazy evacuation. See extendible hashing.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Did anything change for me as a user?\" → nothing semantically, only performance. See what did not change.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why tombstones?\" → probe-sequence integrity. See load factor and tombstones.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How would you get deterministic map output?\" → sort the extracted keys before iterating. See what did not change.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Do concurrent map reads and writes panic?\" → they crash with an unrecoverable fatal error. See fatal error: concurrent map writes.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -443,12 +1018,52 @@ export const repositorySnapshot = {
       "concepts": [
         "Memory"
       ],
-      "questions": [
-        "Why is Go's allocator organized as mcache, mcentral, and mheap?",
-        "What are size classes, and what do they cost and buy?",
-        "Which allocation path does an object take: tiny, small, or large?",
-        "Why are scan and noscan spans separate, and how does that help the GC?",
-        "What is an arena, and how does the runtime find the span for an address?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "Why is Go's allocator organized as mcache, mcentral, and mheap?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What are size classes, and what do they cost and buy?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Which allocation path does an object take: tiny, small, or large?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why are scan and noscan spans separate, and how does that help the GC?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What is an arena, and how does the runtime find the span for an address?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why does this per-P caching design remind you of something else we've discussed?\" → It is structurally identical to sync.Pool: a per-P local cache for the lock-free fast path, a shared tier for the slower fallback (mcentral here, cross-P stealing in the Pool), and a global tier at the top (mheap here, the OS or GC for the Pool). Go reuses this sharding pattern as the standard answer to lock contention on hot paths. See the three-tier hierarchy.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why 64 MB specifically as the arena size?\" → A practical middle ground. It is large enough that the top-level lookup table stays small and cheap, and small enough that a process does not commit huge address space upfront. Arenas are reserved lazily to avoid over-committing. See arenas.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why does Go round allocations up to size classes?\" → Slots in a span are identical, so allocation is a pop from a free list and there is no external fragmentation. The price is internal fragmentation. See size classes.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why can the GC skip some memory entirely?\" → Pointer-free objects live in noscan spans, which marking never looks inside. See scan and noscan spans.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -461,12 +1076,47 @@ export const repositorySnapshot = {
       "concepts": [
         "Concurrency"
       ],
-      "questions": [
-        "What is a data race, and what does data-race-free buy you?",
-        "Which primitives create a happens-before edge, and what exactly do they guarantee?",
-        "Why is a channel a publication mechanism and not just transport?",
-        "Does starting or finishing a goroutine synchronize anything?",
-        "Which common patterns look safe but are racy?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What is a data race, and what does data-race-free buy you?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Which primitives create a happens-before edge, and what exactly do they guarantee?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is a channel a publication mechanism and not just transport?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Does starting or finishing a goroutine synchronize anything?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Which common patterns look safe but are racy?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What does data-race-free buy you?\" → DRF-SC. See the mental model.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Does starting a goroutine guarantee its writes are visible later?\" → no. Start creates an edge into the goroutine, not a join edge back. See initialization and goroutine start.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Can a failed TryLock be used as a memory fence?\" → no. See locks protect invariants.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -479,13 +1129,67 @@ export const repositorySnapshot = {
       "concepts": [
         "Concurrency"
       ],
-      "questions": [
-        "What is in a Mutex, and what does the state word encode?",
-        "What does an uncontended Lock cost, and what happens when it is contended?",
-        "What is the difference between normal and starvation mode?",
-        "How does the runtime park and wake waiters without losing a wakeup?",
-        "What does a mutex guarantee under the memory model?",
-        "How do you find mutex contention in production?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What is in a Mutex, and what does the state word encode?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What does an uncontended Lock cost, and what happens when it is contended?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What is the difference between normal and starvation mode?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How does the runtime park and wake waiters without losing a wakeup?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What does a mutex guarantee under the memory model?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How do you find mutex contention in production?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What does an uncontended Lock cost?\" → one atomic CAS, with no queue, scheduler operation, or system call. See lock fast path.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Is Mutex a spinlock?\" → no. It spins briefly, then parks. See contended lock path.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why can a woken waiter lose to a new goroutine?\" → normal mode allows barging for throughput. See normal and starvation modes.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How does starvation mode fix that?\" → after about 1 ms of failed waiting, ownership is handed directly to the front waiter.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What happens on Unlock of an unlocked mutex?\" → a fatal runtime error. See unlock path.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Can another goroutine unlock a mutex?\" → yes, but keep ownership obvious. See ownership and copying.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -498,12 +1202,52 @@ export const repositorySnapshot = {
       "concepts": [
         "Concurrency"
       ],
-      "questions": [
-        "How does RWMutex track readers and a waiting writer with one counter?",
-        "Why does a waiting writer block new readers?",
-        "Why does a recursive RLock deadlock?",
-        "When is RWMutex actually worth it over a plain Mutex?",
-        "Can you upgrade a read lock to a write lock?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "How does RWMutex track readers and a waiting writer with one counter?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does a waiting writer block new readers?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does a recursive RLock deadlock?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "When is RWMutex actually worth it over a plain Mutex?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Can you upgrade a read lock to a write lock?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How would you fix the recursive RLock example?\" → acquire once at the outer call and avoid independent inner acquisition. See recursive RLock deadlock.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Would you always reach for RWMutex when you have more reads than writes?\" → no. Read duration and actual contention matter more than the raw read/write ratio. See when RWMutex is worth it.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Can I upgrade RLock to Lock?\" → no. Releasing and reacquiring creates a gap where the invariant can change. See memory-model and API edges.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How does a writer avoid starvation?\" → it flips readerCount negative immediately, so new readers block. See why the writer flips the sign immediately.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -516,14 +1260,72 @@ export const repositorySnapshot = {
       "concepts": [
         "Runtime"
       ],
-      "questions": [
-        "How does go func(){...}() end up running on a core?",
-        "Where can a runnable goroutine live, and how does work stealing work?",
-        "Why is a pod CPU-throttled despite a correct GOMAXPROCS?",
-        "What really happens on a blocking syscall versus a socket read?",
-        "Why doesn't a tight for {} loop hang the program?",
-        "Why are goroutines cheap, and how do their stacks grow and shrink?",
-        "Why does RSS stay high after a memory spike?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "How does go func(){...}() end up running on a core?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Where can a runnable goroutine live, and how does work stealing work?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is a pod CPU-throttled despite a correct GOMAXPROCS?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What really happens on a blocking syscall versus a socket read?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why doesn't a tight for {} loop hang the program?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why are goroutines cheap, and how do their stacks grow and shrink?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does RSS stay high after a memory spike?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"go func() to running on a core\" → See the GMP model and run queue anatomy. Mention runnext; it signals depth.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What happens when a goroutine does a blocking read?\" → Distinguish file from socket, and get the optimistic P retention right. See blocking syscalls vs network I/O.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why doesn't a tight for {} loop hang the program in modern Go?\" → sysmon + SIGURG + async safe points. See preemption.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Our pod is CPU-throttled despite low average CPU.\" → Parallelism versus throughput limits. See GOMAXPROCS.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"RSS stays high after a spike.\" → The scavenger returns pages to the OS over time. See idle memory and scavenging.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why are goroutines cheap?\" → 2KB stacks, _Gdead reuse, and a userspace context switch with no kernel involvement. See goroutine internal structure.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -536,13 +1338,67 @@ export const repositorySnapshot = {
       "concepts": [
         "Memory"
       ],
-      "questions": [
-        "What is inside a slice header, and what is copied when a slice is passed to a function?",
-        "Why can append silently overwrite data that belongs to another slice?",
-        "How much capacity does append add, and when should I preallocate?",
-        "Why does a tiny slice keep a huge array alive, and why does a pooled buffer leak?",
-        "Why does my API return null instead of []?",
-        "What do copy() and string to []byte conversions cost?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "What is inside a slice header, and what is copied when a slice is passed to a function?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why can append silently overwrite data that belongs to another slice?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "How much capacity does append add, and when should I preallocate?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does a tiny slice keep a huge array alive, and why does a pooled buffer leak?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why does my API return null instead of []?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What do copy() and string to []byte conversions cost?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How would you avoid repeated reallocations in a hot path?\" → make([]T, 0, n) or slices.Grow. See growth factor.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"How is copy() implemented, and what does it cost?\" → memmove vs typedslicecopy plus write barriers. See what copy() costs.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"What's the cost of string to []byte conversions?\" → allocate and copy, with named compiler exceptions. See [converting between string and []byte](#converting-between-string-and-byte).",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why does my API sometimes return null instead of []?\" → nil vs empty slice. See nil vs empty slice.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"We pool buffers with sync.Pool and memory still grows.\" → stale tail pointers, clear(). See capacity retention.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Show me a slice bug that passes tests.\" → the aliasing append. See the classic append gotcha.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -555,12 +1411,52 @@ export const repositorySnapshot = {
       "concepts": [
         "Runtime"
       ],
-      "questions": [
-        "Which tool fits: time.After, NewTimer, AfterFunc, NewTicker, or a context deadline?",
-        "Do I still need to drain a timer channel before Reset?",
-        "Is time.After still a garbage-collection leak?",
-        "Does Stop close the channel?",
-        "What does a ticker do when the receiver is slow?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "Which tool fits: time.After, NewTimer, AfterFunc, NewTicker, or a context deadline?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Do I still need to drain a timer channel before Reset?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Is time.After still a garbage-collection leak?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Does Stop close the channel?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What does a ticker do when the receiver is slow?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Must I drain a timer channel before Reset?\" → Not under Go 1.23+ synchronous timer-channel semantics; name the version boundary. See Go 1.23+ timer channel semantics.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Does Stop close the channel?\" → No. See Stop cancels.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Does a ticker preserve every tick?\" → No, it can drop ticks for slow receivers. See tickers.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Is time.After still a GC leak?\" → Not in Go 1.23+; choose NewTimer for ownership and control. See garbage collection.",
+          "answer": ""
+        }
       ]
     },
     {
@@ -573,13 +1469,57 @@ export const repositorySnapshot = {
       "concepts": [
         "Concurrency"
       ],
-      "questions": [
-        "How does one atomic word hold both the counter and the waiters?",
-        "Why must Add happen before Wait, and what goes wrong if it does not?",
-        "Why is copying a WaitGroup a bug?",
-        "Is it safe to reuse a WaitGroup for a second round?",
-        "What does WaitGroup.Go do, and when should you use it?",
-        "What does Wait guarantee under the memory model?"
+      "cards": [
+        {
+          "kind": "recall",
+          "question": "How does one atomic word hold both the counter and the waiters?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why must Add happen before Wait, and what goes wrong if it does not?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Why is copying a WaitGroup a bug?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "Is it safe to reuse a WaitGroup for a second round?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What does WaitGroup.Go do, and when should you use it?",
+          "answer": ""
+        },
+        {
+          "kind": "recall",
+          "question": "What does Wait guarantee under the memory model?",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why panic on a negative counter?\" → it signals more completions than registered tasks. Hiding it would turn a lifecycle bug into silent corruption. See mechanics.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Add/Done or Go?\" → prefer Go for task ownership. Keep explicit accounting for callbacks or lifecycles where the goroutine is launched elsewhere. See WaitGroup.Go.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why can Wait return early?\" → Add ran after Wait saw zero. See Add and Wait ordering.",
+          "answer": ""
+        },
+        {
+          "kind": "interview",
+          "question": "\"Why does passing a WaitGroup by value hang?\" → the callee decrements a copy. See copying a WaitGroup after first use.",
+          "answer": ""
+        }
       ]
     }
   ],

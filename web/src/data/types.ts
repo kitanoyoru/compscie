@@ -14,6 +14,15 @@ export interface TopicSummary {
   readonly concepts: readonly string[]
 }
 
+/** One review card: a question from a note and the reference answer nested under it. */
+export interface NoteCard {
+  /** `recall` comes from "Questions this answers", `interview` from "Interview drills". */
+  readonly kind: 'recall' | 'interview'
+  readonly question: string
+  /** Plain text, one line per nested bullet; empty when the note gives no answer. */
+  readonly answer: string
+}
+
 export interface NoteSummary {
   readonly topicSlug: string
   /** Base filename without `.md`; it must be unique within the topic. */
@@ -24,8 +33,8 @@ export interface NoteSummary {
   readonly date: string
   /** Concepts this note covers, from its `concepts:` frontmatter; each one is in its topic's list. */
   readonly concepts: readonly string[]
-  /** Plain-text bullets under `## Questions this answers`; each one is a self-quiz card. */
-  readonly questions: readonly string[]
+  /** Review cards: bullets under `## Questions this answers` and `## Interview drills`. */
+  readonly cards: readonly NoteCard[]
 }
 
 export interface SolutionFile {

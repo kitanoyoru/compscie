@@ -1,4 +1,4 @@
-import type { NoteSummary, RepositorySnapshot, TopicStatus } from '../data/types'
+import type { NoteCard, NoteSummary, RepositorySnapshot, TopicStatus } from '../data/types'
 import { dayKeyOf, localDayKey } from '../lib/calendar.ts'
 import type { CardReview } from './personal-types'
 import { isDue, scheduleFrom, type ReviewSchedule } from './review-schedule.ts'
@@ -10,7 +10,10 @@ const STATUS_ORDER: readonly TopicStatus[] = ['active', 'planned', 'paused', 'do
 
 export interface QuizCard {
   readonly id: string
+  readonly kind: NoteCard['kind']
   readonly question: string
+  /** Reference answer as plain text; empty when the note gives none. */
+  readonly answer: string
   readonly note: NoteSummary
 }
 
@@ -42,7 +45,7 @@ export function cardId(note: Pick<NoteSummary, 'path'>, question: string): strin
   return `${note.path}::${questionSlug(question)}`
 }
 
-/** Every question card in study order: active topics first, newest notes first, questions in note order. */
+/** Every card in study order: active topics first, newest notes first, cards in note order. */
 export function quizCards(snapshot: Pick<RepositorySnapshot, 'topics' | 'notes'>): QuizCard[] {
   const rank = new Map(snapshot.topics.map((topic) => [topic.slug, STATUS_ORDER.indexOf(topic.status)]))
   const notes = [...snapshot.notes].sort(
@@ -54,15 +57,15 @@ export function quizCards(snapshot: Pick<RepositorySnapshot, 'topics' | 'notes'>
   const seen = new Set<string>()
 
   return notes.flatMap((note) =>
-    note.questions.flatMap((question) => {
-      const id = cardId(note, question)
+    note.cards.flatMap((card) => {
+      const id = cardId(note, card.question)
 
       if (seen.has(id)) {
         return []
       }
 
       seen.add(id)
-      return [{ id, question, note }]
+      return [{ id, kind: card.kind, question: card.question, answer: card.answer, note }]
     }),
   )
 }

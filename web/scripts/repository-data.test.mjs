@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  collectNotesSnapshot,
   collectRepositorySnapshot,
-  extractQuestions,
+  extractCards,
   loadLanguageNames,
   renderRepositoryModule,
 } from './repository-data.mjs'
@@ -118,10 +119,77 @@ test('extracts plain-text questions from the "Questions this answers" section', 
     '- Not a question.',
   ].join('\n')
 
-  assert.deepEqual(extractQuestions(content), [
-    'What does toStartOfDay() return?',
-    'Why is this a link and that not?',
-    'What about snake_case_names?',
+  assert.deepEqual(
+    extractCards(content).map((card) => card.question),
+    [
+      'What does toStartOfDay() return?',
+      'Why is this a link and that not?',
+      'What about snake_case_names?',
+    ]
+  )
+  assert.deepEqual(extractCards('# No questions here'), [])
+})
+
+test('cards carry a kind and a nested answer', () => {
+  const cards = extractCards(
+    [
+      '# T',
+      '## Questions this answers',
+      '',
+      '- What is a `granule`,',
+      '  and how big is it?',
+      '  - 8192 rows by default,',
+      '    or less at 10 MiB.',
+      '  - See [marks](#marks).',
+      '- Unanswered?',
+      '',
+      '## Interview drills',
+      '',
+      '* Is Mutex a spinlock?',
+      '  * No. It spins briefly, then parks.',
+      '## Notes',
+      '- not a card',
+    ].join('\n')
+  )
+
+  assert.deepEqual(cards, [
+    {
+      kind: 'recall',
+      question: 'What is a granule, and how big is it?',
+      answer: '8192 rows by default, or less at 10 MiB.\nSee marks.',
+    },
+    { kind: 'recall', question: 'Unanswered?', answer: '' },
+    { kind: 'interview', question: 'Is Mutex a spinlock?', answer: 'No. It spins briefly, then parks.' },
   ])
-  assert.deepEqual(extractQuestions('# No questions here'), [])
+})
+
+test('placeholders, fenced code and loose paragraphs are not cards', () => {
+  const cards = extractCards(
+    [
+      '## Questions this answers',
+      '',
+      '- ...',
+      '  - ...',
+      '- Real question?',
+      '  - Real answer.',
+      '',
+      'A loose paragraph ends the card.',
+      '  - not an answer any more',
+      '',
+      '```',
+      '- not a card',
+      '```',
+    ].join('\n')
+  )
+
+  assert.deepEqual(cards, [{ kind: 'recall', question: 'Real question?', answer: 'Real answer.' }])
+})
+
+test('the notes snapshot carries cards and skips LeetCode', () => {
+  const { topics, notes, problems } = collectNotesSnapshot(validFixtureRoot)
+
+  assert.equal(topics.length, 1)
+  assert.equal(notes.length, 2)
+  assert.equal(problems, undefined)
+  assert.ok(notes.every((note) => Array.isArray(note.cards)))
 })

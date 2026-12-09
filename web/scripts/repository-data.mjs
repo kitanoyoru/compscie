@@ -73,7 +73,11 @@ function conceptList(value) {
     .filter(Boolean)
 }
 
-const QUESTIONS_HEADING = /^##\s+Questions this answers\s*$/
+/** Sections whose top-level bullets are review cards, and the kind of card each one holds. */
+const CARD_SECTIONS = [
+  { heading: /^##\s+Questions this answers\s*$/, kind: 'recall' },
+  { heading: /^##\s+Interview drills\s*$/, kind: 'interview' },
+]
 
 /** Markdown inline syntax reduced to plain text: links keep their text, code keeps its content. */
 function plainText(markdown) {
@@ -85,30 +89,86 @@ function plainText(markdown) {
     .trim()
 }
 
-/** The bullets under `## Questions this answers`, as plain text, in order. */
-export function extractQuestions(content) {
-  const lines = content.split(/\r?\n/)
-  const start = lines.findIndex((line) => QUESTIONS_HEADING.test(line))
+/**
+ * Review cards of a note, in order. A top-level bullet under `## Questions this answers`
+ * (recall) or `## Interview drills` (interview) is a question; the bullets nested under it are
+ * its reference answer, one line each. Indented text continues the line above it. A bullet with
+ * no words, such as the template's `- ...`, is not a card.
+ */
+export function extractCards(content) {
+  const cards = []
+  let kind = null
+  let card = null
+  let fenced = false
 
-  if (start === -1) {
-    return []
+  const flush = () => {
+    if (card !== null) {
+      const question = plainText(card.question.join(' '))
+
+      if (/[\p{L}\p{N}]/u.test(question)) {
+        cards.push({
+          kind: card.kind,
+          question,
+          answer: card.answer.map((line) => plainText(line.join(' '))).join('\n'),
+        })
+      }
+    }
+
+    card = null
   }
 
-  const questions = []
+  for (const line of content.split(/\r?\n/)) {
+    if (/^(```|~~~)/.test(line)) {
+      fenced = !fenced
+      flush()
+      continue
+    }
 
-  for (const line of lines.slice(start + 1)) {
+    if (fenced) {
+      continue
+    }
+
     if (/^#{1,6}\s/.test(line)) {
-      break
+      flush()
+      kind = CARD_SECTIONS.find((section) => section.heading.test(line))?.kind ?? null
+      continue
     }
 
-    const bullet = /^\s*[-*]\s+(.+)$/.exec(line)
+    if (kind === null || line.trim() === '') {
+      continue
+    }
 
-    if (bullet?.[1]) {
-      questions.push(plainText(bullet[1]))
+    const bullet = /^[-*]\s+(.+)$/.exec(line)
+
+    if (bullet) {
+      flush()
+      card = { kind, question: [bullet[1].trim()], answer: [] }
+      continue
+    }
+
+    if (card === null) {
+      continue
+    }
+
+    if (!/^\s/.test(line)) {
+      flush()
+      continue
+    }
+
+    const nested = /^\s{2,}[-*]\s+(.+)$/.exec(line)
+
+    if (nested) {
+      card.answer.push([nested[1].trim()])
+    } else if (card.answer.length > 0) {
+      card.answer.at(-1).push(line.trim())
+    } else {
+      card.question.push(line.trim())
     }
   }
 
-  return questions
+  flush()
+
+  return cards
 }
 
 function noteTitle(content, filename) {
@@ -158,7 +218,7 @@ function collectNotes(repoRoot, topicSlug) {
         path: relativePath(repoRoot, notePath),
         date: frontmatter.date ?? '',
         concepts: conceptList(frontmatter.concepts),
-        questions: extractQuestions(content),
+        cards: extractCards(content),
       }
     })
 
@@ -423,7 +483,8 @@ function snapshotDate(notes, topics) {
   return latest ? `${latest}T00:00:00.000Z` : '1970-01-01T00:00:00.000Z'
 }
 
-export function collectRepositorySnapshot(repoRoot) {
+/** Topics and notes only: what the tutor tool needs, without reading `leetcode/`. */
+export function collectNotesSnapshot(repoRoot) {
   const root = repositoryPath(repoRoot)
   const topicSlugs = readdirSync(path.join(root, 'notes'), { withFileTypes: true })
     .filter(
@@ -442,7 +503,13 @@ export function collectRepositorySnapshot(repoRoot) {
 
       return left.filename.localeCompare(right.filename)
     })
-  const topics = collectTopics(root, notes)
+
+  return { topics: collectTopics(root, notes), notes }
+}
+
+export function collectRepositorySnapshot(repoRoot) {
+  const root = repositoryPath(repoRoot)
+  const { topics, notes } = collectNotesSnapshot(root)
   const problems = collectProblems(root)
   const languages = [
     ...new Set(problems.flatMap((problem) => problem.languages)),
