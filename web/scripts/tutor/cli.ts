@@ -68,7 +68,11 @@ export const COMMANDS: Record<string, Command> = {
 
       if (values.stage === true) {
         // The pages are derived from the log, so the two are committed together.
-        realRun('git', ['add', '--', ...changed, ...ALWAYS_STAGED.filter((file) => existsSync(path.join(root, file)))], root)
+        const files = [...changed, ...ALWAYS_STAGED.filter((file) => existsSync(path.join(root, file)))]
+
+        if (files.length > 0) {
+          realRun('git', ['add', '--', ...files], root)
+        }
       }
 
       return changed.length === 0 ? 'Generated pages are up to date.' : `Updated:\n${changed.map((file) => `- ${file}`).join('\n')}`

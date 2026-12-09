@@ -10,7 +10,8 @@ concepts:
 # TITLE
 
 <!-- status: planned | active | paused | done. The root README reads the block above.
-     concepts: comma-separated, in the order the Knowledge Map draws them; each note lists the ones it covers. -->
+     concepts: comma-separated, in the order the Knowledge Map draws them; each note lists the ones it covers.
+     Once curriculum/course.json has modules, ./tutor sync writes focus and next. -->
 
 ## Why I'm learning this
 

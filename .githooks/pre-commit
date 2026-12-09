@@ -1,5 +1,10 @@
 #!/bin/sh
-# Installed by `make hooks`. Dates new notes, rebuilds each topic's
-# note list, regenerates the root/LeetCode READMEs, and
-# stages the results so they land in the same commit.
+# Installed by `make hooks`. Regenerates the tutor's pages, dates new notes, rebuilds each
+# topic's note list and the root/LeetCode READMEs, and stages the results.
+if command -v node >/dev/null 2>&1 &&
+  node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)'; then
+  ./tutor sync --stage || exit 1
+else
+  echo "tutor: Node 22.18+ not found; skipped ./tutor sync" >&2
+fi
 exec python3 tools/notes.py pre-commit
