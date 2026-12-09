@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { App } from './App'
+import { repositorySnapshot } from './data/generated/repository'
+import { quizCards } from './domain/quiz'
 import { expectNoAxeViolations } from './test/axe'
 import { loadPersonalState } from './state/storage'
 import { seedLearningState, seededState } from './test/fixtures'
@@ -47,7 +49,7 @@ describe.each(ROUTES)('accessibility of %s', (hash) => {
 })
 
 // Views of the tutor's record, with the local platform answering.
-const TUTOR_ROUTES = ['#/courses', '#/courses/demo'] as const
+const TUTOR_ROUTES = ['#/courses', '#/courses/demo', '#/progress'] as const
 
 describe.each(TUTOR_ROUTES)('accessibility of %s', (hash) => {
   beforeEach(() => {
@@ -56,17 +58,31 @@ describe.each(TUTOR_ROUTES)('accessibility of %s', (hash) => {
   })
 
   it('has no WCAG A/AA violations with a record', async () => {
-    stubTutorApi({ courses: [demoCourse()] })
+    const [card] = quizCards(repositorySnapshot)
+
+    stubTutorApi({
+      courses: [demoCourse()],
+      weakSpots: [{ id: 'ws-1', topic: 'demo', concept: 'Keys', statement: 'Mixes two things up.', origin: 'warm-up', card: card!.id, openedDay: '2026-11-17' }],
+      shakyCards: [card!.id],
+      staleConcepts: [{ topic: 'demo', concept: 'Parts', lastDay: null }],
+      missedAnswers: [{ topic: 'demo', lesson: 'm1/l1', question: 'Why?', grade: 'partial', day: '2026-11-18', source: 'check-in' }],
+      questions: [{ id: 'q-1', topic: 'demo', text: 'What about merges?', openedDay: '2026-11-18' }],
+      sessions: [
+        { id: 's1', by: 'codex', type: 'core', topic: 'demo', lesson: 'm1/l1', day: '2026-11-17', minutes: 30, closed: true, warmup: { asked: 4, success: 3 }, summary: 'Measured it.', handoff: 'Next: depth.' },
+        { id: 's2', by: 'claude', type: 'depth', topic: 'demo', lesson: 'm1/l1', day: '2026-11-18', closed: false, warmup: { asked: 0, success: 0 } },
+      ],
+      logProblems: ['line 3: not valid JSON'],
+    })
     const { container } = render(<App />)
 
-    expect((await screen.findAllByText(/First module/)).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(/First module|First lesson/)).length).toBeGreaterThan(0)
     await expectNoAxeViolations(container)
   })
 
   it('has no WCAG A/AA violations without the local platform', async () => {
     const { container } = render(<App />)
 
-    expect(await screen.findByText(/need the local platform/)).toBeInTheDocument()
+    expect(await screen.findByText(/needs? the local platform/)).toBeInTheDocument()
     await expectNoAxeViolations(container)
   })
 })

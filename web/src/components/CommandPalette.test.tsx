@@ -40,6 +40,7 @@ describe('command palette', () => {
       'Today, Page',
       'Review, Page',
       'Courses, Page',
+      'Progress, Page',
       'Knowledge Map, Page',
       'LeetCode, Page',
       'Switch to dark theme, Action',

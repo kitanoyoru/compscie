@@ -232,6 +232,34 @@ for (const route of ROUTES) {
   })
 }
 
+// Each width sits at an edge of a header layout: icons only, a row of its own, one row without
+// the brand text, one row with it.
+for (const width of [360, 767, 768, 1023, 1024, 1199, 1200]) {
+  test(`the header and its six navigation items fit ${width}px`, async ({ page }) => {
+    await navigate(page, '#/', { seeded: true, width })
+
+    const nav = page.getByRole('navigation', { name: 'Primary' })
+
+    await expect(nav.getByRole('link')).toHaveCount(6)
+    await expect(nav.getByRole('link', { name: 'Knowledge Map' })).toBeVisible()
+
+    const overflow = await page.evaluate(() => {
+      const element = document.querySelector<HTMLElement>('.app-nav')!
+      const last = element.querySelector<HTMLElement>('a:last-child')!
+
+      return {
+        page: document.documentElement.scrollWidth - window.innerWidth,
+        nav: element.scrollWidth - element.clientWidth,
+        lastLink: Math.round(last.getBoundingClientRect().right - element.getBoundingClientRect().right),
+      }
+    })
+
+    expect(overflow.page).toBeLessThanOrEqual(0)
+    expect(overflow.nav).toBeLessThanOrEqual(0)
+    expect(overflow.lastLink).toBeLessThanOrEqual(0)
+  })
+}
+
 test('knowledge-map concept rows contain their content at 360px', async ({ page }) => {
   await navigate(page, '#/map', { width: 360 })
 

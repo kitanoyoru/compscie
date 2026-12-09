@@ -20,6 +20,7 @@ const NAVIGATION: readonly { to: string; label: string; icon: IconName; end?: bo
   { to: '/', label: 'Today', icon: 'target', end: true },
   { to: '/review', label: 'Review', icon: 'cards' },
   { to: '/courses', label: 'Courses', icon: 'book' },
+  { to: '/progress', label: 'Progress', icon: 'chart' },
   { to: '/map', label: 'Knowledge Map', icon: 'map' },
   { to: '/leetcode', label: 'LeetCode', icon: 'code' },
 ]

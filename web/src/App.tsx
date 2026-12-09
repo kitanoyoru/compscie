@@ -9,6 +9,7 @@ import { KnowledgeMapPage } from './pages/KnowledgeMapPage'
 import { LeetCodePage } from './pages/LeetCodePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { NotePage } from './pages/NotePage'
+import { ProgressPage } from './pages/ProgressPage'
 import { ReviewPage } from './pages/ReviewPage'
 import { ToastProvider } from './components/Toast'
 import { APP_SCOPE } from './lib/scope'
@@ -34,6 +35,7 @@ export function App(): JSX.Element {
                   <Route path="/review" element={<ReviewPage />} />
                   <Route path="/courses" element={<CoursesPage />} />
                   <Route path="/courses/:topic" element={<CoursePage />} />
+                  <Route path="/progress" element={<ProgressPage />} />
                   <Route path="/map" element={<KnowledgeMapPage />} />
                   <Route path="/leetcode" element={<LeetCodePage />} />
                   <Route path="/notes/:topic/:slug" element={<NotePage />} />

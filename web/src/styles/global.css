@@ -2546,6 +2546,166 @@ details[open] .details-chevron {
 }
 
 /* ==========================================================================
+   Progress
+   ========================================================================== */
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.record-warning {
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  font-size: 0.875rem;
+}
+
+.weak-topic {
+  display: grid;
+  gap: 0.875rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.card-header + .weak-topic {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.card h3.weak-topic-title {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.weak-concept {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.weak-list {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.weak-list li {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.weak-list .badge {
+  justify-self: start;
+  margin-top: 0.1rem;
+}
+
+.weak-text {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.weak-meta {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.weak-meta .note-link {
+  color: var(--accent-text);
+  font-size: inherit;
+}
+
+.timeline {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.timeline-item {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.timeline-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeline-day {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.timeline-agent {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.timeline-title {
+  font-weight: 600;
+}
+
+.timeline-facts {
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-summary,
+.timeline-handoff {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.timeline-handoff {
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border-strong);
+}
+
+.timeline-label {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 64rem) {
+  .progress-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .weak-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+}
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 
@@ -2614,7 +2774,25 @@ details[open] .details-chevron {
   }
 }
 
-@media (max-width: 47.99rem) {
+/* Six navigation items with their labels need about 42rem. From 64rem to 75rem the header stays
+   one row by dropping the brand text (the mark stays); below 64rem the navigation takes a row of
+   its own, and the header scrolls away instead of covering a fifth of a tablet. */
+@media (min-width: 64rem) and (max-width: 74.99rem) {
+  .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .app-nav a {
+    padding-inline: 0.65rem;
+  }
+}
+
+@media (max-width: 63.99rem) {
   .app-header {
     position: static;
   }
@@ -2633,6 +2811,23 @@ details[open] .details-chevron {
     flex: 1;
     justify-content: center;
     padding-inline: 0.5rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  /* The labels do not fit on a phone or a narrow tablet: keep the icons, hide the labels
+     visually (they stay the links' accessible names). */
+  .app-nav .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .app-nav a {
+    gap: 0.3rem;
   }
 
   .problem-main {
@@ -2657,22 +2852,7 @@ details[open] .details-chevron {
   }
 }
 
-/* Four nav items do not fit as text on a phone: keep the icons, hide the labels visually
-   (they stay the links' accessible names). */
 @media (max-width: 29.99rem) {
-  .app-nav .nav-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .app-nav a {
-    gap: 0.3rem;
-  }
-
   .review-link .lang-icon-list,
   .palette-option .lang-icon-list {
     display: none;
