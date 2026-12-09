@@ -10,10 +10,15 @@ concepts: Concurrency
 ## Questions this answers
 
 - How does `RWMutex` track readers and a waiting writer with one counter?
+  - `readerCount` is a signed counter: `RLock` adds 1 and `RUnlock` subtracts 1. A writer subtracts `rwmutexMaxReaders` (`1<<30`), making it negative, which signals a waiting writer while the magnitude still encodes how many readers were active.
 - Why does a waiting writer block new readers?
+  - The writer flips `readerCount` negative before the existing readers finish, so every new `RLock` blocks. Without this, a continuous stream of overlapping readers could keep the count above zero forever and starve the writer.
 - Why does a recursive `RLock` deadlock?
+  - If a writer calls `Lock` between the outer and inner `RLock`, the counter is already negative, so the inner `RLock` blocks on the same goroutine that holds the first read lock. That goroutine never reaches its `RUnlock`, so the writer waits on the reader and the reader on the writer.
 - When is `RWMutex` actually worth it over a plain `Mutex`?
+  - Only when reads are both frequent and held long enough that concurrent readers are a real win, because `RWMutex` has more overhead per operation. More reads than writes alone is not enough; with very short critical sections and little contention a plain `Mutex` can be faster.
 - Can you upgrade a read lock to a write lock?
+  - No. `RWMutex` cannot be upgraded or downgraded atomically between read and write modes.
 
 ## Notes
 
@@ -106,10 +111,14 @@ func inner() {
 
 ## Interview drills
 
-- _"How would you fix the recursive RLock example?"_ → acquire once at the outer call and avoid independent inner acquisition. See [recursive `RLock` deadlock](#recursive-rlock-deadlock).
-- _"Would you always reach for RWMutex when you have more reads than writes?"_ → no. Read duration and actual contention matter more than the raw read/write ratio. See [when RWMutex is worth it](#when-rwmutex-is-worth-it).
-- _"Can I upgrade RLock to Lock?"_ → no. Releasing and reacquiring creates a gap where the invariant can change. See [memory-model and API edges](#memory-model-and-api-edges).
-- _"How does a writer avoid starvation?"_ → it flips `readerCount` negative immediately, so new readers block. See [why the writer flips the sign immediately](#why-the-writer-flips-the-sign-immediately).
+- How would you fix the recursive RLock example?
+  - Acquire the read lock once at the outermost call and have inner functions treat the state as already locked, or restructure so `inner()` needs no independent acquisition. See [recursive `RLock` deadlock](#recursive-rlock-deadlock).
+- Would you always reach for RWMutex when you have more reads than writes?
+  - No. Read duration and actual contention matter more than the raw read to write ratio, and `RWMutex` costs more per operation than `Mutex`. See [when RWMutex is worth it](#when-rwmutex-is-worth-it).
+- Can I upgrade RLock to Lock?
+  - No. You must release and reacquire, which creates a gap where the protected invariant can change. See [memory-model and API edges](#memory-model-and-api-edges).
+- How does a writer avoid starvation?
+  - It flips `readerCount` negative immediately, so new readers block and the writer only waits for readers that were already active. See [why the writer flips the sign immediately](#why-the-writer-flips-the-sign-immediately).
 
 ## Sources
 

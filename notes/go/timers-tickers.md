@@ -10,10 +10,15 @@ concepts: Runtime
 ## Questions this answers
 
 - Which tool fits: `time.After`, `NewTimer`, `AfterFunc`, `NewTicker`, or a context deadline?
+  - `time.After` for one simple delay in a `select`, `NewTimer` for a cancelable or reusable one-shot, `AfterFunc` to run a callback later, and `NewTicker` for a repeated cadence. Use `context.WithTimeout` or `WithDeadline` for a request-scoped deadline.
 - Do I still need to drain a timer channel before `Reset`?
+  - No, for modules declaring Go 1.23 or later. Timer channels are unbuffered, so after `Stop` or `Reset` returns a receive cannot observe a stale value; the drain recipe applies only to older semantics.
 - Is `time.After` still a garbage-collection leak?
+  - No. Since Go 1.23 the garbage collector can recover unreferenced, unstopped timers and tickers. Still use an owned `NewTimer` when you need to cancel, reset or make lifetime obvious.
 - Does `Stop` close the channel?
+  - No. `Timer.Stop` only prevents a pending timer from firing, so waiting solely on `Timer.C` after stopping can block forever.
 - What does a ticker do when the receiver is slow?
+  - It drops ticks rather than queueing every missed interval.
 
 ## Notes
 
@@ -104,10 +109,14 @@ For `AfterFunc`, `Stop` reports whether it prevented the callback from starting.
 
 ## Interview drills
 
-- _"Must I drain a timer channel before `Reset`?"_ → Not under Go 1.23+ synchronous timer-channel semantics; name the version boundary. See [Go 1.23+ timer channel semantics](#go-123-timer-channel-semantics).
-- _"Does `Stop` close the channel?"_ → No. See [`Stop` cancels](#stop-cancels-it-does-not-close-the-channel).
-- _"Does a ticker preserve every tick?"_ → No, it can drop ticks for slow receivers. See [tickers](#tickers).
-- _"Is `time.After` still a GC leak?"_ → Not in Go 1.23+; choose `NewTimer` for ownership and control. See [garbage collection](#garbage-collection).
+- Must I drain a timer channel before `Reset`?
+  - Not under Go 1.23+ synchronous timer-channel semantics, where `Reset` guarantees later receives belong to the new configuration. Before Go 1.23 the channel was buffered and a drain was often needed. See [Go 1.23+ timer channel semantics](#go-123-timer-channel-semantics).
+- Does `Stop` close the channel?
+  - No. `Stop` only prevents the timer from firing, and `Timer.C` stays open, so a receive can block forever. See [`Stop` cancels](#stop-cancels-it-does-not-close-the-channel).
+- Does a ticker preserve every tick?
+  - No. A ticker adjusts for slow receivers by dropping ticks and does not queue each missed interval. See [tickers](#tickers).
+- Is `time.After` still a GC leak?
+  - Not in Go 1.23+, because the GC can now recover unreferenced, unstopped timers. Choose `NewTimer` when you need ownership and control, such as cancel or reset. See [garbage collection](#garbage-collection).
 
 ## Sources
 

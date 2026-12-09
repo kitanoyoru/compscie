@@ -10,11 +10,17 @@ concepts: Memory, Production diagnostics
 ## Questions this answers
 
 - What kind of collector is Go's, and what does tri-color marking do?
+  - A concurrent, tri-color, non-generational, non-compacting mark-and-sweep collector. Marking colors objects white (unvisited), grey (visited, outgoing pointers not yet scanned) or black (fully scanned): roots start grey, grey objects are scanned until none remain, and whatever is still white is unreachable and reclaimed.
 - Why is a write barrier needed, and what does the hybrid barrier shade?
+  - Mutators change the pointer graph during marking, so a black object can gain a pointer to a white object while the last grey reference to it is removed, and the white object would be freed while reachable. The hybrid barrier (since Go 1.8) shades both the old value being overwritten and the new value being written, without re-scanning any stack.
 - What are the phases of a GC cycle, and which ones stop the world?
+  - Four phases: mark setup, concurrent mark, mark termination, and concurrent (lazy) sweep. Only mark setup and mark termination stop the world, and both are very brief, typically sub-millisecond.
 - What is mutator assist, and why does it show up as latency?
+  - During concurrent mark, a goroutine that allocates faster than the GC workers keep up is forced to do mark work proportional to what it just allocated. The work lands on that specific goroutine, so an allocation-heavy hot path sees latency spikes lining up with GC cycles.
 - Why is Go's GC not generational or compacting?
+  - Escape analysis already keeps many short-lived objects on the stack, which reduces the payoff of generational collection. Compaction would need a read barrier or STW pauses to update pointers, which conflicts with Go's low-latency priority, and `unsafe.Pointer` and cgo make moving objects dangerous.
 - What counts as a GC root?
+  - Goroutine stacks, scanned once per goroutine during mark, plus global variables. Marking follows pointer chains from them, so a global holding stale pointers keeps everything it references alive.
 
 ## Notes
 
@@ -96,10 +102,14 @@ Symptom: an allocation-heavy hot path shows unexpected latency spikes that line 
 
 ## Interview drills
 
-- _"If goroutine stacks are scanned once during mark, what if the stack changes after that scan?"_ → The write barrier's shading applies to the goroutine's own pointer writes, plus mutator assist cooperation. The runtime uses preemption to bring a goroutine to a safe point for its one-time scan. See [the write barrier](#the-write-barrier) and [mutator assist](#mutator-assist).
-- _"Why not use a generational or compacting collector like Java?"_ → Escape analysis already captures much of the generational benefit. Compaction would need read barriers or STW pauses that conflict with Go's low-latency priority. See [why non-generational and non-compacting](#why-non-generational-and-non-compacting).
-- _"Why does the hybrid barrier shade both the old and the new pointer?"_ → It closes the lost-object hazard from both directions and removes the need to re-scan stacks. See [the write barrier](#the-write-barrier).
-- _"Which phases stop the world?"_ → Mark setup and mark termination, both very brief. Mark and sweep are concurrent. See [the four phases of a GC cycle](#the-four-phases-of-a-gc-cycle).
+- If goroutine stacks are scanned once during mark, what if the stack changes after that scan?
+  - The write barrier's shading applies to the goroutine's own pointer writes, with mutator assist cooperation. The runtime uses preemption to bring a goroutine to a safe point for its one-time scan. See [the write barrier](#the-write-barrier) and [mutator assist](#mutator-assist).
+- Why not use a generational or compacting collector like Java?
+  - Escape analysis already captures much of the generational benefit. Compaction would need read barriers or STW pauses that conflict with Go's low-latency priority. See [why non-generational and non-compacting](#why-non-generational-and-non-compacting).
+- Why does the hybrid barrier shade both the old and the new pointer?
+  - Shading both closes the lost-object hazard from both directions and removes the need to re-scan stacks. See [the write barrier](#the-write-barrier).
+- Which phases stop the world?
+  - Mark setup and mark termination, both very brief. Concurrent mark and concurrent sweep do not stop the world. See [the four phases of a GC cycle](#the-four-phases-of-a-gc-cycle).
 
 ## Sources
 

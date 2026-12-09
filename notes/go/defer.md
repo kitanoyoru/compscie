@@ -10,11 +10,17 @@ concepts: Runtime
 ## Questions this answers
 
 - When exactly does a deferred call run, and in what order?
+  - A deferred call runs when the surrounding function returns, not at the end of the enclosing block. Multiple defers in the same function run in LIFO order, like a stack.
 - When are the arguments of a deferred call evaluated?
+  - Immediately, when the `defer` statement executes, and the same goes for the receiver of a method call. Only the invocation is postponed; variables captured inside a deferred closure are resolved when the closure runs.
 - Is `defer` expensive, and what changed in Go 1.13 and 1.14?
+  - Before Go 1.13 every `defer` heap-allocated a `_defer` struct. Go 1.13 stack-allocates it when possible, and Go 1.14 added open-coded defers that inline the call at each return point, making the common case essentially free. Open-coding applies only to functions with at most 8 defers and none in a loop.
 - How does a deferred function turn a panic into an error?
+  - It calls `recover()` and assigns an error into a named return value. A deferred function runs after the `return` expression is evaluated but before control returns to the caller, so it can still modify the named result. Without a named result there is nothing to assign into.
 - Where does `recover()` work, and where does it silently do nothing?
+  - It works only when called directly inside a deferred function. Called anywhere else, including in a function called from a deferred function, it returns `nil` and does nothing.
 - Why is `defer` inside a loop a resource-leak smell?
+  - Deferred calls run only when the function returns, not per iteration, so `defer f.Close()` piles up and can exhaust the file descriptor limit. It also defeats open-coding. Wrap the loop body in its own function, or close explicitly inside the loop.
 
 ## Notes
 
@@ -103,10 +109,14 @@ Every `defer f.Close()` piles up and runs only when `processFiles` itself return
 
 ## Interview drills
 
-- _"How would you detect this kind of bug in code review?"_ → Any `defer` inside a `for` loop body is worth a second look. It is not automatically wrong, but it is the most common defer-related resource-leak pattern in real codebases, and exactly the shape static analysis and experienced reviewers are trained to flag on sight. See [`defer` inside a loop](#defer-inside-a-loop).
-- _"Is `defer` expensive?"_ → Not since Go 1.14 for the common case; the old cost applies to loops and more than 8 defers. See [implementation history](#implementation-history).
-- _"What does this print: `x := 1; defer fmt.Println(x); x = 2`?"_ → `1`, because arguments are evaluated at the `defer` statement. See [argument evaluation timing](#argument-evaluation-timing).
-- _"Why does the recover-to-error pattern need named results?"_ → The deferred function must assign into something that outlives the `return` expression. See [`defer` with named return values](#defer-with-named-return-values).
+- How would you detect this kind of bug in code review?
+  - Treat any `defer` inside a `for` loop body as suspect. It is not automatically wrong, but it is the most common defer-related resource-leak pattern in real codebases, because deferred calls run only when the function returns. See [`defer` inside a loop](#defer-inside-a-loop).
+- Is `defer` expensive?
+  - Not since Go 1.14 for the common case, thanks to open-coded defers. The old cost still applies to defers inside loops and in functions with more than 8 defers. See [implementation history](#implementation-history).
+- What does this print: `x := 1; defer fmt.Println(x); x = 2`?
+  - It prints `1`. Arguments are evaluated when the `defer` statement executes, so `x` is copied then and the later `x = 2` does not affect it. See [argument evaluation timing](#argument-evaluation-timing).
+- Why does the recover-to-error pattern need named results?
+  - The deferred function must assign into something that outlives the `return` expression, and a named result is that variable. Without one there is nothing for the deferred function to assign into. See [`defer` with named return values](#defer-with-named-return-values).
 
 ## Sources
 

@@ -10,11 +10,17 @@ concepts: Concurrency
 ## Questions this answers
 
 - What is inside a channel, and why is it not lock-free?
+  - A channel is a pointer to a runtime `hchan` struct: a ring buffer (`buf` with `sendx` and `recvx`), two queues of parked goroutines (`recvq`, `sendq`) and a single `lock`. Send, receive and close all briefly take that lock, so a channel is a mutex-protected queue plus scheduler integration.
 - Why does `select` need `sudog`, and how does it avoid deadlocking on its own locks?
+  - A `sudog` represents one waiting relationship, so one goroutine can be queued on many channels at once; whichever fires first wins and the other `sudog`s are dequeued. To avoid deadlock, `select` locks all involved channels in order sorted by address, so two selects over the same set never lock in opposite orders.
 - How do you switch off a `select` case at runtime, and why does a closed channel make a worker spin?
+  - Set the channel variable to `nil`: a nil channel is never ready, so the case is disabled. A receive from a closed channel is always ready, so if the case stays in the `select` it fires on every iteration and the loop spins.
 - Why is it safe to pass a pointer through a channel?
+  - The Go memory model: a send happens-before the corresponding receive completes, so everything the sender wrote before the send is visible to the receiver. The channel transfers ownership but does not enforce it, so the sender must stop touching the pointee.
 - Who should close a channel, and why is there no `isClosed()`?
+  - The side or coordinator that can prove no future sends will occur closes it; with many senders, use a `WaitGroup` and one goroutine doing `wg.Wait(); close(ch)`. There is no `isClosed()` because the channel could close between the check and the send, so any such check would race.
 - When is a channel the wrong tool compared with a mutex or an atomic?
+  - For a shared counter or a simple guarded map, an atomic or mutex is substantially cheaper, because a channel adds a lock plus scheduler work. Channels earn their cost for ownership transfer, cancellation, fan-in/fan-out, or backpressure.
 
 ## Notes
 
@@ -206,13 +212,20 @@ The value expressions in `select` communication cases are evaluated when enterin
 
 ## Interview drills
 
-- _"What's inside a channel?"_ → the [`hchan` struct](#hchan-struct): a mutex-protected ring buffer with scheduler hooks.
-- _"Why does select need sudog?"_ → one G, many waiting relationships. See [`sudog` and parked goroutines](#sudog-and-parked-goroutines).
-- _"Is an unbuffered channel slower?"_ → it can direct-handoff to a waiting peer, but synchronization and parking dominate in other cases. Benchmark the workload. See [direct handoff](#direct-handoff).
-- _"Why does select randomize?"_ → fairness and starvation. Also mention the address-sorted lock order. See [`select` implementation](#select-implementation).
-- _"How do I stop a select case from firing?"_ → set the channel to nil. See [Nil-channel idiom in `select`](#nil-channel-idiom-in-select).
-- _"Is it safe to send a pointer through a channel?"_ → yes, because of memory-model happens-before. See [memory-model guarantees](#memory-model-guarantees).
-- _"Who should close?"_ → see [who closes a channel](#who-closes-a-channel). And "why is there no isClosed()?" → it would inherently race (see [send and receive algorithm](#send-and-receive-algorithm)).
+- What's inside a channel?
+  - A pointer to a runtime `hchan` struct: a mutex-protected ring buffer plus two queues of parked goroutines, integrated with the scheduler. See [`hchan` struct](#hchan-struct).
+- Why does select need sudog?
+  - One goroutine can wait on many channels at once, and a `sudog` represents each separate waiting relationship, while a `g` has only one identity. Whichever channel fires first wakes the G, and the other `sudog`s are dequeued. See [`sudog` and parked goroutines](#sudog-and-parked-goroutines).
+- Is an unbuffered channel slower?
+  - Not universally. It can hand a value directly to an already-waiting peer and skip the buffer, but it imposes synchronization, and a miss may park and wake a goroutine. Benchmark the actual contention pattern. See [direct handoff](#direct-handoff).
+- Why does select randomize?
+  - The poll order is shuffled for fairness, so the first case is not always favoured when several are ready and others do not starve. Separately, the lock order is the channels sorted by address, which prevents deadlock between selects. See [`select` implementation](#select-implementation).
+- How do I stop a select case from firing?
+  - Set the channel variable to `nil`. A nil channel is never ready, so the case is disabled without restructuring the loop. See [Nil-channel idiom in `select`](#nil-channel-idiom-in-select).
+- Is it safe to send a pointer through a channel?
+  - Yes. A send happens-before the corresponding receive completes, so writes made before the send are visible after the receive without extra synchronization, provided the sender stops touching the pointee. See [memory-model guarantees](#memory-model-guarantees).
+- Who should close?
+  - The side or coordinator that can prove no future sends will occur; with several producers, a `WaitGroup` and one closer. See [who closes a channel](#who-closes-a-channel). There is no `isClosed()` because the channel could close between the check and the send, so it would inherently race. See [send and receive algorithm](#send-and-receive-algorithm).
 
 ## Sources
 

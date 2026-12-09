@@ -10,11 +10,17 @@ concepts: Memory
 ## Questions this answers
 
 - What is inside a slice header, and what is copied when a slice is passed to a function?
+  - A pointer to the backing array, a length and a capacity (24 bytes on 64-bit). Passing a slice copies only this header, so caller and callee share the array.
 - Why can `append` silently overwrite data that belongs to another slice?
+  - `append` allocates a new array only when the new length exceeds capacity. With spare capacity it writes into the existing backing array, overwriting elements that another slice header still references. Cap the capacity with `s[a:b:b]` or use `slices.Clone` for isolation.
 - How much capacity does `append` add, and when should I preallocate?
+  - Small slices double their capacity, and since Go 1.18 growth eases toward about 1.25x past roughly 256 elements, then rounds up to an allocator size class. Preallocate with `make([]T, 0, n)` when the approximate final size is known to avoid repeated reallocation and copying.
 - Why does a tiny slice keep a huge array alive, and why does a pooled buffer leak?
+  - The GC frees whole arrays, so a small slice header pins its entire backing array; fix it with `slices.Clone` or `copy`. Truncating with `s[:0]` leaves live pointers in the tail, so call `clear(s)` before `s = s[:0]` when reusing a pooled buffer.
 - Why does my API return `null` instead of `[]`?
+  - A nil slice marshals to `null` in JSON and a non-nil empty slice marshals to `[]`. Initialize with `make([]T, 0)` instead of `var s []T` where that distinction matters at a serialization boundary.
 - What do `copy()` and string to `[]byte` conversions cost?
+  - `copy` is O(n) in bytes: `memmove` for pointer-free types, and `typedslicecopy` with write barriers for types containing pointers. `[]byte(s)` and `string(b)` generally allocate and copy, except in cases the compiler optimizes, such as map lookups, comparisons, range and switch.
 
 ## Notes
 
@@ -231,12 +237,18 @@ Since **Go 1.22** each iteration gets a fresh variable, so the code above is now
 
 ## Interview drills
 
-- _"How would you avoid repeated reallocations in a hot path?"_ → `make([]T, 0, n)` or `slices.Grow`. See [growth factor](#growth-factor-on-reallocation).
-- _"How is `copy()` implemented, and what does it cost?"_ → memmove vs typedslicecopy plus write barriers. See [what `copy()` costs](#what-copy-actually-costs).
-- _"What's the cost of string to `[]byte` conversions?"_ → allocate and copy, with named compiler exceptions. See [converting between string and `[]byte`](#converting-between-string-and-byte).
-- _"Why does my API sometimes return `null` instead of `[]`?"_ → nil vs empty slice. See [nil vs empty slice](#nil-vs-empty-slice).
-- _"We pool buffers with `sync.Pool` and memory still grows."_ → stale tail pointers, `clear()`. See [capacity retention](#capacity-retention).
-- _"Show me a slice bug that passes tests."_ → the aliasing append. See [the classic append gotcha](#the-classic-append-gotcha).
+- How would you avoid repeated reallocations in a hot path?
+  - Preallocate with `make([]T, 0, n)` when the size is known, or call `slices.Grow` before a burst of appends, so the backing array is allocated once. See [growth factor](#growth-factor-on-reallocation).
+- How is `copy()` implemented, and what does it cost?
+  - It is a builtin that the compiler lowers to `runtime.memmove` for pointer-free element types. For types containing pointers it becomes `runtime.typedslicecopy`, which adds GC write barriers and costs more during a mark phase. See [what `copy()` costs](#what-copy-actually-costs).
+- What's the cost of string to `[]byte` conversions?
+  - In general both directions allocate and copy in O(n), because strings are immutable. The compiler avoids the allocation for map lookups, comparisons, range loops and switches over `string(b)`. See [converting between string and `[]byte`](#converting-between-string-and-byte).
+- Why does my API sometimes return `null` instead of `[]`?
+  - The handler returns a nil slice, which marshals to `null`, while an empty non-nil slice marshals to `[]`. Initialize with `make([]T, 0)` where the distinction matters. See [nil vs empty slice](#nil-vs-empty-slice).
+- We pool buffers with `sync.Pool` and memory still grows.
+  - Truncating with `s[:0]` does not clear slots beyond `len`, so pointer-containing elements stay reachable and uncollectable. Call `clear(s)` before reslicing to zero length. See [capacity retention](#capacity-retention).
+- Show me a slice bug that passes tests.
+  - The aliasing append: reslicing and appending writes into the shared backing array when spare capacity exists, so behavior depends on the caller's capacity. Fix it with a three-index slice or `slices.Clone`. See [the classic append gotcha](#the-classic-append-gotcha).
 
 ## Sources
 

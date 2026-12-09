@@ -10,11 +10,17 @@ concepts: Concurrency
 ## Questions this answers
 
 - How does one atomic word hold both the counter and the waiters?
+  - `state` is an `atomic.Uint64` whose high 32 bits are the task counter and low 32 bits are the waiter count. `Add`, `Done` and `Wait` each use a single atomic CAS or add, so no separate lock is needed to keep the two consistent.
 - Why must `Add` happen before `Wait`, and what goes wrong if it does not?
+  - `Add` with a positive delta that starts at counter zero must happen before the matching `Wait`. Otherwise `Wait` can see zero and return before the late `Add` runs, so the caller thinks work is done when it is not; across reused rounds the runtime may panic with `sync: WaitGroup misuse: Add called concurrently with Wait`.
 - Why is copying a `WaitGroup` a bug?
+  - A copy snapshots the `state` word, so `Done` on the copy has no effect on the original that the rest of the program waits on. `Wait` on the original can hang forever; `go vet` flags this through the `noCopy` marker. Pass `*sync.WaitGroup` instead.
 - Is it safe to reuse a `WaitGroup` for a second round?
+  - Yes, but only after the first round has fully completed. Do not `Add` for round 2 while any round 1 goroutine might still call `Done` or any `Wait` might still observe the transitional state.
 - What does `WaitGroup.Go` do, and when should you use it?
+  - `wg.Go(f)` starts `f` in a new goroutine and does the `Add` and `Done` accounting automatically. Prefer it for task ownership, and keep explicit `Add`/`Done` where the goroutine is launched elsewhere; `f` must not panic.
 - What does `Wait` guarantee under the memory model?
+  - A call to `Done` is synchronized before the return of a `Wait` that it unblocks. So writes made by completed workers are visible after `Wait` returns.
 
 ## Notes
 
@@ -120,10 +126,14 @@ func worker(wg sync.WaitGroup) { // BUG: wg is a COPY, go vet will flag this
 
 ## Interview drills
 
-- _"Why panic on a negative counter?"_ → it signals more completions than registered tasks. Hiding it would turn a lifecycle bug into silent corruption. See [mechanics](#mechanics).
-- _"Add/Done or Go?"_ → prefer `Go` for task ownership. Keep explicit accounting for callbacks or lifecycles where the goroutine is launched elsewhere. See [`WaitGroup.Go`](#waitgroupgo).
-- _"Why can Wait return early?"_ → `Add` ran after `Wait` saw zero. See [Add and Wait ordering](#add-and-wait-ordering).
-- _"Why does passing a WaitGroup by value hang?"_ → the callee decrements a copy. See [copying a WaitGroup after first use](#copying-a-waitgroup-after-first-use).
+- Why panic on a negative counter?
+  - It signals more completions than registered tasks, a lifecycle bug. Hiding it would turn that bug into silent corruption. See [mechanics](#mechanics).
+- Add/Done or Go?
+  - Prefer `Go` for task ownership, since it does the accounting for you. Keep explicit `Add`/`Done` for callbacks or lifecycles where the goroutine is launched elsewhere. See [`WaitGroup.Go`](#waitgroupgo).
+- Why can Wait return early?
+  - `Add` ran after `Wait` had already seen a zero counter and returned. All `Add` calls for a round must complete before that round's `Wait`. See [Add and Wait ordering](#add-and-wait-ordering).
+- Why does passing a WaitGroup by value hang?
+  - The callee decrements its own copy, so the original counter never reaches zero and `Wait` on it blocks forever. Pass a `*sync.WaitGroup`. See [copying a WaitGroup after first use](#copying-a-waitgroup-after-first-use).
 
 ## Sources
 
