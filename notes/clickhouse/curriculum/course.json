@@ -1,0 +1,146 @@
+{
+  "v": 1,
+  "topic": "clickhouse",
+  "goal": "Design ClickHouse schemas and debug slow queries from first principles, and know which knobs matter in production.",
+  "modules": [
+    {
+      "id": "00-environment-and-sql",
+      "title": "Environment and SQL orientation",
+      "goal": "Run the lab, inspect server metadata, and write basic `SELECT`, `WHERE`, `GROUP BY`, and `ORDER BY` queries.",
+      "evidence": "A small query workbook and a clean smoke test.",
+      "reading": [],
+      "lessons": []
+    },
+    {
+      "id": "01-types-ingestion-time",
+      "title": "Types, ingestion, and time",
+      "goal": "Choose correct numeric, string, nullable, low-cardinality, UUID, and time types; load CSV/JSON and handle time zones.",
+      "evidence": "An event table and import experiment with an explicit time contract.",
+      "reading": [
+        "concepts/sql/date-time-functions.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "02-mergetree-model",
+      "title": "MergeTree mental model",
+      "goal": "Explain parts, merges, granules, marks, and sparse primary indexes.",
+      "evidence": "Inspect part metadata and predict a query's read granules.",
+      "reading": [
+        "concepts/merge-tree/data-part.md",
+        "concepts/merge-tree/granule.md",
+        "concepts/indexing/sparse-index.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "03-schema-and-key-design",
+      "title": "Schema and key design",
+      "goal": "Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns.",
+      "evidence": "Compare at least two candidate table designs with the same data and measurements.",
+      "reading": [
+        "concepts/indexing/primary-key-vs-order-by.md",
+        "concepts/merge-tree/partitioning.md"
+      ],
+      "lessons": [
+        {
+          "id": "ordering-key-tradeoffs",
+          "title": "Schema design: choosing an ordering key from a workload",
+          "idea": "The ordering key serves filters on its leading columns, so it is chosen from the queries the table must answer.",
+          "evidence": "sql",
+          "note": "lessons/01-schema-design/ordering-key-tradeoffs.md"
+        }
+      ]
+    },
+    {
+      "id": "04-query-performance",
+      "title": "Query performance",
+      "goal": "Read `EXPLAIN`, query-log metrics, pruning, projections, and data-skipping indexes; recognize bad scans.",
+      "evidence": "Improve a deliberately slow query and explain the before/after.",
+      "reading": [
+        "concepts/indexing/sparse-index.md"
+      ],
+      "lessons": [
+        {
+          "id": "projections",
+          "title": "Projections: a second access path in one table",
+          "idea": "A projection stores a second sort order inside the table, and the planner reads it when it fits the query.",
+          "evidence": "sql",
+          "note": "lessons/02-multiple-read-paths/projections.md"
+        },
+        {
+          "id": "materialized-view-serving-table",
+          "title": "Materialized views: an explicit user-serving table",
+          "idea": "An incremental materialized view copies each new insert into a separate table that has its own ordering key.",
+          "evidence": "sql",
+          "note": "lessons/02-multiple-read-paths/materialized-view-serving-table.md"
+        },
+        {
+          "id": "data-skipping-indexes",
+          "title": "Data-skipping indexes: structure before syntax",
+          "idea": "A skip index prunes only when the data layout keeps the searched value out of most granule summaries.",
+          "evidence": "sql",
+          "note": "lessons/03-query-performance/data-skipping-indexes.md"
+        },
+        {
+          "id": "skip-index-granularity",
+          "title": "Skip-index granularity: precision versus overhead",
+          "idea": "A summary that covers more table granules makes a smaller index that prunes less precisely.",
+          "evidence": "sql",
+          "note": "lessons/03-query-performance/skip-index-granularity.md"
+        },
+        {
+          "id": "skip-index-types",
+          "title": "Skip-index types for different predicate shapes",
+          "idea": "Each skip-index type summarizes a granule in its own way, so each one serves a different predicate shape.",
+          "evidence": "sql",
+          "note": "lessons/04-query-performance/skip-index-types.md"
+        }
+      ]
+    },
+    {
+      "id": "05-analytical-sql",
+      "title": "Analytical SQL",
+      "goal": "Build reliable aggregations, window functions, joins, arrays, maps, and date/time analysis.",
+      "evidence": "A dashboard-shaped query set over the event data.",
+      "reading": [
+        "concepts/sql/date-time-functions.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "06-transformations-and-lifecycle",
+      "title": "Transformations and lifecycle",
+      "goal": "Use materialized views, aggregate-state tables, TTL, mutations, deletes, and partition operations with their costs understood.",
+      "evidence": "An ingest-to-summary pipeline plus a retention/backfill exercise.",
+      "reading": [
+        "concepts/merge-tree/partitioning.md"
+      ],
+      "lessons": []
+    },
+    {
+      "id": "07-operations",
+      "title": "Operations",
+      "goal": "Monitor inserts, merges, memory, disk, and query behavior; learn backups and safe schema changes.",
+      "evidence": "An operational checklist backed by system-table queries.",
+      "reading": [],
+      "lessons": []
+    },
+    {
+      "id": "08-distributed",
+      "title": "Distributed ClickHouse",
+      "goal": "Understand replication, ClickHouse Keeper, sharding, distributed queries, and failure trade-offs.",
+      "evidence": "A two-node design exercise (local only if useful).",
+      "reading": [],
+      "lessons": []
+    },
+    {
+      "id": "09-capstone",
+      "title": "Capstone",
+      "goal": "Design, load, validate, and tune a realistic dataset end to end.",
+      "evidence": "A documented schema decision record, benchmark, and runbook.",
+      "reading": [],
+      "lessons": []
+    }
+  ]
+}

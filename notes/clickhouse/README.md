@@ -2,8 +2,8 @@
 title: ClickHouse
 status: active
 started: 2026-10-18
-focus: Query performance: pruning, measurement, and data-skipping indexes.
-next: Improve a deliberately slow query with a data-skipping index and measure the result.
+focus: Schema and key design: Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns.
+next: Exam for module "Schema and key design": lab.
 concepts: MergeTree storage, Sparse indexing, Date/time queries, Schema design, Query performance
 ---
 
@@ -30,27 +30,24 @@ docker compose exec clickhouse clickhouse-client --user lab --password lab
 ## Learning path and record
 
 The course is deliberately **query-first**: every design choice begins with the
-questions a table must answer, then we measure the resulting read path. The
-full sequence, completion criteria, and next lesson live in
-[`curriculum/learning-path.md`](curriculum/learning-path.md).
-[`curriculum/learning-log.md`](curriculum/learning-log.md) is
-the durable record of every topic, experiment, decision, and open question we
-cover together.
+questions a table must answer, then we measure the resulting read path.
+[`curriculum/learning-path.md`](curriculum/learning-path.md) holds the modules,
+their completion criteria and the next step.
+[`curriculum/learning-log.md`](curriculum/learning-log.md) lists every session
+and lesson, and [`curriculum/learner.md`](curriculum/learner.md) lists weak
+spots and open questions.
 
-When we finish a lesson, we will:
-
-1. add or update a focused concept or lesson note;
-2. add a repeatable SQL experiment under `labs/sql/` when it is testable;
-3. update the module and lesson status in `curriculum/learning-path.md`; and
-4. append the outcome and next question to `curriculum/learning-log.md`.
+A tutor agent runs the sessions and keeps these pages current: see
+[`AGENTS.md`](../../AGENTS.md) and [`docs/tutor/protocol.md`](../../docs/tutor/protocol.md).
 
 ## Folder guide
 
-- [`curriculum/`](curriculum/) — learning path and running log.
-- [`concepts/`](concepts/) — durable reference notes on MergeTree, indexing,
+- [`curriculum/`](curriculum/): the course outline and the generated learning path, log and
+  learner record.
+- [`concepts/`](concepts/): durable reference notes on MergeTree, indexing,
   and SQL.
-- [`lessons/`](lessons/) — measured, workload-driven exercises in course order.
-- [`labs/`](labs/) — Docker setup and executable SQL experiments.
+- [`lessons/`](lessons/): measured, workload-driven lessons in course order.
+- [`labs/`](labs/): Docker setup and executable SQL experiments.
 
 ## Resources
 
