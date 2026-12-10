@@ -14,7 +14,8 @@ None.
 
 ### Shaky cards
 
-None.
+- Why did the same set(10) index prune one table and not the other? ([Data-skipping indexes: structure before syntax](../lessons/03-query-performance/data-skipping-indexes.md))
+- What property of the data makes a set skip index useful? ([Data-skipping indexes: structure before syntax](../lessons/03-query-performance/data-skipping-indexes.md))
 
 ### Missed check-in and exam answers
 
@@ -22,7 +23,7 @@ None.
 
 ### Exams
 
-None.
+- 2026-12-10, "Schema and key design", lab: failed
 
 ### Open questions
 

@@ -14,7 +14,8 @@ None.
 
 ### Shaky cards
 
-None.
+- What problem does Ethereum solve beyond sending ETH? ([Ethereum basics](../ethereum-basics.md))
+- What is the difference between the blockchain, the current state, and a block? ([Ethereum basics](../ethereum-basics.md))
 
 ### Missed check-in and exam answers
 

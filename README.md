@@ -8,7 +8,7 @@ One folder per subject under [notes/](notes/), with notes organized inside conce
 
 | Topic | Status | Notes | Focus / next | Started | Last note |
 | --- | --- | ---: | --- | --- | --- |
-| [ClickHouse](notes/clickhouse/) | active | 11 | Schema and key design: Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns. → Exam for module "Schema and key design": lab. | 2026-10-18 | 2026-12-09 |
+| [ClickHouse](notes/clickhouse/) | active | 12 | Schema and key design: Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns. → Exam for module "Schema and key design": lab. | 2026-10-18 | 2026-12-09 |
 | [Ethereum](notes/ethereum/) | active | 1 | Ethereum basics: Explain the network model, state, transactions, blocks, and finality. → Module entry for "Ethereum basics". | 2026-11-23 | 2026-11-23 |
 | [Go](notes/go/) | active | 18 | Concurrency foundations: Explain how goroutines are scheduled, how channels hand values over, and what the memory model guarantees. → Module entry for "Concurrency foundations". | 2026-08-23 | 2026-08-23 |
 

@@ -26,7 +26,9 @@ record. Open questions are listed in [`learner.md`](learner.md).
 
 ### Sessions
 
-None yet.
+| Date | Agent | Session | Warm-up | Summary | Hand-off |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-10 | codex | exam · Schema and key design | 1/5 | Schema-and-key-design module exam lab: built and measured tenant- and actor-ordered MergeTree candidates. Correctly identified tenant ordering as the production choice for the 90% workload, but did not submit the required compact comparison table or state the write/storage trade-off of the actor access path; lab not passed. | Retry the ClickHouse module exam lab. Learner's SQL generated 2M deterministic audit events. Measured: tenant report: audit_by_tenant 2 marks/16,384 rows vs audit_by_actor 82 marks/666,343 rows; actor investigation: audit_by_tenant 25 marks/199,709 rows vs audit_by_actor 1 mark/8,192 rows. Require a compact table, selection of tenant-ordered serving layout for 90% workload, and explicit trade-off: second actor-ordered table/MV improves actor reads but adds storage and insert/merge maintenance. |
 
 ### Lessons
 

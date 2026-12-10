@@ -11,7 +11,7 @@ export const repositorySnapshot = {
       "next": "Exam for module \"Schema and key design\": lab.",
       "started": "2026-10-18",
       "lastNote": "2026-12-09",
-      "noteCount": 11,
+      "noteCount": 12,
       "concepts": [
         "MergeTree storage",
         "Sparse indexing",
@@ -104,6 +104,19 @@ export const repositorySnapshot = {
           "answer": "Granule boundaries do not line up with project boundaries. A granule that crosses from one project into the next holds two regions and is kept if either one is eu, so the count depends on where the boundaries fall."
         }
       ]
+    },
+    {
+      "topicSlug": "clickhouse",
+      "slug": "minmax-skip-indexes",
+      "title": "MinMax skip indexes: narrow ranges, useful pruning",
+      "filename": "lessons/03-query-performance/minmax-skip-indexes.md",
+      "path": "notes/clickhouse/lessons/03-query-performance/minmax-skip-indexes.md",
+      "date": "2026-12-09",
+      "concepts": [
+        "Sparse indexing",
+        "Query performance"
+      ],
+      "cards": []
     },
     {
       "topicSlug": "clickhouse",
@@ -17012,7 +17025,7 @@ export const repositorySnapshot = {
   ],
   "counts": {
     "topics": 3,
-    "notes": 30,
+    "notes": 31,
     "solvedProblems": 632,
     "languages": [
       "C",
