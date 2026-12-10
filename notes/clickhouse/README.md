@@ -3,7 +3,7 @@ title: ClickHouse
 status: active
 started: 2026-10-18
 focus: Schema and key design: Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns.
-next: Exam for module "Schema and key design": lab.
+next: Exam for module "Schema and key design": interview.
 concepts: MergeTree storage, Sparse indexing, Date/time queries, Schema design, Query performance
 ---
 

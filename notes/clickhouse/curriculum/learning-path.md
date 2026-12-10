@@ -25,7 +25,7 @@ Goal: Design ClickHouse schemas and debug slow queries from first principles, an
 | Environment and SQL orientation | Run the lab, inspect server metadata, and write basic `SELECT`, `WHERE`, `GROUP BY`, and `ORDER BY` queries. | A small query workbook and a clean smoke test. | Planned |
 | Types, ingestion, and time | Choose correct numeric, string, nullable, low-cardinality, UUID, and time types; load CSV/JSON and handle time zones. | An event table and import experiment with an explicit time contract. | Planned |
 | MergeTree mental model | Explain parts, merges, granules, marks, and sparse primary indexes. | Inspect part metadata and predict a query's read granules. | Planned |
-| Schema and key design | Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns. | Compare at least two candidate table designs with the same data and measurements. | Awaiting exam |
+| Schema and key design | Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns. | Compare at least two candidate table designs with the same data and measurements. | Awaiting exam (lab passed) |
 | Query performance | Read `EXPLAIN`, query-log metrics, pruning, projections, and data-skipping indexes; recognize bad scans. | Improve a deliberately slow query and explain the before/after. | In progress (4 of 5 lessons closed) |
 | Analytical SQL | Build reliable aggregations, window functions, joins, arrays, maps, and date/time analysis. | A dashboard-shaped query set over the event data. | Planned |
 | Transformations and lifecycle | Use materialized views, aggregate-state tables, TTL, mutations, deletes, and partition operations with their costs understood. | An ingest-to-summary pipeline plus a retention/backfill exercise. | Planned |
@@ -65,7 +65,7 @@ Reading: [ClickHouse date and time functions](../concepts/sql/date-time-function
 
 Reading: [ClickHouse Partitioning](../concepts/merge-tree/partitioning.md)
 
-**Next:** Exam for module "Schema and key design": lab.
+**Next:** Exam for module "Schema and key design": interview.
 
 <!-- tutor:end -->
 

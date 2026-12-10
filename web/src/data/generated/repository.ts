@@ -8,7 +8,7 @@ export const repositorySnapshot = {
       "title": "ClickHouse",
       "status": "active",
       "focus": "Schema and key design: Derive columns, `ORDER BY`, `PRIMARY KEY`, and partitioning from actual query patterns.",
-      "next": "Exam for module \"Schema and key design\": lab.",
+      "next": "Exam for module \"Schema and key design\": interview.",
       "started": "2026-10-18",
       "lastNote": "2026-12-09",
       "noteCount": 12,

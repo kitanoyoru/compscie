@@ -24,6 +24,7 @@ None.
 ### Exams
 
 - 2026-12-10, "Schema and key design", lab: failed
+- 2026-12-10, "Schema and key design", lab: passed
 
 ### Open questions
 
