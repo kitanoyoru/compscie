@@ -9,11 +9,17 @@ date: 2026-08-23
 ## Questions this answers
 
 - How do constraints work, and what does `~` mean?
+  - A constraint is an interface that can also list a type set, such as `~int | ~float64`. `~int` matches any type whose underlying type is `int`, so `type UserID int` satisfies it, while a plain `int` in the union would reject `UserID`.
 - When must I instantiate a generic function explicitly?
+  - Only when a type parameter appears solely in the return type, so inference has nothing to work from, for example `Zero[int]()`. Otherwise inference from the function arguments fills in the concrete types.
 - How does Go implement generics compared with C++ and Java?
+  - C++ uses full monomorphization (one compiled copy per type, fast but larger binaries). Java uses type erasure (one version, boxing and casts at runtime). Go uses a hybrid called GCShape stenciling plus dictionaries.
 - What is a GCShape, and why can `*Foo` and `*Bar` share compiled code?
+  - Two types share a GCShape if and only if they have the same underlying type or are both pointer types. `*Foo` and `*Bar` are both pointers, so they compile to one shared instantiation, and a hidden dictionary supplies any type-specific information.
 - What can generics not do?
+  - A method cannot declare its own type parameters, only use those of its receiver type, so the workaround is a free function. Inference also cannot determine a type parameter that appears only in the return type.
 - When should I use interfaces instead?
+  - Use interfaces when a simple method-based design already captures the need and the set of types is small and fixed, as in behavioural polymorphism and dependency inversion. Generics fit data structures and algorithms over arbitrary data shapes.
 
 ## Notes
 
@@ -142,10 +148,14 @@ If a type parameter appears **only** in the return type, the compiler often cann
 
 ## Interview drills
 
-- _"Why is it safe for `*Foo` and `*Bar` to share a shape, given they point to totally different types?"_ → The shared compiled code only ever needs to dereference, copy, or hand the pointer to the GC as "trace this word as a pointer", and none of that cares what is on the other end. Anything that does need to know the pointed-to type (calling a method, computing element size) goes through the dictionary instead of being baked into the shared machine code. See [the dictionary](#the-dictionary).
-- _"When would you deliberately not use generics?"_ → When a simple `interface{ Method() }`-based polymorphic design already captures the need cleanly and the type set is naturally small and fixed. Generics shine for algorithms over arbitrary data shapes (containers, Map/Filter/Reduce), and less so for classic OOP-style polymorphism where a handful of concrete types share behavior. See [Go Interfaces](interfaces.md#interfaces-vs-generics).
-- _"What does `~int` do?"_ → matches any type with underlying type `int`. See [constraints](#constraints).
-- _"How does Go implement generics?"_ → GCShape stenciling plus dictionaries, a hybrid of monomorphization and erasure. See [GCShape stenciling and dictionaries](#gcshape-stenciling-and-dictionaries).
+- Why is it safe for `*Foo` and `*Bar` to share a shape, given they point to totally different types?
+  - The shared code only dereferences, copies, or hands the pointer to the GC as a word to trace, and none of that depends on the pointed-to type. Anything that needs that type, such as calling a method or computing element size, goes through the dictionary. See [the dictionary](#the-dictionary).
+- When would you deliberately not use generics?
+  - When a simple `interface{ Method() }` design already captures the need cleanly and the type set is naturally small and fixed. Generics shine for algorithms over arbitrary data shapes (containers, Map/Filter/Reduce) and less so for classic OOP-style polymorphism where a few concrete types share behavior. See [Go Interfaces](interfaces.md#interfaces-vs-generics).
+- What does `~int` do?
+  - It matches any type whose underlying type is `int`, including custom types such as `type UserID int`. Without the tilde only `int` itself would match. See [constraints](#constraints).
+- How does Go implement generics?
+  - With GCShape stenciling plus dictionaries, a hybrid of monomorphization and erasure. Types that share a GCShape use one compiled instantiation that receives a hidden dictionary, and types with distinct shapes each get their own compiled copy. See [GCShape stenciling and dictionaries](#gcshape-stenciling-and-dictionaries).
 
 ## Sources
 

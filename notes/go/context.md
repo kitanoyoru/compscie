@@ -10,11 +10,17 @@ concepts: Concurrency
 ## Questions this answers
 
 - Who owns a cancel function, and what happens if nobody calls it?
+  - The function that creates a cancelable child owns the returned cancel function and should call it, normally with `defer cancel()`. If nobody calls it, the child and its timer stay linked in the parent's children map until the parent is cancelled or the deadline expires, a resource leak that `go vet` flags with `lostcancel`.
 - Why does `Done()` return a channel that is closed rather than one that receives a value?
+  - Closing a channel wakes every goroutine parked on it, while a send satisfies only one waiting receiver. Many goroutines select on `ctx.Done()`, and closing is the only way to notify all of them with a single operation.
 - How does `Value()` find a value, and what does it cost?
+  - `Value(key)` walks up the parent chain one `valueCtx` at a time, comparing keys, until it matches or runs out of parents and returns nil. It is a linked-list lookup, not a map, so the cost is O(depth of the context tree).
 - How do I tell a timeout from an explicit cancel, or a domain abort from a client disconnect?
+  - `Err()` is `context.DeadlineExceeded` when the timer fired the cancellation and `context.Canceled` when the cancel function was called. For a domain abort versus a client disconnect, use `WithCancelCause` and read `context.Cause(ctx)`, because `Err()` stays the stable sentinel.
 - When is `WithoutCancel` or `AfterFunc` the right tool?
+  - `WithoutCancel` suits bounded work that must outlive the request: it keeps parent values but drops cancellation and deadline, so add a fresh explicit timeout. `AfterFunc(ctx, f)` runs `f` in its own goroutine after cancellation; its stop function does not wait for an already-started callback.
 - Which context patterns leak goroutines?
+  - A lost cancel, and a sender that blocks on a result channel after the receiver returned on cancellation. Any launched goroutine without a termination path leaks, so select on both the result channel and `ctx.Done`.
 
 ## Notes
 
@@ -191,10 +197,14 @@ If a function requires a value to work correctly, make it an explicit typed para
 
 ## Interview drills
 
-- _"How would you build a payment-processing pipeline that respects a per-request deadline as it fans out across several downstream service calls?"_ → Derive `WithTimeout` once at the entry point and pass that single ctx through every downstream call. Each call either does its own `select` on `ctx.Done()` or passes ctx into an HTTP/gRPC client that honors it natively. The deadline is then enforced consistently, without each layer tracking a remaining-time budget. See [deadlines and timeouts](#deadlines-and-timeouts).
-- _"How does `Value()` actually find the value?"_ → A linear walk up the parent chain comparing keys, not a hashmap lookup. See [values](#values).
-- _"Why is `Done()` a closed channel instead of a sent value?"_ → Closing wakes every waiter; a send wakes one. See [why `Done()` closes](#why-done-closes-instead-of-sending).
-- _"How do you tell a timeout from an explicit cancel?"_ → `Err()` is `DeadlineExceeded` or `Canceled`; use `Cause` for the domain reason. See [cancellation causes](#cancellation-causes).
+- How would you build a payment-processing pipeline that respects a per-request deadline as it fans out across several downstream service calls?
+  - Derive `WithTimeout` once at the entry point and pass that single ctx through every downstream call. Each call either does its own `select` on `ctx.Done()` or passes ctx into an HTTP/gRPC client that honors it natively. The deadline is then enforced consistently, without each layer tracking a remaining-time budget. See [deadlines and timeouts](#deadlines-and-timeouts).
+- How does `Value()` actually find the value?
+  - A linear walk up the parent chain comparing keys, not a hashmap lookup, so the cost grows with the depth of the context tree. See [values](#values).
+- Why is `Done()` a closed channel instead of a sent value?
+  - Closing wakes every waiter; a send wakes only one. Many goroutines observe the same `Done()`, so closing notifies them all at once. See [why `Done()` closes](#why-done-closes-instead-of-sending).
+- How do you tell a timeout from an explicit cancel?
+  - `Err()` is `DeadlineExceeded` when the timer fired and `Canceled` after an explicit cancel; use `Cause` for the domain reason. See [cancellation causes](#cancellation-causes).
 
 ## Sources
 

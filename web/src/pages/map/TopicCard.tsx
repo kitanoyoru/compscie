@@ -6,6 +6,7 @@ import { repositorySnapshot } from '../../data/generated/repository'
 import type { NoteSummary, TopicStatus, TopicSummary } from '../../data/types'
 import { cleanTitle, daysBetween, formatDay, formatRelativeDay, plural } from '../../lib/format'
 import { useLearningDispatch, useLearningState } from '../../state/learning-state'
+import { useTutor } from '../../state/tutor-state'
 import { notePath } from '../../data/notes'
 
 const VISIBLE_NOTES = 6
@@ -100,6 +101,7 @@ function ConceptFan({
 export function TopicCard({ topic, now }: { readonly topic: TopicSummary; readonly now: Date }): JSX.Element {
   const dispatch = useLearningDispatch()
   const { tasks } = useLearningState()
+  const hasCourse = useTutor().state?.courses.some((course) => course.topic === topic.slug) === true
   const [expanded, setExpanded] = useState(false)
   const [activeConcept, setActiveConcept] = useState<string | null>(null)
   const conceptButtons = useRef(new Map<string, HTMLButtonElement>())
@@ -137,6 +139,14 @@ export function TopicCard({ topic, now }: { readonly topic: TopicSummary; readon
             {topic.title}
           </h2>
           {topic.focus !== '' && <p className="topic-focus">{topic.focus}</p>}
+          {hasCourse && (
+            <p className="topic-course">
+              <Link className="text-link" to={`/courses/${topic.slug}`} aria-label={`${topic.title} course`}>
+                Course
+                <Icon name="arrowRight" size={14} className="icon-trailing" />
+              </Link>
+            </p>
+          )}
         </div>
         <span className="badge" data-topic-status={topic.status}>
           <span className="swatch" aria-hidden="true" />

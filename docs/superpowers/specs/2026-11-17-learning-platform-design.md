@@ -150,3 +150,21 @@ Shipped areas:
 - **Note reader** (`/notes/<topic>/<slug>`): table of contents, `?section=` anchors, previous and next notes; every note link and heading anchor is checked at build time.
 - **Command palette:** `Cmd/Ctrl+K` or the header button; pages, actions, topics, notes, sections, problems.
 - **Testing:** generator tests run in CI (`yarn run test:scripts`); axe checks for every route and dialog; Playwright covers real highlighted code, rendered notes, the palette, and every route at 360/390/1280 px in both color schemes.
+
+## Revision 2026-12-09: agent tutor
+
+Spec: `docs/superpowers/specs/2026-12-09-agent-tutor-design.md`. Plan: `docs/superpowers/plans/2026-12-09-agent-tutor.md`.
+
+The repository gained a tutor: rules for agents, a command line tool (`./tutor`), course outlines and an append-only learning record. That design supersedes parts of this one:
+
+| Earlier decision | Now |
+| --- | --- |
+| "The production bundle makes no runtime network requests." | No third-party requests. The local platform calls a same-origin API on its own dev server (`/compscie/api/tutor`); the hosted build calls nothing. |
+| Note reviews are stored in `localStorage` (`cardReviews`). | Note reviews are events in `notes/progress.jsonl`, shared with the agents. Reviews found in a browser are imported into the record once and then removed from the browser state. Tasks, practice sessions and settings stay in `localStorage`. |
+| One build, deployed to GitHub Pages. | Two builds. The hosted one (`VITE_APP_SCOPE=leetcode`, `yarn build:hosted`) is the LeetCode workspace only: no notes, no topics, no primary navigation. The full platform runs locally with `make platform`. |
+| A card shows its question and a link to the note. | A card reveals a reference answer written in the note. "Interview drills" bullets are cards as well. |
+| Pages: Today, Review, Knowledge Map, LeetCode. | The local build adds Courses (modules and lessons with their state) and Progress (weak spots, open questions, session timeline). Today shows the tutor's proposal. |
+
+Unchanged: runtime dependencies stay React and React Router; the repository stays the source of truth; the review schedule (1 day after a shaky answer, then 3, 7, 14, 30, 60 days) and the limit of 5 new cards a day are the same and now count the cards answered in agent sessions too.
+
+Testing: Playwright has two suites. `hosted` runs against a preview of the LeetCode-only build. `local` runs against the dev server with the tutor API over a temporary copy of the notes with a fixed record, so it neither depends on real progress nor writes to it.

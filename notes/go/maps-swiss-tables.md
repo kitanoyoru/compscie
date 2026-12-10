@@ -10,12 +10,19 @@ concepts: Memory
 ## Questions this answers
 
 - How are Go maps implemented today, and what changed in Go 1.24?
+  - Go 1.24 (Feb 2025) replaced buckets with overflow chains by Swiss tables: groups of 8 slots with a control word matched in parallel, and large maps as a directory of bounded tables that split independently. User-visible semantics did not change.
 - Why is the control word fast, and why are false positives fine?
+  - One `uint64` load of the group's control word, an XOR with the broadcast `h2` fingerprint, and a bit trick test all 8 slots at once. `h2` is only 7 bits, so unrelated keys collide about 1 in 128 times, but a match is just a hint that triggers a full key comparison.
 - What happens when a large map grows?
+  - Only one table grows at a time, and each table has at most 1024 slots (about 896 live entries at 7/8 load). A full table at the limit splits in two by the next hash bit, and the directory doubles first if needed, so there is no global rehash.
 - Why do deletes leave tombstones?
+  - Clearing a slot could cut a probe sequence that runs through it and orphan entries placed later by earlier collisions, so deletion writes a `0xFE` tombstone. If the deleted entry's group still has an empty slot, the slot can be marked empty instead.
 - Which map semantics are the same as before, and which advice still holds?
+  - All user-visible semantics are unchanged. Iteration order stays randomized, the hash seed stays randomized, maps are still not thread-safe, elements are not addressable, missing keys give the zero value, deleting during iteration is legal, `clear(m)` retains capacity, maps never shrink, and `len(m)` is O(1).
 - What does `fatal error: concurrent map writes` mean, and what is the fix?
+  - The runtime's best-effort detection saw unsynchronized concurrent access to a map, and it is a fatal error that `recover` cannot catch. Protect the map with `sync.Mutex` or `sync.RWMutex`, use `sync.Map` for its specialized workloads, or shard the map across N maps with their own mutexes.
 - When is `sync.Map` the right choice?
+  - For write-once, read-many access (such as a cache populated at startup) or for disjoint key sets per goroutine. For general workloads it is slower than `RWMutex` plus a plain map.
 
 ## Notes
 
@@ -154,13 +161,20 @@ fatal error: concurrent map read and map write
 
 ## Interview drills
 
-- _"How are Go maps implemented?"_ → Lead with Swiss Tables and **date it** ("since 1.24; before that, buckets with overflow chains"). Naming the version boundary is what signals current knowledge. See [why it changed](#why-it-changed).
-- _"Why is the control word fast?"_ → 8 fingerprints matched in parallel, using portable SWAR and amd64 compiler intrinsics. See [lookup by parallel control-byte matching](#lookup-by-parallel-control-byte-matching).
-- _"What happens when a map grows?"_ → a table split bounded at 1024 slots (about 896 live entries at 7/8 load) and no global rehash, in contrast with legacy doubling plus lazy evacuation. See [extendible hashing](#extendible-hashing).
-- _"Did anything change for me as a user?"_ → nothing semantically, only performance. See [what did not change](#what-did-not-change).
-- _"Why tombstones?"_ → probe-sequence integrity. See [load factor and tombstones](#load-factor-and-tombstones).
-- _"How would you get deterministic map output?"_ → sort the extracted keys before iterating. See [what did not change](#what-did-not-change).
-- _"Do concurrent map reads and writes panic?"_ → they crash with an unrecoverable fatal error. See [`fatal error: concurrent map writes`](#fatal-error-concurrent-map-writes).
+- How are Go maps implemented?
+  - With Swiss Tables since Go 1.24, and before that with buckets and overflow chains, so state the version boundary. Entries live in groups of 8 slots with a control word, and large maps are a directory of bounded tables. See [why it changed](#why-it-changed).
+- Why is the control word fast?
+  - The 8 fingerprints in a group are matched in parallel in one step instead of 8 byte comparisons with 8 unpredictable branches. Portable builds use SWAR bit tricks, and amd64 uses compiler intrinsics. See [lookup by parallel control-byte matching](#lookup-by-parallel-control-byte-matching).
+- What happens when a map grows?
+  - A single table splits, and each table is bounded at 1024 slots (about 896 live entries at 7/8 load), so there is no global rehash. The legacy design doubled the whole bucket array and evacuated it lazily. See [extendible hashing](#extendible-hashing).
+- Did anything change for me as a user?
+  - Nothing semantically, only performance. Iteration order, hash seed randomization, thread-safety rules, addressability and the other map semantics are the same. See [what did not change](#what-did-not-change).
+- Why tombstones?
+  - To keep probe sequences intact. Clearing a deleted slot could truncate a probe path and orphan keys inserted later after collisions, so lookup must continue past a tombstone. See [load factor and tombstones](#load-factor-and-tombstones).
+- How would you get deterministic map output?
+  - Extract the keys into a slice, sort it, and iterate over the sorted keys, because `range` order is randomized. `encoding/json` already sorts map keys when marshaling. See [what did not change](#what-did-not-change).
+- Do concurrent map reads and writes panic?
+  - They crash the process with a fatal error (`concurrent map writes` or `concurrent map read and map write`), not a panic, so `recover` cannot catch it. See [`fatal error: concurrent map writes`](#fatal-error-concurrent-map-writes).
 
 ## Sources
 

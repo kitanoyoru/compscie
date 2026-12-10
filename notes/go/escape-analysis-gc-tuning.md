@@ -10,11 +10,17 @@ concepts: Memory, Production diagnostics
 ## Questions this answers
 
 - How does the compiler decide between stack and heap?
+  - Escape analysis runs at compile time, per variable, and traces whether a pointer to it can be reached after the creating function returns. If the address can outlive its stack frame, the variable escapes to the heap; otherwise it stays on the stack.
 - What are the common causes of escaping, and how do I check them?
+  - Returning a pointer to a local, storing a pointer in a global or longer-lived struct, passing a value into an `interface{}` parameter, closures that escape, sending pointers on a channel, sizes unknown at compile time, and calls the compiler cannot prove. Check with `go build -gcflags="-m"`, which prints lines such as `moved to heap: x`.
 - Why is a global variable not a heap allocation, yet still a GC root?
+  - A global's own storage slot is reserved at compile and link time in the data or bss segment, not through `mallocgc`, so it is never heap allocated. The GC still treats all package-level pointers, and everything reachable through them, as part of its root set, like goroutine stacks.
 - What do `GOGC` and `GOMEMLIMIT` control, and should I use both?
+  - `GOGC` sets the heap-growth target: live heap plus (live heap plus GC roots) times `GOGC` / 100. `GOMEMLIMIT` (Go 1.19+) is a soft limit on runtime-managed memory. Use both: `GOGC` for the normal CPU/memory trade-off and `GOMEMLIMIT` as a soft pressure signal, remembering it is not a hard OOM guarantee.
 - What changes with Green Tea GC in Go 1.26?
+  - It is the default collector implementation. It reorganizes marking and scanning for better locality and scalability, especially for small objects, but remains Go's concurrent tracing collector with short STW transitions, write barriers, pacer and mark assists. Release notes report roughly 10-40% lower GC overhead in GC-heavy programs; the opt-out `GOEXPERIMENT=nogreenteagc` is expected to disappear in Go 1.27.
 - What should I measure before tuning?
+  - Allocation rate, GC CPU, and live heap. Use `GODEBUG=gctrace=1` and `runtime/metrics`, heap profiles for who retains memory and allocation profiles for who creates it, and compare with RSS and container metrics.
 
 ## Notes
 
@@ -141,10 +147,14 @@ Detection: this is exactly what the pprof heap profile is designed to catch, as 
 
 ## Interview drills
 
-- _"Would you use `GOGC` or `GOMEMLIMIT` alone, or both?"_ → Both together. `GOMEMLIMIT` is the backstop and `GOGC` is tuned for normal-operation efficiency. See [GC tuning knobs](#gc-tuning-knobs).
-- _"Why is an unbounded global cache a common Go memory leak, given it has a GC?"_ → The GC only reclaims unreachable memory. A global holding stale-but-still-referenced entries keeps them alive forever, regardless of whether they are logically still needed. See [unbounded global cache](#unbounded-global-cache).
-- _"Does taking `&x` force `x` onto the heap?"_ → No. It escapes only if the pointer outlives the function. See [taking an address does not force a heap allocation](#taking-an-address-does-not-force-a-heap-allocation).
-- _"What do you check before touching `GOGC`?"_ → Allocation rate, GC CPU, and live heap, using `gctrace` and `runtime/metrics`. See [measure before tuning](#measure-before-tuning).
+- Would you use `GOGC` or `GOMEMLIMIT` alone, or both?
+  - Both together. `GOMEMLIMIT` is the backstop and `GOGC` is tuned for normal-operation efficiency; `GOMEMLIMIT` is soft, not a hard OOM guarantee. See [GC tuning knobs](#gc-tuning-knobs).
+- Why is an unbounded global cache a common Go memory leak, given it has a GC?
+  - The GC only reclaims unreachable memory. A global holding stale-but-still-referenced entries keeps them reachable from a root, so they live forever regardless of whether they are logically still needed. Bound or expire the entries. See [unbounded global cache](#unbounded-global-cache).
+- Does taking `&x` force `x` onto the heap?
+  - No. `x` escapes only if the pointer outlives the function: `addOne` keeps `x` on the stack, while `newCounter` returning `&x` moves it to the heap. Verify with `go build -gcflags="-m"`. See [taking an address does not force a heap allocation](#taking-an-address-does-not-force-a-heap-allocation).
+- What do you check before touching `GOGC`?
+  - Allocation rate, GC CPU, and live heap, using `gctrace` and `runtime/metrics`. Heap profiles then show who retains memory and allocation profiles who creates it. See [measure before tuning](#measure-before-tuning).
 
 ## Sources
 

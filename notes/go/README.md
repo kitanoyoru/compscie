@@ -2,8 +2,8 @@
 title: Go
 status: active
 started: 2026-08-23
-focus: Runtime internals and production debugging.
-next: Add pprof and runtime/trace workflows.
+focus: Concurrency foundations: Explain how goroutines are scheduled, how channels hand values over, and what the memory model guarantees.
+next: Module entry for "Concurrency foundations".
 concepts: Runtime, Concurrency, Memory, Production diagnostics
 ---
 
@@ -34,6 +34,14 @@ Then follow the path that matches what you need:
 | Memory and performance | [Allocator](memory-allocator.md) → [Garbage Collector](garbage-collector.md) → [Escape Analysis and GC Tuning](escape-analysis-gc-tuning.md) |
 | Failure modes | [defer](defer.md) → [Deadlock Detector](deadlock-detector.md) → [Context](context.md#leak-and-shutdown-patterns) |
 | Version-aware interviews | [Maps: Swiss Tables](maps-swiss-tables.md) first; [Maps: Legacy Buckets](maps-legacy-buckets.md) only as history |
+
+## Course
+
+The tutor teaches this topic in modules: [`curriculum/learning-path.md`](curriculum/learning-path.md)
+holds the modules and the next step, [`curriculum/learning-log.md`](curriculum/learning-log.md)
+lists sessions and lessons, and [`curriculum/learner.md`](curriculum/learner.md) lists weak spots
+and open questions. Lessons taught there go under `lessons/`. See
+[`docs/tutor/protocol.md`](../../docs/tutor/protocol.md).
 
 ## Notes
 

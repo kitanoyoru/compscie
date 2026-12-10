@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "topic": "demo",
+  "goal": "Explain sorted keys and choose one for a workload.",
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Basics",
+      "goal": "Explain what a sorted key lets a reader skip.",
+      "evidence": "A lab that measures blocks read with and without a key filter.",
+      "reading": ["concepts/alpha.md"],
+      "lessons": [
+        {
+          "id": "l1",
+          "title": "First lesson",
+          "idea": "A sorted key lets a reader skip blocks.",
+          "evidence": "sql",
+          "note": "lessons/m1/l1.md"
+        },
+        {
+          "id": "l2",
+          "title": "Second lesson",
+          "idea": "Key column order decides which filters skip data.",
+          "evidence": "sql",
+          "note": "lessons/m1/l2.md"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "Advanced",
+      "goal": "Choose between two keys for a mixed workload.",
+      "evidence": "A written design with the measured trade-off.",
+      "reading": [],
+      "lessons": []
+    }
+  ]
+}

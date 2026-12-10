@@ -13,6 +13,7 @@ const paths = {
       <path d="M3 8v11a2 2 0 0 0 2 2h9" />
     </>
   ),
+  chart: <path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-8" />,
   check: <path d="M20 6 9 17l-5-5" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
   clock: (

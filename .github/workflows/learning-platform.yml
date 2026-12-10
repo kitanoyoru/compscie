@@ -35,7 +35,8 @@ jobs:
           cache: yarn
           cache-dependency-path: web/yarn.lock
       - run: yarn --cwd web install --frozen-lockfile
-      - run: yarn --cwd web build
+      # GitHub Pages gets the LeetCode-only build; the full platform runs locally (`make platform`).
+      - run: yarn --cwd web run build:hosted
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -450,7 +450,7 @@ textarea {
 
 .app-nav {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.125rem;
   padding: 0.25rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -461,10 +461,11 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.9rem;
+  /* Six items share a row that is at most the content width: see the header notes below. */
+  padding: 0.4rem 0.65rem;
   border-radius: 999px;
   color: var(--ink-secondary);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -1460,6 +1461,22 @@ textarea.input {
   gap: 0.25rem;
 }
 
+.proposal-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.proposal-reason {
+  margin-top: 0.2rem;
+  color: var(--ink-secondary);
+}
+
+.proposal-start {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+}
+
 .meta-dot::before {
   content: "·";
   margin-right: 0.75rem;
@@ -1646,6 +1663,34 @@ details[open] .details-chevron {
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.4;
+}
+
+.quiz-answer {
+  display: grid;
+  max-width: 46rem;
+  gap: 0.35rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.quiz-answer[hidden] {
+  display: none;
+}
+
+.quiz-answer-label {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.quiz-answer-text {
+  color: var(--ink);
+  line-height: 1.55;
+  white-space: pre-line;
 }
 
 .quiz-note {
@@ -2398,6 +2443,286 @@ details[open] .details-chevron {
 }
 
 /* ==========================================================================
+   Courses
+   ========================================================================== */
+
+.card .course-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card .course-link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.card.course-card h2 {
+  font-size: 1.25rem;
+}
+
+.topic-course {
+  margin-top: 0.4rem;
+}
+
+.course-progress {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.course-progress-text {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* One segment per module, in teaching order. The text beside it carries the meaning. */
+.module-strip {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.module-strip li {
+  height: 0.5rem;
+  flex: 1;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+}
+
+.module-strip li[data-tone="good"] {
+  border-color: var(--good);
+  background: var(--good);
+}
+
+.module-strip li[data-tone="due"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.module-list {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.module-card {
+  gap: 1.125rem;
+}
+
+.module-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+
+.module-facts dt {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.module-facts dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.lesson-list li {
+  align-items: flex-start;
+}
+
+.lesson-text {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.lesson-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lesson-idea {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.reading-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* ==========================================================================
+   Progress
+   ========================================================================== */
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.record-warning {
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  font-size: 0.875rem;
+}
+
+.weak-topic {
+  display: grid;
+  gap: 0.875rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.card-header + .weak-topic {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.card h3.weak-topic-title {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.weak-concept {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.weak-list {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.weak-list li {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.weak-list .badge {
+  justify-self: start;
+  margin-top: 0.1rem;
+}
+
+.weak-text {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.weak-meta {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.weak-meta .note-link {
+  color: var(--accent-text);
+  font-size: inherit;
+}
+
+.timeline {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.timeline-item {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.timeline-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeline-day {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.timeline-agent {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.timeline-title {
+  font-weight: 600;
+}
+
+.timeline-facts {
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-summary,
+.timeline-handoff {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.timeline-handoff {
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border-strong);
+}
+
+.timeline-label {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 64rem) {
+  .progress-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .weak-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+}
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 
@@ -2466,7 +2791,40 @@ details[open] .details-chevron {
   }
 }
 
-@media (max-width: 47.99rem) {
+/* Six navigation items with their labels are wide, and how wide depends on the system font: a
+   Linux fallback font needs about a tenth more room than the macOS one. The widths below leave
+   that room, and so does the padding of the links: the row never grows past the content width.
+   From 80rem the header shows everything on one row. From 64rem to 80rem it stays
+   one row by dropping the brand text (the mark stays), the search button's label and some
+   padding. Below 64rem the navigation takes a row of its own, and the header scrolls away
+   instead of covering a fifth of a tablet. Below 52rem that row shows icons only. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .app-nav a {
+    padding-inline: 0.55rem;
+  }
+
+  .search-button {
+    width: 2.25rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .search-button-label,
+  .search-button kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 63.99rem) {
   .app-header {
     position: static;
   }
@@ -2486,7 +2844,26 @@ details[open] .details-chevron {
     justify-content: center;
     padding-inline: 0.5rem;
   }
+}
 
+@media (max-width: 51.99rem) {
+  /* The labels do not fit on a phone or a narrow tablet: keep the icons, hide the labels
+     visually (they stay the links' accessible names). */
+  .app-nav .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .app-nav a {
+    gap: 0.3rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
   .problem-main {
     flex-wrap: wrap;
   }
@@ -2509,22 +2886,7 @@ details[open] .details-chevron {
   }
 }
 
-/* Four nav items do not fit as text on a phone: keep the icons, hide the labels visually
-   (they stay the links' accessible names). */
 @media (max-width: 29.99rem) {
-  .app-nav .nav-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .app-nav a {
-    gap: 0.3rem;
-  }
-
   .review-link .lang-icon-list,
   .palette-option .lang-icon-list {
     display: none;

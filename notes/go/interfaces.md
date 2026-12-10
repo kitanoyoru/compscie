@@ -9,11 +9,17 @@ date: 2026-08-23
 ## Questions this answers
 
 - What is inside an interface value, and how does `eface` differ from `iface`?
+  - A two-word pair: a type word and a data pointer. `eface` (`any`) holds a `*_type` and the data pointer with no method table, while `iface` holds an `*itab` and the data pointer, and the itab carries the interface type, concrete type, a hash and the method pointers.
 - Why does my type not satisfy this interface?
+  - Method sets: `T` includes only value-receiver methods, while `*T` includes both value and pointer receiver methods. So a `T` value does not satisfy an interface whose methods use pointer receivers, and you must use `&T{}`. The compiler's automatic `(&c).Inc()` applies only to direct calls, not to interface satisfaction.
 - Does converting a value to an interface allocate?
+  - It can, because the data word is a pointer, so a non-pointer value generally has to live on the heap. Pointer-shaped values are stored directly with no allocation, and small integers 0 to 255, zero-size types, constants and non-escaping values avoid allocating. Measure with `-gcflags='-m'` or `-benchmem`.
 - What does calling a method through an interface cost, and what can remove that cost?
+  - It is an indirect call through `fun[n]`, which costs a few cycles, but the larger cost is that it blocks inlining and the optimizations inlining enables. Devirtualization removes it when the compiler can prove the concrete type, and since Go 1.21 PGO devirtualizes hot indirect calls speculatively.
 - Why is `err != nil` true when I returned a nil pointer?
+  - An interface equals `nil` only when both its type word and data word are nil. Returning a nil `*MyError` as `error` gives a set type/itab word with nil data, so the interface is not nil. Return a literal `nil` or declare the variable as the interface type.
 - When should I use interfaces and when generics?
+  - Use interfaces for behavioural polymorphism and dependency inversion, and generics for data structures and algorithms over concrete types, where they avoid boxing. Method calls on a type parameter may still be indirect through the dictionary, so do not rewrite an interface hierarchy expecting free speed.
 
 ## Notes
 
@@ -199,12 +205,18 @@ func doSomething() error {
 
 ## Interview drills
 
-- _"What's in an interface value?"_ → two words, eface vs iface, itab contents. See [internal representation](#internal-representation) and [the itab](#the-itab).
-- _"Why doesn't my type satisfy this interface?"_ → method sets, pointer receiver. See [method sets](#method-sets).
-- _"Does `var x any = 42` allocate?"_ → not necessarily. Distinguish runtime boxing, static constants, `staticuint64s`, and escape analysis. See [boxing and allocation](#boxing-and-allocation).
-- _"How does polymorphism cost anything in Go?"_ → an indirect call, but _inlining loss_ is the bigger cost. Mention PGO devirtualization. See [the itab](#the-itab).
-- _"Why is `err != nil` true when I returned nil?"_ → see [the nil-pointer trap](#the-nil-pointer-trap).
-- _"How would you detect that bug in review or a test?"_ → analyzers such as `nilness` (from `golang.org/x/tools`, available through `gopls` and `golangci-lint`) catch some static patterns. More reliably, write a table-driven test that asserts on the returned **interface** (not the concrete type). The durable fix is API discipline: never declare a concrete error type as a function's return type.
+- What's in an interface value?
+  - Two words. `eface` holds a type pointer and a data pointer, and `iface` holds an itab pointer and a data pointer, where the itab has the interface type, concrete type, hash and method pointers. See [internal representation](#internal-representation) and [the itab](#the-itab).
+- Why doesn't my type satisfy this interface?
+  - Usually a pointer receiver: the method set of `T` has only value-receiver methods, while `*T` has both. A `T` value stored in an interface is an unaddressable copy, so Go refuses to use pointer-receiver methods on it. See [method sets](#method-sets).
+- Does `var x any = 42` allocate?
+  - Not necessarily. Runtime boxing may allocate, but values 0 to 255 can reuse `runtime.staticuint64s`, constants may live in static data, and non-escaping conversions can stay on the stack. Measure the actual expression. See [boxing and allocation](#boxing-and-allocation).
+- How does polymorphism cost anything in Go?
+  - A method call through an interface is an indirect call, but the bigger cost is lost inlining and the optimizations that depend on it. PGO devirtualization (Go 1.21+) can remove the indirection on hot call sites. See [the itab](#the-itab).
+- Why is `err != nil` true when I returned nil?
+  - Because you returned a nil pointer of a concrete type, which builds an interface with a set type/itab word and a nil data word. `i == nil` needs both words nil, so the check is true. See [the nil-pointer trap](#the-nil-pointer-trap).
+- How would you detect that bug in review or a test?
+  - Analyzers such as `nilness` (from `golang.org/x/tools`, available through `gopls` and `golangci-lint`) catch some static patterns. More reliably, write a table-driven test that asserts on the returned interface, not the concrete type. The durable fix is API discipline: never declare a concrete error type as a function's return type.
 
 ## Sources
 

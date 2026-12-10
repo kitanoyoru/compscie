@@ -31,7 +31,10 @@ export interface PersonalLearningState {
   readonly version: 1
   readonly tasks: readonly LearningTask[]
   readonly sessions: readonly SolveSession[]
-  /** Added after version 1 shipped: older stored data and backups load with an empty list. */
+  /**
+   * Answers to note questions that an older version kept in this browser. They now live in the
+   * repository (`notes/progress.jsonl`); a list found here is moved there and emptied.
+   */
   readonly cardReviews: readonly CardReview[]
 }
 
@@ -82,13 +85,8 @@ export type LearningAction =
       endedAt: string
     }
   | {
-      type: 'cardReviewed'
-      review: CardReview
-    }
-  | {
-      type: 'cardReviewUndone'
-      cardId: string
-      reviewedAt: string
+      /** The repository took over the reviews this browser held; see state/tutor-state.tsx. */
+      type: 'cardReviewsMigrated'
     }
   | {
       type: 'stateReset'

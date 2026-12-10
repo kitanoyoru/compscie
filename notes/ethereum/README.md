@@ -2,8 +2,8 @@
 title: Ethereum
 status: active
 started: 2026-11-23
-focus: Build a precise mental model of Ethereum's state machine and transaction lifecycle.
-next: Learn accounts, keys, and wallets; then follow one transaction from signing through finalization.
+focus: Ethereum basics: Explain the network model, state, transactions, blocks, and finality.
+next: Module entry for "Ethereum basics".
 concepts: Blockchain foundations, Ethereum state, Accounts and transactions, EVM, Gas and fees, Consensus
 ---
 
@@ -28,6 +28,12 @@ These notes start from protocol fundamentals, then move toward reading, deployin
 4. Gas, EIP-1559 fees, and transaction lifecycle.
 5. Solidity fundamentals and secure-contract patterns.
 6. Layer 2s, bridges, and the trust assumptions they add.
+
+The tutor teaches this path in modules: [`curriculum/learning-path.md`](curriculum/learning-path.md)
+holds the modules and the next step, [`curriculum/learning-log.md`](curriculum/learning-log.md)
+lists sessions and lessons, and [`curriculum/learner.md`](curriculum/learner.md) lists weak spots
+and open questions. Lessons taught there go under `lessons/`. See
+[`docs/tutor/protocol.md`](../../docs/tutor/protocol.md).
 
 The Knowledge Map lists concepts once a note covers them. Smart contracts and Layer 2s
 remain in the learning path until their dedicated notes are written.

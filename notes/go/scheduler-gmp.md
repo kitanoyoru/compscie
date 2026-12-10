@@ -10,12 +10,19 @@ concepts: Runtime
 ## Questions this answers
 
 - How does `go func(){...}()` end up running on a core?
+  - The new G lands in the creating P's `runnext` slot, its local queue, or the global queue. An idle or stealing P picks it up, and the M holding that P executes it.
 - Where can a runnable goroutine live, and how does work stealing work?
+  - In three places, checked in this order: `runnext` (1 slot per P), the local run queue (256 slots per P) and the global queue. A P with nothing local checks the global queue, polls the netpoller, then steals half of a random victim's queue, and on the final pass may also take its `runnext` after a brief spin.
 - Why is a pod CPU-throttled despite a correct `GOMAXPROCS`?
+  - `GOMAXPROCS` limits parallelism (how many goroutines run at once), while a cgroup CPU limit is a throughput limit of N CPU-seconds per 100ms period. A bursty app can exhaust that quota and be throttled even with a matched `GOMAXPROCS`.
 - What really happens on a blocking syscall versus a socket read?
+  - On a blocking syscall the M optimistically keeps its P, and sysmon hands the P off only if the P has queued work, no idle Ps remain, or the syscall runs roughly 10ms or more. A socket read uses a non-blocking fd: the G parks on the fd's `pollDesc`, the M is freed at once, and the netpoller makes the G runnable when the fd is ready.
 - Why doesn't a tight `for {}` loop hang the program?
+  - Since Go 1.14, sysmon detects a G running over 10ms and sends `SIGURG`, whose handler forces the G into `asyncPreempt` at an async safe point. The scheduler then runs other goroutines.
 - Why are goroutines cheap, and how do their stacks grow and shrink?
+  - A goroutine starts with a 2KB heap-allocated stack, `_Gdead` Gs are reused from per-P free lists, and a context switch stays in user space. Stacks grow by doubling through `morestack` and `copystack` when the prologue check fails, and shrink by half during GC stack scanning when less than 1/4 is used.
 - Why does RSS stay high after a memory spike?
+  - The heap's virtual address space stays reserved, and physical pages are returned to the OS only by the background scavenger, `bgscavenge`, which targets about 1% of CPU. Until it runs `madvise`, RSS stays near the spike.
 
 ## Notes
 
@@ -228,12 +235,18 @@ Go 1.26 added scheduler metrics that are easier to reason about than deriving ev
 
 ## Interview drills
 
-- _"`go func()` to running on a core"_ → See [the GMP model](#the-gmp-model) and [run queue anatomy](#run-queue-anatomy). Mention `runnext`; it signals depth.
-- _"What happens when a goroutine does a blocking read?"_ → Distinguish file from socket, and get the optimistic P retention right. See [blocking syscalls vs network I/O](#blocking-syscalls-vs-network-io).
-- _"Why doesn't a tight `for {}` loop hang the program in modern Go?"_ → sysmon + `SIGURG` + async safe points. See [preemption](#preemption).
-- _"Our pod is CPU-throttled despite low average CPU."_ → Parallelism versus throughput limits. See [GOMAXPROCS](#gomaxprocs).
-- _"RSS stays high after a spike."_ → The scavenger returns pages to the OS over time. See [idle memory and scavenging](#idle-memory-and-scavenging).
-- _"Why are goroutines cheap?"_ → 2KB stacks, `_Gdead` reuse, and a userspace context switch with no kernel involvement. See [goroutine internal structure](#goroutine-internal-structure).
+- `go func()` to running on a core
+  - The created G lands on `runnext`, the local queue, or the global queue. An idle or stealing P picks it up and its M executes it; mentioning `runnext` shows depth. See [the GMP model](#the-gmp-model) and [run queue anatomy](#run-queue-anatomy).
+- What happens when a goroutine does a blocking read?
+  - It depends on file versus socket. A file read or other blocking syscall keeps the P optimistically and sysmon hands it off only if the syscall proves slow, while a socket read parks the G on its `pollDesc` and frees the M immediately. See [blocking syscalls vs network I/O](#blocking-syscalls-vs-network-io).
+- Why doesn't a tight `for {}` loop hang the program in modern Go?
+  - sysmon notices a G running over 10ms and sends `SIGURG`, and the handler preempts the G at an async safe point. See [preemption](#preemption).
+- Our pod is CPU-throttled despite low average CPU.
+  - `GOMAXPROCS` limits parallelism, while the cgroup limit is a throughput quota per 100ms period, so bursts can exhaust the quota even when average CPU is low. See [GOMAXPROCS](#gomaxprocs).
+- RSS stays high after a spike.
+  - The scavenger returns free pages to the OS over time via `madvise`, so RSS falls gradually after the heap shrinks. See [idle memory and scavenging](#idle-memory-and-scavenging).
+- Why are goroutines cheap?
+  - They start with 2KB stacks, dead Gs are reused instead of reallocated, and a context switch happens in user space with no kernel involvement. See [goroutine internal structure](#goroutine-internal-structure).
 
 ## Sources
 

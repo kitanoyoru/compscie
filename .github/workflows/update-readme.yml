@@ -6,9 +6,10 @@ on:
 
 # Safety net for commits made without the pre-commit hook (`make hooks`):
 # after a merge to main, date new notes and regenerate the READMEs
-# (root summary + leetcode/ index) and the languages chart so they pick up
-# any problems or notes added by the PR. If nothing changed (the PR already ran
-# `make readme`), the job exits cleanly without a commit.
+# (root summary + leetcode/ index), the tutor's generated pages and the
+# languages chart so they pick up any problems, notes or learning events added
+# by the PR. If nothing changed (the PR already ran `make readme`), the job
+# exits cleanly without a commit.
 #
 # Folder placement itself is NOT done here - that's enforced pre-merge by
 # the check-organization workflow, so main should already be organized.
@@ -27,6 +28,14 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # First, because the READMEs take each topic's focus and next step from these pages.
+      - name: Regenerate the tutor's pages
+        run: ./tutor sync
 
       - name: Regenerate READMEs and language chart
         run: python3 tools/notes.py sync

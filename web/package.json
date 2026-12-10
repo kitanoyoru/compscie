@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "generate:data": "node scripts/generate-repository-data.mjs",
@@ -12,11 +12,12 @@
     "dev": "vite",
     "prebuild": "yarn run generate:data",
     "build": "yarn run check && vite build",
+    "build:hosted": "node scripts/build-hosted.mjs",
     "preview": "vite preview",
     "test": "vitest",
-    "test:scripts": "node --test scripts/repository-data.test.mjs scripts/content/solutions.test.mjs scripts/content/notes.test.mjs",
+    "test:scripts": "node --test scripts/repository-data.test.mjs scripts/content/solutions.test.mjs scripts/content/notes.test.mjs && TZ=UTC node --test \"scripts/tutor/**/*.test.ts\"",
     "e2e": "playwright test",
-    "check": "tsc --project tsconfig.app.json --noEmit && tsc --project tsconfig.e2e.json --noEmit",
+    "check": "tsc --project tsconfig.app.json --noEmit && tsc --project tsconfig.e2e.json --noEmit && tsc --project tsconfig.scripts.json --noEmit",
     "vendor:icons": "node scripts/vendor-language-icons.mjs"
   },
   "dependencies": {

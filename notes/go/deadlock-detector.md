@@ -10,10 +10,15 @@ concepts: Runtime, Production diagnostics
 ## Questions this answers
 
 - When does `fatal error: all goroutines are asleep - deadlock!` appear, and when does it not?
+  - It appears when the whole program has nothing left that could run: no runnable goroutine anywhere and no blocking syscall, pending timer, cgo call or GC in progress that could produce future work. It does not appear while any other goroutine, timer or netpoller wait could still make progress, for example a running HTTP server.
 - Can the detector find two goroutines stuck on each other?
+  - No. It is a global check, not a pairwise or cycle analysis. If any other goroutine is still doing legitimate work, two goroutines stuck forever leak silently.
 - Can the fatal error be recovered?
+  - No. It is a fatal error, not a regular `panic`, so `recover()` cannot catch it.
 - How do I find leaked goroutines in a live service?
+  - Export `runtime.NumGoroutine()` as a gauge and alert on its trend, and inspect `/debug/pprof/goroutine?debug=2` for full stacks and wait durations. Use `goleak` in tests to catch leaks at PR time, and the experimental `goroutineleak` profile in Go 1.26.
 - Which behaviours look like deadlocks but are not?
+  - `main` returning kills all other goroutines with no deferred functions run. All goroutines sitting in `time.Sleep` is not a deadlock because pending timers are future work, and an idle server blocked on the netpoller is not one either. The race detector finds unsynchronized access, not deadlocks.
 
 See [Go Channels](channels.md) for the channel internals behind this, and [Go Scheduler (GMP)](scheduler-gmp.md) for the Ms and Ps mentioned below.
 
@@ -124,12 +129,12 @@ A pprof reading trick: goroutines blocked for a long time show their wait durati
 
 ## Interview drills
 
-- _"If this only catches global deadlocks, how would you detect a leaked or stuck goroutine in a live payment service?"_ → See [detecting leaks the runtime won't report](#detecting-leaks-the-runtime-wont-report):
-  - `runtime.NumGoroutine()` as a monitored and alerted metric for unbounded growth.
-  - Periodic `pprof` goroutine profile snapshots (`/debug/pprof/goroutine?debug=2`), which show full stack traces of every goroutine and pinpoint where they are stuck.
-  - In code review, be suspicious of any channel operation without a corresponding `context.Context` cancellation path or timeout (see [Go Context](context.md)).
-- _"Can you `recover()` from `all goroutines are asleep`?"_ → No, it is a fatal error. See [decision flow](#decision-flow).
-- _"Why doesn't an idle HTTP server trigger the detector?"_ → The netpoller counts as potential future work. See [precision notes](#precision-notes).
+- If this only catches global deadlocks, how would you detect a leaked or stuck goroutine in a live payment service?
+  - Export `runtime.NumGoroutine()` as a monitored and alerted metric for unbounded growth. Take periodic `pprof` goroutine snapshots (`/debug/pprof/goroutine?debug=2`), which show full stacks and pinpoint where goroutines are stuck. In code review, be suspicious of any channel operation without a `context.Context` cancellation path or timeout (see [Go Context](context.md)). See [detecting leaks the runtime won't report](#detecting-leaks-the-runtime-wont-report).
+- Can you `recover()` from `all goroutines are asleep`?
+  - No. It is a fatal error, not a regular `panic`, and the runtime treats it as an unrecoverable program state. See [decision flow](#decision-flow).
+- Why doesn't an idle HTTP server trigger the detector?
+  - A goroutine blocked on a socket read is waiting on the netpoller, so the runtime knows an event could still arrive. The netpoller counts as potential future work. See [precision notes](#precision-notes).
 
 ## Sources
 

@@ -1,0 +1,57 @@
+name: ClickHouse labs
+
+# Runs every lab script against a fresh server, so the experiments that lessons point at keep
+# working when a script, the server version or the compose file changes.
+on:
+  pull_request:
+    paths:
+      - "notes/clickhouse/labs/**"
+      - ".github/workflows/clickhouse-labs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clickhouse-labs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  labs:
+    name: Run the lab scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: notes/clickhouse/labs
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The compose file has a healthcheck, so --wait returns once the server answers queries.
+      - name: Start ClickHouse
+        run: docker compose up -d --wait --wait-timeout 180
+
+      # `lab` / `lab` is the throwaway account of this local lab server, not a credential.
+      - name: Run every script in name order
+        run: |
+          set -euo pipefail
+
+          for script in sql/*.sql; do
+            name="$(basename "$script")"
+
+            echo "::group::$name"
+            docker compose exec -T clickhouse clickhouse-client \
+              --user lab \
+              --password lab \
+              --queries-file "/sql/$name"
+            echo "::endgroup::"
+          done
+
+      - name: Show the server log
+        if: failure()
+        run: docker compose logs --no-color --tail 200 clickhouse
+
+      - name: Stop the server and remove its data
+        if: always()
+        run: docker compose down -v

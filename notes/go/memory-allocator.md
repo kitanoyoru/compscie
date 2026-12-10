@@ -10,10 +10,15 @@ concepts: Memory
 ## Questions this answers
 
 - Why is Go's allocator organized as `mcache`, `mcentral`, and `mheap`?
+  - It follows TCMalloc: a global lock on every allocation would be a contention bottleneck, so the fast path is a lock-free per-P `mcache`. A locked, shared `mcentral` per span class refills it, and the global `mheap` manages arenas and talks to the OS, so more locking happens only as a request moves up.
 - What are size classes, and what do they cost and buy?
+  - A fixed table of about 70 classes from 8 B up to 32 KB, with every request rounded up to the nearest class. This buys cheap allocation and free with equal-size slots and no external fragmentation, and costs some internal fragmentation, for example a 20-byte request using a 24-byte slot.
 - Which allocation path does an object take: tiny, small, or large?
+  - Objects under 16 bytes with no pointers take the tiny path, packed into a 16-byte block per P. Objects up to 32 KB take the small path through `mcache`, `mcentral` and `mheap`, and objects over 32 KB go straight to `mheap` in whole pages.
 - Why are `scan` and `noscan` spans separate, and how does that help the GC?
+  - The scan/noscan flag is part of the span class, so pointer-free data such as `[]byte` backing arrays lives in separate spans. The GC only traces pointers, so it skips noscan spans entirely during marking, which cuts scan work for programs that move many raw buffers.
 - What is an arena, and how does the runtime find the span for an address?
+  - An arena is the unit in which `mheap` manages address space, 64 MB on most 64-bit platforms, described by a `heapArena` that records the owning `mspan` for each 8 KB page. The runtime indexes the high bits of an address into a sparse multi-level table to find the `heapArena`, then reads the span from it.
 
 ## Notes
 
@@ -102,10 +107,14 @@ Trivia: Go experimented with an explicit user-facing `arena` package for manual 
 
 ## Interview drills
 
-- _"Why does this per-P caching design remind you of something else we've discussed?"_ → It is structurally identical to `sync.Pool`: a per-P local cache for the lock-free fast path, a shared tier for the slower fallback (`mcentral` here, cross-P stealing in the Pool), and a global tier at the top (`mheap` here, the OS or GC for the Pool). Go reuses this sharding pattern as the standard answer to lock contention on hot paths. See [the three-tier hierarchy](#the-three-tier-hierarchy).
-- _"Why 64 MB specifically as the arena size?"_ → A practical middle ground. It is large enough that the top-level lookup table stays small and cheap, and small enough that a process does not commit huge address space upfront. Arenas are reserved lazily to avoid over-committing. See [arenas](#arenas).
-- _"Why does Go round allocations up to size classes?"_ → Slots in a span are identical, so allocation is a pop from a free list and there is no external fragmentation. The price is internal fragmentation. See [size classes](#size-classes).
-- _"Why can the GC skip some memory entirely?"_ → Pointer-free objects live in `noscan` spans, which marking never looks inside. See [scan and noscan spans](#scan-and-noscan-spans).
+- Why does this per-P caching design remind you of something else we've discussed?
+  - It is structurally identical to `sync.Pool`: a per-P local cache for the lock-free fast path, a shared tier as the slower fallback (`mcentral` here, cross-P stealing in the Pool), and a global tier at the top (`mheap` here, the OS or GC for the Pool). Go reuses this sharding pattern as its standard answer to lock contention on hot paths. See [the three-tier hierarchy](#the-three-tier-hierarchy).
+- Why 64 MB specifically as the arena size?
+  - It is a practical middle ground. It is large enough that the top-level lookup table stays small and cheap, and small enough that a process does not commit huge address space upfront, and arenas are reserved lazily. See [arenas](#arenas).
+- Why does Go round allocations up to size classes?
+  - Slots in a span are identical, so allocation is a pop from a free list and there is no external fragmentation. The price is internal fragmentation from rounding up. See [size classes](#size-classes).
+- Why can the GC skip some memory entirely?
+  - Pointer-free objects live in `noscan` spans, and marking never looks inside those spans. See [scan and noscan spans](#scan-and-noscan-spans).
 
 ## Sources
 

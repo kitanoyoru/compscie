@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { usePageTitle } from '../components/RouteEffects'
 import { PageHeader } from '../components/ui'
+import { APP_SCOPE } from '../lib/scope'
 
 export function NotFoundPage(): JSX.Element {
   usePageTitle('Page not found')
@@ -17,7 +18,7 @@ export function NotFoundPage(): JSX.Element {
       />
       <p>
         <Link to="/" className="button">
-          Back to Today
+          {APP_SCOPE === 'full' ? 'Back to Today' : 'Back to LeetCode'}
         </Link>
       </p>
     </div>

@@ -17,7 +17,7 @@ function note(topicSlug: string, slug: string, date: string, questions: readonly
     path: `notes/${topicSlug}/${slug}.md`,
     date,
     concepts: [],
-    questions,
+    cards: questions.map((question) => ({ kind: 'recall' as const, question, answer: `Answer to ${question}` })),
   }
 }
 

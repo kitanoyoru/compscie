@@ -10,9 +10,13 @@ concepts: Blockchain foundations, Ethereum state, Accounts and transactions, EVM
 ## Questions this answers
 
 - What problem does Ethereum solve beyond sending ETH?
+  - It is a shared, replicated state machine, not only a payments network. Smart contracts are programs whose code and storage live in that state, and every node runs the same signed transactions to reach the same next state, so independent parties agree on the result of a program and not only on balances.
 - What is the difference between the blockchain, the current state, and a block?
+  - The blockchain is the ordered, tamper-evident history of state transitions. The current state (balances, nonces, contract code and storage) is the result of applying that history. A block is one batch of transactions plus the data nodes need to verify it and place it in the history.
 - What happens between signing a transaction and reaching finality?
+  - Nodes check the signed transaction and share it through their own pending pools, then a proposer includes it in a block and the EVM executes it. Other nodes re-execute the block and validators attest to it. Once the consensus protocol finalizes the relevant checkpoints, reversing it would take an exceptional failure of Ethereum's security assumptions.
 - Why are execution and consensus separate, and why does gas exist?
+  - They are two cooperating layers with different jobs: the execution layer validates transactions, runs the EVM and tracks state, while the consensus layer runs proof of stake, chooses the chain head and coordinates finality. Gas meters every EVM operation, so nobody can make every node do unlimited work, and it prices scarce block space.
 
 ## The mental model
 

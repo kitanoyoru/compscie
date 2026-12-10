@@ -10,6 +10,13 @@ services:
       CLICKHOUSE_USER: lab
       CLICKHOUSE_PASSWORD: lab
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    # Lets `docker compose up -d --wait` return only when the server answers queries.
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "lab", "--password", "lab", "--query", "SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
     ulimits:
       nofile:
         soft: 262144

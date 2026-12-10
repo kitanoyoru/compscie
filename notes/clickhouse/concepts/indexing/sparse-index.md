@@ -10,9 +10,13 @@ concepts: Sparse indexing
 ## Questions this answers
 
 - What does "sparse" mean, and how is it different from a B-tree index?
+  - A sparse index has one entry per granule (about 8192 rows), holding the key of the granule's first row, not one entry per row. It points to a range of rows, never an exact row, so a point lookup reads at least one whole granule. It needs data physically sorted by the key, enforces no uniqueness, and needs no update on insert because each new part has its own index.
 - What is stored on disk and what is kept in memory?
+  - On disk each part has `primary.cidx` with the key values of the first row of each granule, while offsets live in the per-column mark files. The index is loaded lazily on the first query (`primary_key_lazy_load = 1`) and then stays in memory for the life of the part, unless `use_primary_key_cache = 1` puts it in an evictable cache. Suffix key columns are not loaded when the prefix is already distinct in 90% of entries.
 - Which filters can use the index, and which cannot?
+  - `=`, `IN`, `<`, `>`, `BETWEEN` and `LIKE 'prefix%'` on key columns can use it. A key prefix gets binary search, monotonic functions such as `toDate(ts)` or `user_id + 1` still work, and a non-leading column alone uses generic exclusion search. Non-monotonic functions such as `user_id % 2` or `lower(s)` give `Condition: true` and read every granule.
 - Why does the order of the key columns matter so much?
+  - The index prunes well only on a key prefix, and later columns help only when the earlier ones have few distinct values. Order columns by ascending cardinality: with `ORDER BY (tenant, user_id)` a `user_id` filter read 7/122 granules, while with `ORDER BY (user_id, tenant)` a `tenant` filter read 122/122. Low-cardinality-first also compresses better.
 
 ## Notes
 

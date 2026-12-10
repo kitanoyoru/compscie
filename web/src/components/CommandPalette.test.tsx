@@ -39,6 +39,8 @@ describe('command palette', () => {
     expect(within(palette()).getAllByRole('option').map((option) => option.getAttribute('aria-label'))).toEqual([
       'Today, Page',
       'Review, Page',
+      'Courses, Page',
+      'Progress, Page',
       'Knowledge Map, Page',
       'LeetCode, Page',
       'Switch to dark theme, Action',

@@ -10,9 +10,13 @@ concepts: MergeTree storage
 ## Questions this answers
 
 - What is a partition on disk, and how is its ID derived?
+  - A partition is the group of parts that share one value of the `PARTITION BY` expression. It has no directory of its own: it exists as the part-name prefix plus `partition.dat` and `minmax_<col>.idx` in every part. Integers and dates give readable IDs (`toYYYYMM(ts)` gives `202610`, tuple elements are joined with `-`), and any `String` in the key turns the ID into a 128-bit hash.
 - Does partitioning make queries faster?
+  - Not by itself: it is a data-management tool, not an index, and the `ORDER BY` key does the query pruning. Point lookups on the sort key get slower, because each partition is a separate part that reads at least one granule (32 768 rows over 4 parts versus 8 192 unpartitioned). It helps only when the sort key cannot prune, for example a `ts` range that is not a key prefix, where partition MinMax cut the read to one month.
 - What can I do with a whole partition that I cannot do cheaply with rows?
+  - Drop, detach, attach, replace or move it without rewriting data: `DROP PARTITION`, `DETACH`/`ATTACH PARTITION`, `REPLACE PARTITION p FROM src` and `MOVE PARTITION p TO TABLE dst`. A lightweight `DELETE` on the same rows touches every part and leaves the data on disk until a merge.
 - How do I choose a partition key, and what happens when I choose a bad one?
+  - Default to no partition key, and add one (usually `toYYYYMM`, or day for short-retention observability data) only to drop, move or replace data in time-sized units. Keep it low-cardinality, under about 100 to 1 000 distinct values, and never partition by customer id or name. Too many partitions make point queries slower and add parts that never merge together, and one insert touching more than 100 partitions (`max_partitions_per_insert_block`) fails whole with `Too many partitions for single INSERT block`.
 
 ## Notes
 

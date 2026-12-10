@@ -7,9 +7,11 @@ files are safe to run more than once unless a script says otherwise.
 
 ```sh
 cd notes/clickhouse/labs
-docker compose up -d
+docker compose up -d --wait
 docker compose exec clickhouse clickhouse-client --user lab --password lab
 ```
+
+`--wait` returns once the server answers queries (the compose file has a healthcheck).
 
 The server is available at `localhost:8123` (HTTP) and `localhost:9000`
 (native protocol). The lab credentials are `lab` / `lab`.
@@ -34,6 +36,9 @@ docker compose exec clickhouse clickhouse-client \
 | [`04-user-serving-table.sql`](sql/04-user-serving-table.sql) | Backfill and maintain a separate user-ordered table with an incremental materialized view. |
 | [`05-set-skip-index.sql`](sql/05-set-skip-index.sql) | Compare the same set skip index over clustered and random data. |
 | [`06-skip-index-granularity.sql`](sql/06-skip-index-granularity.sql) | Compare precise and broader summaries over identical clustered data. |
+
+Every script runs against a fresh server in CI when a file in this folder changes
+(`.github/workflows/clickhouse-labs.yml`).
 
 ## Reset
 

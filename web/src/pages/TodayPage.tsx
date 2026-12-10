@@ -8,6 +8,7 @@ import { getTodayRecommendation } from '../domain/recommendations'
 import { formatLongDay } from '../lib/format'
 import { useLearningState } from '../state/learning-state'
 import { NextActionCard } from './today/NextActionCard'
+import { ProposalCard } from './today/ProposalCard'
 import { ReviewCard } from './today/ReviewCard'
 import { WeekCard } from './today/WeekCard'
 
@@ -24,6 +25,7 @@ export function TodayPage(): JSX.Element {
       <div className="today-grid">
         <div className="stack">
           <NextActionCard recommendation={recommendation} tasks={state.tasks} />
+          <ProposalCard />
           <TaskList
             tasks={state.tasks}
             recommendedTaskId={recommendation.kind === 'task' ? recommendation.taskId : undefined}
@@ -31,7 +33,7 @@ export function TodayPage(): JSX.Element {
         </div>
         <aside className="stack" aria-label="Progress">
           <WeekCard state={state} now={now} />
-          <ReviewCard sessions={state.sessions} cardReviews={state.cardReviews} now={now} />
+          <ReviewCard sessions={state.sessions} now={now} />
         </aside>
       </div>
     </div>

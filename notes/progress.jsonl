@@ -1,0 +1,13 @@
+{"v":1,"at":"2026-12-05T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"03-schema-and-key-design/ordering-key-tradeoffs","action":"opened","legacy":true}
+{"v":1,"at":"2026-12-05T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"03-schema-and-key-design/ordering-key-tradeoffs","action":"closed","legacy":true}
+{"v":1,"at":"2026-12-05T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"04-query-performance/projections","action":"opened","legacy":true}
+{"v":1,"at":"2026-12-05T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"04-query-performance/projections","action":"closed","legacy":true}
+{"v":1,"at":"2026-12-05T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"04-query-performance/materialized-view-serving-table","action":"opened","legacy":true}
+{"v":1,"at":"2026-12-05T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"04-query-performance/materialized-view-serving-table","action":"closed","legacy":true}
+{"v":1,"at":"2026-12-09T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"04-query-performance/data-skipping-indexes","action":"opened","legacy":true}
+{"v":1,"at":"2026-12-09T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"04-query-performance/data-skipping-indexes","action":"closed","legacy":true}
+{"v":1,"at":"2026-12-09T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"04-query-performance/skip-index-granularity","action":"opened","legacy":true}
+{"v":1,"at":"2026-12-09T12:00:00+00:00","by":"retrofit","kind":"lesson","topic":"clickhouse","lesson":"04-query-performance/skip-index-granularity","action":"closed","legacy":true}
+{"v":1,"at":"2026-12-09T12:00:00+00:00","by":"retrofit","kind":"question","action":"opened","id":"q-20261209-1","topic":"clickhouse","text":"How should a raw timestamp range interact with an ordering key that starts with a time-bucketing expression?"}
+{"v":1,"at":"2026-12-09T12:00:00+00:00","by":"retrofit","kind":"question","action":"opened","id":"q-20261209-2","topic":"clickhouse","text":"When does TTL aligned to partitions allow cheap data removal, and what are the operational trade-offs?"}
+{"v":1,"at":"2026-12-09T12:00:00+00:00","by":"retrofit","kind":"question","action":"opened","id":"q-20261209-3","topic":"clickhouse","text":"How do hash partitions affect pruning and maintenance compared with a normal time partition?"}

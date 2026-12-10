@@ -5,23 +5,23 @@ import { Icon } from '../../components/Icon'
 import { EmptyState } from '../../components/ui'
 import { repositorySnapshot } from '../../data/generated/repository'
 import type { SolveSession } from '../../domain/personal-types'
-import type { CardReview } from '../../domain/personal-types'
 import { quizQueue } from '../../domain/quiz'
 import { dueProblems } from '../../domain/review-schedule'
 import { plural } from '../../lib/format'
+import { useTutor } from '../../state/tutor-state'
 import { SCHEDULE_SUMMARY, ScheduledList } from '../review/ScheduledList'
 
 const VISIBLE_ITEMS = 5
 
 interface ReviewCardProps {
   readonly sessions: readonly SolveSession[]
-  readonly cardReviews: readonly CardReview[]
   readonly now: Date
 }
 
-export function ReviewCard({ sessions, cardReviews, now }: ReviewCardProps): JSX.Element {
+export function ReviewCard({ sessions, now }: ReviewCardProps): JSX.Element {
+  const { reviews } = useTutor()
   const items = dueProblems(repositorySnapshot.problems, sessions, now)
-  const questions = quizQueue(repositorySnapshot, cardReviews, now).due.length
+  const questions = quizQueue(repositorySnapshot, reviews, now).due.length
 
   return (
     <section className="card" aria-labelledby="review-card-heading">

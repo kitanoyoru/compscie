@@ -12,11 +12,15 @@ import {
   type SearchItem,
   type SearchKind,
 } from '../domain/search'
+import { APP_SCOPE } from '../lib/scope'
 import { useTheme } from '../state/theme'
 import { Icon, type IconName } from './Icon'
 import { LanguageIconList } from './LanguageIcon'
 
-const SNAPSHOT_ITEMS = snapshotItems(repositorySnapshot)
+// The LeetCode-only build searches problems; its snapshot carries no topics or notes anyway.
+const SNAPSHOT_ITEMS = snapshotItems(
+  APP_SCOPE === 'leetcode' ? { topics: [], notes: [], problems: repositorySnapshot.problems } : repositorySnapshot,
+)
 
 const KIND_LABELS: Record<SearchKind, string> = {
   page: 'Page',
@@ -111,6 +115,10 @@ function PaletteContent({ onClose, onOpenSettings }: Omit<CommandPaletteProps, '
 
   // Note sections come from a small generated index, fetched once per opening.
   useEffect(() => {
+    if (APP_SCOPE === 'leetcode') {
+      return
+    }
+
     let alive = true
 
     loadNoteHeadings().then(

@@ -11,8 +11,15 @@ export type BackupReadResult =
   | { readonly ok: true; readonly state: PersonalLearningState }
   | { readonly ok: false; readonly error: string }
 
+/** Answers to note questions live in the repository now; only a list not yet moved there is kept. */
 export function createBackup(state: PersonalLearningState, now: Date): string {
-  return JSON.stringify({ app: BACKUP_APP_ID, version: 1, exportedAt: now.toISOString(), state }, null, 2)
+  const { cardReviews, ...rest } = state
+
+  return JSON.stringify(
+    { app: BACKUP_APP_ID, version: 1, exportedAt: now.toISOString(), state: cardReviews.length > 0 ? state : rest },
+    null,
+    2,
+  )
 }
 
 export function backupFilename(now: Date): string {

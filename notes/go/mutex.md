@@ -10,11 +10,17 @@ concepts: Concurrency
 ## Questions this answers
 
 - What is in a `Mutex`, and what does the state word encode?
+  - A `Mutex` wraps an internal mutex made of `state int32` and `sema uint32`, plus a `noCopy` marker for `go vet`. In `state`, bit 0 is `locked`, bit 1 is `woken`, bit 2 is `starving`, and the upper bits count waiters; `sema` is the runtime semaphore used to park and wake goroutines.
 - What does an uncontended `Lock` cost, and what happens when it is contended?
+  - An uncontended `Lock` is one atomic compare-and-swap from 0 to locked, with no queue, scheduler operation or system call. When contended, the goroutine may spin briefly if the owner is expected to release soon, otherwise it increments the waiter count and parks on the mutex semaphore.
 - What is the difference between normal and starvation mode?
+  - In normal mode a woken waiter competes with newly arriving goroutines, which may win (barging); this favors throughput. After a waiter fails to acquire for about one millisecond, the mutex switches to starvation mode: ownership is handed directly to the front waiter and new arrivals queue at the back, which protects fairness and tail latency.
 - How does the runtime park and wake waiters without losing a wakeup?
+  - The address of `sema` identifies a queue of `sudog` entries in the runtime semaphore table, and waiters park on it with `gopark`. The runtime semaphore is a reliable sleep and wakeup mechanism, so a wakeup is not lost when `Unlock` races with a goroutine preparing to sleep.
 - What does a mutex guarantee under the memory model?
+  - For calls `n < m`, the n-th `Unlock` synchronizes before the m-th successful `Lock`. A successful `TryLock` counts as a `Lock`, and a failed `TryLock` establishes no happens-before edge.
 - How do you find mutex contention in production?
+  - Enable the mutex profile with `runtime.SetMutexProfileFraction` and read `/debug/pprof/mutex`, which attributes time spent waiting for contended mutexes. The block profile (`runtime.SetBlockProfileRate`) covers more blocking operations; either profile shows contention sites, so pair it with code inspection and execution traces.
 
 ## Notes
 
@@ -225,12 +231,18 @@ A `Mutex` must not be copied after first use. Use pointer receivers for structs 
 
 ## Interview drills
 
-- _"What does an uncontended Lock cost?"_ → one atomic CAS, with no queue, scheduler operation, or system call. See [lock fast path](#lock-fast-path).
-- _"Is Mutex a spinlock?"_ → no. It spins briefly, then parks. See [contended lock path](#contended-lock-path).
-- _"Why can a woken waiter lose to a new goroutine?"_ → normal mode allows barging for throughput. See [normal and starvation modes](#normal-and-starvation-modes).
-- _"How does starvation mode fix that?"_ → after about 1 ms of failed waiting, ownership is handed directly to the front waiter.
-- _"What happens on Unlock of an unlocked mutex?"_ → a fatal runtime error. See [unlock path](#unlock-path).
-- _"Can another goroutine unlock a mutex?"_ → yes, but keep ownership obvious. See [ownership and copying](#ownership-and-copying).
+- What does an uncontended Lock cost?
+  - One atomic CAS from 0 to locked, with no queue, scheduler operation or system call. See [lock fast path](#lock-fast-path).
+- Is Mutex a spinlock?
+  - No. It spins briefly when the runtime predicts the owner will release soon, then parks the goroutine on the mutex semaphore. See [contended lock path](#contended-lock-path).
+- Why can a woken waiter lose to a new goroutine?
+  - In normal mode a woken waiter does not own the mutex, it races with goroutines that are already running. This barging improves throughput. See [normal and starvation modes](#normal-and-starvation-modes).
+- How does starvation mode fix that?
+  - After a waiter fails to acquire the mutex for about 1 ms, the mutex enters starvation mode. Unlock then hands ownership directly to the front waiter, and new arrivals do not spin or steal but join the back of the queue.
+- What happens on Unlock of an unlocked mutex?
+  - It is a fatal runtime error. See [unlock path](#unlock-path).
+- Can another goroutine unlock a mutex?
+  - Yes, a mutex is not tied to a goroutine, so one goroutine may lock it and another unlock it. This is occasionally useful for handoff protocols, but ordinary code should keep ownership obvious. See [ownership and copying](#ownership-and-copying).
 
 ## Sources
 

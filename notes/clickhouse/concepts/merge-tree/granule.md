@@ -10,9 +10,13 @@ concepts: MergeTree storage, Sparse indexing
 ## Questions this answers
 
 - What is a granule, and how big is it?
+  - The smallest block of rows ClickHouse reads from a data part: 8192 consecutive rows in sorting-key order by default (`index_granularity`). It ends earlier when its data reaches `index_granularity_bytes` (10 MiB), which is adaptive granularity.
 - How do the primary index and marks use granules?
+  - Both have one entry per granule. `primary.cidx` stores the sorting-key value of each granule's first row, and the marks, per column, store the offset of the compressed block in `<col>.bin` and the offset inside the decompressed block. The index picks the granule range, and the marks turn it into file offsets.
 - Why does a point lookup still read thousands of rows?
+  - The minimum read is a whole granule, and the index can only say a granule may contain matches. `WHERE user_id = 42` matching 100 rows still reads 8192 rows per touched column.
 - How do I see how many granules a query reads?
+  - Run `EXPLAIN indexes = 1 SELECT ...`. It shows the condition, `Granules: x/y` and the search algorithm used (binary search or generic exclusion search).
 
 ## Notes
 

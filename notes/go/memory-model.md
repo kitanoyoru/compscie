@@ -10,10 +10,15 @@ concepts: Concurrency
 ## Questions this answers
 
 - What is a data race, and what does data-race-free buy you?
+  - A data race is a read or write to a memory location concurrent with another write to it, unless the accesses are atomic. Race-free programs get DRF-SC: they behave as if all goroutines were interleaved on a single processor in a sequentially consistent order, provided the happens-before edges really exist.
 - Which primitives create a happens-before edge, and what exactly do they guarantee?
+  - A channel send is synchronized before the matching receive completes, and a close before a receive that returns because of it. The kth receive on a buffered channel precedes the k+Cth send, an `Unlock` precedes a later `Lock`, the function passed to `Once.Do` returning precedes every `Do` return, and atomics behave as one sequentially consistent order.
 - Why is a channel a publication mechanism and not just transport?
+  - The send is synchronized before the receive completes, so everything written before the send is visible to the receiver, which makes sending a pointer a safe ownership transfer. For an unbuffered channel the receive is also synchronized before the send completes, so it works as a rendezvous.
 - Does starting or finishing a goroutine synchronize anything?
+  - Starting does: a `go f()` statement is synchronized before `f` begins executing. Finishing does not: there is no edge from a goroutine ending back to its creator, so join it with a channel, `WaitGroup`, or another primitive.
 - Which common patterns look safe but are racy?
+  - Busy-waiting on a plain `done bool` flag, double-checked locking that reads a pointer outside the lock without atomics, and copying structs that contain used locks, `Once`, `Cond`, atomics or `WaitGroup`. Sleeps and "it worked in tests" are also not synchronization.
 
 ## Notes
 
@@ -97,9 +102,12 @@ There is **no reverse edge** from a goroutine finishing back to its creator. Joi
 
 ## Interview drills
 
-- _"What does data-race-free buy you?"_ → DRF-SC. See [the mental model](#the-mental-model).
-- _"Does starting a goroutine guarantee its writes are visible later?"_ → no. Start creates an edge into the goroutine, not a join edge back. See [initialization and goroutine start](#initialization-and-goroutine-start).
-- _"Can a failed TryLock be used as a memory fence?"_ → no. See [locks protect invariants](#locks-protect-invariants).
+- What does data-race-free buy you?
+  - DRF-SC: race-free programs behave as if all goroutines were interleaved on a single processor in a sequentially consistent order. This does not mean source order, and it holds only when the happens-before edges are real. See [the mental model](#the-mental-model).
+- Does starting a goroutine guarantee its writes are visible later?
+  - No. Starting creates an edge into the goroutine, not a join edge back to the creator, so you need a channel, `WaitGroup` or similar to see its writes. See [initialization and goroutine start](#initialization-and-goroutine-start).
+- Can a failed TryLock be used as a memory fence?
+  - No. A failed `TryLock` or `TryRLock` has no synchronizing effect, and only successful calls are equivalent to their blocking counterparts. See [locks protect invariants](#locks-protect-invariants).
 
 ## Sources
 

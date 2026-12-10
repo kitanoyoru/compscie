@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -7,6 +7,7 @@ import { repositorySnapshot } from '../data/generated/repository'
 import { getTodayRecommendation } from '../domain/recommendations'
 import { STORAGE_KEY, emptyPersonalState } from '../state/storage'
 import { FIXTURE_NOW, seedLearningState, seededState } from '../test/fixtures'
+import { demoCourse, stubTutorApi } from '../test/tutor-api'
 
 describe('weekly activity strip', () => {
   beforeEach(() => {
@@ -359,5 +360,76 @@ describe('Today dashboard', () => {
 
     expect(screen.getByRole('button', { name: /edit read the go scheduler notes/i })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /edit finish the go channels lab/i, hidden: true })).not.toBeInTheDocument()
+  })
+})
+
+describe('tutor proposal', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    window.location.hash = '#/'
+  })
+
+  it('shows the proposal title, reason and how to start', async () => {
+    stubTutorApi({
+      proposal: {
+        type: 'core',
+        topic: 'demo',
+        lesson: 'm1/l2',
+        title: 'Demo · lesson "Second lesson" · core session',
+        reason: 'The next planned lesson of the module in progress.',
+      },
+      dueCount: 4,
+      courses: [demoCourse()],
+    })
+    seedLearningState()
+    render(<App />)
+
+    const card = await screen.findByRole('region', { name: 'Tutor proposal' })
+
+    expect(card).toHaveTextContent('Demo · lesson "Second lesson" · core session')
+    expect(card).toHaveTextContent('The next planned lesson of the module in progress.')
+    expect(card).toHaveTextContent('4 cards due for the warm-up')
+    expect(card).toHaveTextContent('Open an agent in this repository and say: continue')
+    expect(within(card).getByText('continue').tagName).toBe('CODE')
+    expect(within(card).getByRole('link', { name: 'Open the Demo course' })).toHaveAttribute('href', '#/courses/demo')
+
+    // It sits between the existing recommendation and the task list, and replaces neither.
+    const order = [...document.querySelectorAll('.today-grid > .stack:first-child > section')].map((section) =>
+      section.getAttribute('aria-labelledby'),
+    )
+
+    expect(order[0]).toBe('next-action-heading')
+    expect(order[1]).toBe('proposal-heading')
+    expect(order).toHaveLength(3)
+  })
+
+  it('has no course link for a review-only day, and says when no card is due', async () => {
+    stubTutorApi({ courses: [demoCourse()] })
+    render(<App />)
+
+    const card = await screen.findByRole('region', { name: 'Tutor proposal' })
+
+    expect(card).toHaveTextContent('Review only')
+    expect(card).toHaveTextContent('No cards due for the warm-up')
+    expect(within(card).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('is absent when the API is unavailable', async () => {
+    seedLearningState()
+    render(<App />)
+
+    // The API request fails first; the page then settles without the card.
+    await waitFor(() => expect(globalThis.fetch).toBeDefined())
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(screen.queryByRole('region', { name: 'Tutor proposal' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
+  })
+
+  it('is absent while the record loads', () => {
+    stubTutorApi()
+    render(<App />)
+
+    expect(screen.queryByRole('region', { name: 'Tutor proposal' })).not.toBeInTheDocument()
   })
 })

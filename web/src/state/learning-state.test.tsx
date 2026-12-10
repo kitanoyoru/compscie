@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { LearningAction, LearningTask, SolveSession } from '../domain/personal-types'
+import { seededState } from '../test/fixtures'
 import { LearningProvider, learningReducer, useLearningDispatch, useLearningState } from './learning-state'
 import { STORAGE_KEY, emptyPersonalState, loadPersonalState } from './storage'
 
@@ -240,25 +241,25 @@ describe('learning state', () => {
   })
 })
 
-describe('card reviews', () => {
+describe('card reviews left in the browser by an older version', () => {
   const review = { cardId: 'notes/go/channels.md::why', reviewedAt: '2026-11-19T18:00:00.000Z', outcome: 'success' } as const
+  const holding = { ...emptyPersonalState(), cardReviews: [review] }
 
-  it('records a review and undoes exactly that review', () => {
-    const later = { ...review, reviewedAt: '2026-11-20T18:00:00.000Z' }
-    const once = learningReducer(emptyPersonalState(), { type: 'cardReviewed', review })
-    const twice = learningReducer(once, { type: 'cardReviewed', review: later })
+  it('empties the list once the repository has taken them, and keeps everything else', () => {
+    const seeded = { ...seededState(), cardReviews: [review] }
+    const migrated = learningReducer(seeded, { type: 'cardReviewsMigrated' })
 
-    expect(twice.cardReviews).toEqual([review, later])
-    expect(
-      learningReducer(twice, { type: 'cardReviewUndone', cardId: review.cardId, reviewedAt: later.reviewedAt })
-        .cardReviews,
-    ).toEqual([review])
-    expect(learningReducer(twice, { type: 'cardReviewUndone', cardId: 'other', reviewedAt: review.reviewedAt })).toBe(twice)
+    expect(migrated).toEqual(seededState())
   })
 
-  it('clears reviews on reset', () => {
-    const reviewed = learningReducer(emptyPersonalState(), { type: 'cardReviewed', review })
+  it('changes nothing when there is nothing to hand over', () => {
+    const state = emptyPersonalState()
 
-    expect(learningReducer(reviewed, { type: 'stateReset' }).cardReviews).toEqual([])
+    expect(learningReducer(state, { type: 'cardReviewsMigrated' })).toBe(state)
+  })
+
+  it('clears them on reset and brings them back with a backup', () => {
+    expect(learningReducer(holding, { type: 'stateReset' }).cardReviews).toEqual([])
+    expect(learningReducer(emptyPersonalState(), { type: 'stateReplaced', state: holding }).cardReviews).toEqual([review])
   })
 })

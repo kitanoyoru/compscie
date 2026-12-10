@@ -10,9 +10,13 @@ concepts: MergeTree storage, Sparse indexing
 ## Questions this answers
 
 - What does each clause control in a MergeTree table?
+  - `ORDER BY` sets the physical sort order of rows inside every part, and merge engines such as `SummingMergeTree` collapse rows with an equal sorting key. `PRIMARY KEY` sets which columns go into the sparse index (`primary.cidx`, one entry per granule). It defaults to `ORDER BY` and must be a prefix of it.
 - When is it worth setting them differently?
+  - When you want to sort by more columns than you index. The index stays small because it is loaded into memory for every part, the extra sort columns improve compression, and merge engines collapse by the full sorting key. For example `PRIMARY KEY (tenant_id, ts) ORDER BY (tenant_id, ts, user_id)`.
 - Does the primary key enforce uniqueness?
+  - No. It is only an index for skipping granules, and duplicate keys are stored as separate rows. For one row per key use `ReplacingMergeTree` and read with `FINAL` or `argMax`, since deduplication happens only at merge time.
 - What can be changed later with `ALTER`?
+  - `ALTER TABLE ... MODIFY ORDER BY` can append columns added in the same `ALTER` and drop columns from the end while the primary key stays a prefix. It cannot add an existing column, and there is no `MODIFY PRIMARY KEY`, so changing it needs a new table and `INSERT INTO new SELECT * FROM old`. The change is metadata-only and existing parts are not rewritten.
 
 ## Notes
 

@@ -10,10 +10,15 @@ concepts: Memory
 ## Questions this answers
 
 - How was the bucket-based map laid out, and how did lookup work?
+  - An array of 2^B buckets, each holding up to 8 key/value pairs with a `tophash` byte per slot and a pointer to an overflow bucket. Lookup hashes the key, uses the low `B` bits to pick the bucket, compares the top 8 bits with `tophash`, does a full key comparison on a match, and follows the overflow chain if the bucket is full without a match.
 - What triggered growth, and who did the migration work?
+  - Growth triggers were a load factor above about 6.5 entries per bucket (doubling, `B` plus 1) or too many overflow buckets (same-size growth). The insert that crossed the threshold allocated the new array in `hashGrow()`, and later writes and deletes evacuated one or two old buckets each.
 - Why was growth spread across later writes?
+  - To amortize the cost instead of causing one huge pause. It has the same motivation as incremental stack growth and GC pacing.
 - How did the runtime detect concurrent map access in this design?
+  - With the `hashWriting` bit in `hmap.flags`, set before a write. If it is already set, the runtime crashes with `fatal error: concurrent map writes`, and a read during a write gives `fatal error: concurrent map read and map write`.
 - What did `sync.Map` look like before Go 1.24?
+  - A read-only `read` map plus a `dirty` map. Reads hit `read` with an atomic load and no lock, misses fall through to `dirty` under a mutex, and enough misses promote `dirty` to `read`. It cost roughly double the memory and made first writes expensive.
 
 ## Notes
 
@@ -104,10 +109,14 @@ Map writes immediately after a growth is triggered have marginally higher, less 
 
 ## Interview drills
 
-- _"Does growth cause unpredictable write latency?"_ → Yes, slightly. A write that also evacuates a bucket does marginally more work. This is a real, if small, source of tail latency variance in high-throughput services. See [write latency after growth](#write-latency-after-growth).
-- _"How would you get deterministic map output?"_ → Sort the extracted keys before iterating. See [Go Maps: Swiss Tables](maps-swiss-tables.md#what-did-not-change).
-- _"Who does the evacuation work?"_ → the later writes and deletes, one or two buckets each. See [who triggers growth and who migrates data](#who-triggers-growth-and-who-migrates-data).
-- _"What were the two growth triggers?"_ → load factor (doubling) and too many overflow buckets (same-size growth). See [growth triggers](#growth-triggers).
+- Does growth cause unpredictable write latency?
+  - Yes, slightly. A write right after growth starts may also evacuate a bucket, so it does marginally more work, which is a small source of tail latency variance in high-throughput services. Preallocating with `make(map[K]V, expectedSize)` avoids growth on hot paths. See [write latency after growth](#write-latency-after-growth).
+- How would you get deterministic map output?
+  - Extract the keys into a slice, sort it, and iterate over the sorted keys, because `range` order is randomized. See [Go Maps: Swiss Tables](maps-swiss-tables.md#what-did-not-change).
+- Who does the evacuation work?
+  - The later writes and deletes: each `mapassign` or `mapdelete` after growth evacuates one or two old buckets before doing its own work. `hashGrow()` itself only allocates the new array and sets `oldbuckets`. See [who triggers growth and who migrates data](#who-triggers-growth-and-who-migrates-data).
+- What were the two growth triggers?
+  - Exceeding the load factor (about 6.5 entries per bucket) caused doubling growth, where `B` increments by 1. Too many overflow buckets relative to live entries caused same-size growth, which reorganizes buckets to remove wasted overflow chains without adding capacity. See [growth triggers](#growth-triggers).
 
 ## Sources
 
