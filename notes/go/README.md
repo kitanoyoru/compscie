@@ -3,7 +3,7 @@ title: Go
 status: active
 started: 2026-08-23
 focus: Concurrency foundations: Explain how goroutines are scheduled, how channels hand values over, and what the memory model guarantees.
-next: Module entry for "Concurrency foundations".
+next: Lesson "Syscalls vs the netpoller": core session.
 concepts: Runtime, Concurrency, Memory, Production diagnostics
 ---
 

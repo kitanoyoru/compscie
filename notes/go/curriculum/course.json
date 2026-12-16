@@ -15,7 +15,43 @@
         "context.md",
         "timers-tickers.md"
       ],
-      "lessons": []
+      "lessons": [
+        {
+          "id": "syscalls-vs-netpoller",
+          "title": "Syscalls vs the netpoller",
+          "idea": "A blocking syscall takes the P away from its M; a network wait only parks the goroutine.",
+          "evidence": "code",
+          "note": "lessons/01-concurrency-foundations/syscalls-vs-netpoller.md"
+        },
+        {
+          "id": "channel-direct-handoff",
+          "title": "Channel direct handoff",
+          "idea": "A send to a parked receiver copies straight into its stack and wakes it through runnext.",
+          "evidence": "code",
+          "note": "lessons/01-concurrency-foundations/channel-direct-handoff.md"
+        },
+        {
+          "id": "happens-before",
+          "title": "Happens-before",
+          "idea": "A data race has no guaranteed outcome; only a synchronization edge publishes a write.",
+          "evidence": "code",
+          "note": "lessons/01-concurrency-foundations/happens-before.md"
+        },
+        {
+          "id": "context-cancellation",
+          "title": "Context cancellation",
+          "idea": "Cancellation flows down a tree by closing Done().",
+          "evidence": "code",
+          "note": "lessons/01-concurrency-foundations/context-cancellation.md"
+        },
+        {
+          "id": "tracing-the-scheduler",
+          "title": "Tracing the scheduler",
+          "idea": "Predict a small program's goroutine schedule, then confirm it with runtime/trace.",
+          "evidence": "code",
+          "note": "lessons/01-concurrency-foundations/tracing-the-scheduler.md"
+        }
+      ]
     },
     {
       "id": "02-synchronization-internals",

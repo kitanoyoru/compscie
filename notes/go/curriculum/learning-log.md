@@ -4,7 +4,9 @@
 
 ### Sessions
 
-None yet.
+| Date | Agent | Session | Warm-up | Summary | Hand-off |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-16 | claude | module-entry · Concurrency foundations | - | Go module entry for Concurrency foundations, warm-up skipped at the learner's request. 4 questions: blocking syscall vs netpoller partial (named handoff and netpoller, no M/P mechanism), channel direct handoff partial (sudog named, no stack copy or runnext), memory-model race on a plain bool flag wrong (did not know), async preemption correct. Not placed out; 5 lessons planned and approved. | Start lesson 1, syscalls-vs-netpoller. Stress the M/P detach and sysmon retake. Happens-before was the weakest area: the learner did not know a data race has no guaranteed outcome, so give lesson 3 extra care. ./tutor check reports a pre-existing ClickHouse error (minmax-skip-indexes.md not in course) that is unrelated to Go. |
 
 ### Lessons
 

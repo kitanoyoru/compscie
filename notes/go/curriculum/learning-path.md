@@ -15,6 +15,12 @@ Goal: Explain Go runtime internals at senior interview depth and debug productio
 
 ### Concurrency foundations
 
+- [ ] Syscalls vs the netpoller (planned)
+- [ ] Channel direct handoff (planned)
+- [ ] Happens-before (planned)
+- [ ] Context cancellation (planned)
+- [ ] Tracing the scheduler (planned)
+
 Reading: [Go Scheduler (GMP)](../scheduler-gmp.md), [Go Channels](../channels.md), [Go Memory Model](../memory-model.md), [Go Context](../context.md), [Go Timers and Tickers](../timers-tickers.md)
 
 ### Synchronization internals
@@ -33,6 +39,6 @@ Reading: [Go Memory Allocator](../memory-allocator.md), [Go Garbage Collector](.
 
 Reading: [Go defer](../defer.md), [Go Deadlock Detector](../deadlock-detector.md), [Go Context](../context.md)
 
-**Next:** Module entry for "Concurrency foundations".
+**Next:** Lesson "Syscalls vs the netpoller": core session.
 
 <!-- tutor:end -->
