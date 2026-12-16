@@ -14,15 +14,15 @@ One folder per subject under [notes/](notes/), with notes organized inside conce
 
 ## LeetCode
 
-**641 problems solved**, filed by difficulty - one folder each, with one file per language I solved it in. Full index: [leetcode/README.md](leetcode/README.md).
+**644 problems solved**, filed by difficulty - one folder each, with one file per language I solved it in. Full index: [leetcode/README.md](leetcode/README.md).
 
 | | Count |
 | --- | ---: |
 | [Easy](leetcode/README.md#easy) | 302 |
-| [Medium](leetcode/README.md#medium) | 306 |
-| [Hard](leetcode/README.md#hard) | 24 |
+| [Medium](leetcode/README.md#medium) | 308 |
+| [Hard](leetcode/README.md#hard) | 25 |
 | [Misc](leetcode/README.md#misc) | 9 |
-| **Total** | **641** |
+| **Total** | **644** |
 
 ### Languages
 

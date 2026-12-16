@@ -1,6 +1,6 @@
 # LeetCode
 
-**641 problems solved**, filed by difficulty - one folder each, with one file per language I solved it in.
+**644 problems solved**, filed by difficulty - one folder each, with one file per language I solved it in.
 
 ## Layout
 
@@ -633,6 +633,8 @@ Browse the solved problems by [pattern and data structure](patterns.md).
 | 3169 | [Count Days Without Meetings](medium/3169.%20Count%20Days%20Without%20Meetings) | Go, Python, Rust, TypeScript |
 | 3315 | [Construct the Minimum Bitwise Array II](medium/3315.%20Construct%20the%20Minimum%20Bitwise%20Array%20II) | Go, Python, Rust, TypeScript |
 | 3394 | [Check if Grid can be Cut into Sections](medium/3394.%20Check%20if%20Grid%20can%20be%20Cut%20into%20Sections) | Go |
+| 3408 | [Design Task Manager](medium/3408.%20Design%20Task%20Manager) | Go, Rust |
+| 3484 | [Design Spreadsheet](medium/3484.%20Design%20Spreadsheet) | Go |
 | 3508 | [Implement Router](medium/3508.%20Implement%20Router) | Go |
 | 3623 | [Count Number of Trapezoids I](medium/3623.%20Count%20Number%20of%20Trapezoids%20I) | Go |
 
@@ -641,6 +643,7 @@ Browse the solved problems by [pattern and data structure](patterns.md).
 | # | Problem | Languages |
 | ---: | --- | --- |
 | 30 | [Substring with Concatenation of All Words](hard/0030.%20Substring%20with%20Concatenation%20of%20All%20Words) | TypeScript |
+| 115 | [Distinct Subsequences](hard/0115.%20Distinct%20Subsequences) | Go |
 | 124 | [Binary Tree Maximum Path Sum](hard/0124.%20Binary%20Tree%20Maximum%20Path%20Sum) | C, Go |
 | 185 | [Department Top Three Salaries](hard/0185.%20Department%20Top%20Three%20Salaries) | SQL |
 | 239 | [Sliding Window Maximum](hard/0239.%20Sliding%20Window%20Maximum) | Go |
